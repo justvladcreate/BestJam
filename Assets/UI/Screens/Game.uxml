@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Game.uss" />
+
+    <ui:VisualElement name="game-screen" class="screen game-screen">
+        <ui:Image name="game-background" class="game-background" />
+        <ui:VisualElement name="screen-fade" class="screen-fade" picking-mode="Ignore" />
+
+        <ui:VisualElement name="background-placeholder" class="background-placeholder" picking-mode="Ignore">
+            <ui:Label name="background-id" text="BG_03" class="background-id" />
+            <ui:Label name="background-title" text="Кабинет Виктора" class="background-title" />
+        </ui:VisualElement>
+
+        <ui:VisualElement class="game-topbar">
+            <ui:VisualElement name="location-tabs" class="location-tabs" />
+            <ui:VisualElement class="game-topbar-right">
+                <ui:Button name="journal-button" class="pixel-button game-top-button">
+                    <ui:VisualElement class="icon-book">
+                        <ui:VisualElement class="icon-book-spine" />
+                    </ui:VisualElement>
+                    <ui:Label text="ЖУРНАЛ" class="top-button-label" />
+                </ui:Button>
+                <ui:Button name="game-pause-button" class="pixel-button game-pause-button">
+                    <ui:VisualElement class="icon-pause">
+                        <ui:VisualElement class="icon-pause-bar" />
+                        <ui:VisualElement class="icon-pause-bar" />
+                    </ui:VisualElement>
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="game-header" picking-mode="Ignore">
+            <ui:Label name="location-title" text="Кабинет Виктора" class="game-location-title" />
+            <ui:Label name="location-subtitle" text="Стол, бумаги, служебная дверь" class="game-location-subtitle" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="hotspot-panel" class="game-panel game-hotspots">
+            <ui:VisualElement class="panel-caption-row">
+                <ui:VisualElement class="icon-search">
+                    <ui:VisualElement class="icon-search-lens" />
+                    <ui:VisualElement class="icon-search-handle" />
+                </ui:VisualElement>
+                <ui:Label text="ОСМОТРЕТЬ" class="panel-caption" />
+            </ui:VisualElement>
+            <ui:ScrollView name="hotspot-list" class="game-list" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="character-panel" class="game-panel game-characters">
+            <ui:VisualElement class="panel-caption-row">
+                <ui:VisualElement class="icon-person">
+                    <ui:VisualElement class="icon-person-head" />
+                    <ui:VisualElement class="icon-person-body" />
+                </ui:VisualElement>
+                <ui:Label text="ПЕРСОНАЖИ" class="panel-caption" />
+            </ui:VisualElement>
+            <ui:VisualElement name="character-list" class="game-list" />
+        </ui:VisualElement>
+
+        <ui:Label name="thought-label" class="thought-label" picking-mode="Ignore" />
+
+        <ui:VisualElement name="dialogue-panel" class="dialogue-panel">
+            <ui:VisualElement name="dialogue-portrait-frame" class="dialogue-portrait-frame">
+                <ui:Image name="dialogue-portrait" class="dialogue-portrait" />
+                <ui:Label name="dialogue-portrait-placeholder" text="CH_05" class="portrait-placeholder" />
+            </ui:VisualElement>
+            <ui:VisualElement class="dialogue-content">
+                <ui:Label name="dialogue-speaker" text="Детектив" class="dialogue-speaker" />
+                <ui:ScrollView name="dialogue-text-scroll" class="dialogue-text-scroll">
+                    <ui:Label name="dialogue-text" text="" class="dialogue-text" />
+                </ui:ScrollView>
+                <ui:Button name="dialogue-next" text="ДАЛЕЕ" class="pixel-button dialogue-next" />
+                <ui:ScrollView name="dialogue-choices" class="dialogue-choices" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="journal-overlay" class="screen journal-overlay">
+            <ui:VisualElement class="panel journal-panel">
+                <ui:VisualElement class="journal-header">
+                    <ui:Label text="ЖУРНАЛ РАССЛЕДОВАНИЯ" class="title journal-title" />
+                    <ui:Button name="journal-close" text="X" class="pixel-button journal-close" />
+                </ui:VisualElement>
+                <ui:VisualElement name="journal-tabs" class="journal-tabs" />
+                <ui:ScrollView name="journal-content" class="journal-content" />
+                <ui:VisualElement class="journal-footer">
+                    <ui:Label name="journal-status" text="" class="hint journal-status" />
+                    <ui:Button name="accuse-button" text="ВЫНЕСТИ ВЕРДИКТ" class="pixel-button pixel-button--primary journal-accuse" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="accusation-overlay" class="screen journal-overlay">
+            <ui:VisualElement class="panel accusation-panel">
+                <ui:Label text="КТО УБИЛ ВИКТОРА РУДИНА?" class="title accusation-title" />
+                <ui:Label text="Вы собрали достаточно информации, чтобы восстановить события той ночи." class="subtitle accusation-subtitle" />
+                <ui:VisualElement name="accusation-list" class="accusation-list" />
+                <ui:Label name="accusation-error" text="" class="hint accusation-error" />
+                <ui:VisualElement class="accusation-actions">
+                    <ui:Button name="accusation-back" text="НАЗАД" class="pixel-button" />
+                    <ui:Button name="accusation-confirm" text="ВЫНЕСТИ ВЕРДИКТ" class="pixel-button pixel-button--primary" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="clue-reveal" class="screen modal-overlay">
+            <ui:VisualElement class="panel clue-card">
+                <ui:Image name="clue-image" class="clue-image" />
+                <ui:VisualElement class="clue-content">
+                    <ui:Label text="УЛИКА НАЙДЕНА" class="clue-stamp" />
+                    <ui:Label name="clue-title" text="Улика" class="title clue-title" />
+                    <ui:ScrollView name="clue-desc-scroll" class="clue-desc-scroll">
+                        <ui:Label name="clue-description" class="clue-description" />
+                    </ui:ScrollView>
+                    <ui:Label name="clue-place" class="hint clue-place" />
+                    <ui:Button name="clue-next" text="В ЖУРНАЛ" class="pixel-button pixel-button--primary" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="evidence-overlay" class="screen modal-overlay">
+            <ui:VisualElement class="panel evidence-panel">
+                <ui:Label name="evidence-title" text="ЧТО ПРЕДЪЯВИТЬ?" class="title evidence-title" />
+                <ui:Label name="evidence-hint" class="hint evidence-hint" />
+                <ui:ScrollView name="evidence-list" class="evidence-list" />
+                <ui:Button name="evidence-back" text="НАЗАД" class="pixel-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="tutorial-overlay" class="screen tutorial-overlay">
+            <ui:VisualElement name="tutorial-mask-top" class="tutorial-mask" />
+            <ui:VisualElement name="tutorial-mask-left" class="tutorial-mask" />
+            <ui:VisualElement name="tutorial-mask-right" class="tutorial-mask" />
+            <ui:VisualElement name="tutorial-mask-bottom" class="tutorial-mask" />
+            <ui:VisualElement name="tutorial-spotlight" class="tutorial-spotlight" />
+            <ui:VisualElement name="tutorial-card" class="panel tutorial-card">
+                <ui:Label name="tutorial-step" text="ДЕЛО №17" class="tutorial-step" />
+                <ui:Label name="tutorial-title" text="ПОСЛЕДНИЙ ГОСТЬ" class="title tutorial-title" />
+                <ui:VisualElement name="tutorial-important" class="tutorial-important">
+                    <ui:VisualElement class="tutorial-important-mark" />
+                    <ui:Label text="ВАЖНО: ВЕРДИКТ" class="tutorial-important-label" />
+                </ui:VisualElement>
+                <ui:Label name="tutorial-text" class="tutorial-text" />
+                <ui:VisualElement class="tutorial-actions">
+                    <ui:Button name="tutorial-skip" text="ПРОПУСТИТЬ" class="pixel-button" />
+                    <ui:Button name="tutorial-next" text="ПРОДОЛЖИТЬ" class="pixel-button pixel-button--primary" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="ending-overlay" class="screen ending-overlay">
+            <ui:Image name="ending-background" class="ending-background" />
+            <ui:Image name="ending-portrait" class="ending-portrait" />
+            <ui:ScrollView name="ending-scroll" class="ending-scroll">
+                <ui:Label name="ending-stop" text="СТОП!" class="ending-stop" />
+                <ui:Label name="ending-title" text="ИДЕАЛЬНАЯ ИМПРОВИЗАЦИЯ" class="title ending-title" />
+                <ui:Label name="ending-body" text="" class="ending-body" />
+                <ui:Label name="ending-postscript" text="" class="hint ending-postscript" />
+            </ui:ScrollView>
+            <ui:Label text="ПРОКРУТКА" class="hint ending-hint" />
+            <ui:VisualElement class="ending-footer">
+                <ui:Button name="ending-close" text="В ГЛАВНОЕ МЕНЮ" class="pixel-button pixel-button--primary ending-close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

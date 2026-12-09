@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="main-menu" class="screen screen--menu">
+        <ui:Image name="menu-background" class="menu-background" />
+        <ui:VisualElement class="menu-background-overlay" picking-mode="Ignore" />
+        <ui:VisualElement class="menu-decor menu-decor--one" picking-mode="Ignore" />
+        <ui:VisualElement class="menu-decor menu-decor--two" picking-mode="Ignore" />
+
+        <ui:VisualElement class="panel menu-panel">
+            <ui:Label text="ПОСЛЕДНИЙ ГОСТЬ" class="title" />
+            <ui:Label text="ДЕТЕКТИВНАЯ НОВЕЛЛА" class="subtitle" />
+            <ui:VisualElement class="button-stack">
+                <ui:Button name="play-button" text="ИГРАТЬ" class="pixel-button pixel-button--primary" />
+                <ui:Button name="settings-button" text="НАСТРОЙКИ" class="pixel-button" />
+                <ui:Button name="quit-button" text="ВЫЙТИ" class="pixel-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:Label text="WASD / СТРЕЛКИ - ВЫБОР    ENTER - ОК    ESC - ПАУЗА" class="hint menu-hint" />
+        <ui:Label text="v1.0" class="hint menu-version" />
+    </ui:VisualElement>
+</ui:UXML>

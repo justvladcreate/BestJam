@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="pause-menu" class="screen screen--overlay">
+        <ui:VisualElement class="panel dialog-panel">
+            <ui:Label text="ПАУЗА" class="title title--accent" />
+            <ui:Label text="ВРЕМЯ ОСТАНОВЛЕНО" class="subtitle" />
+            <ui:VisualElement class="button-stack">
+                <ui:Button name="resume-button" text="ПРОДОЛЖИТЬ" class="pixel-button pixel-button--primary" />
+                <ui:Button name="pause-settings-button" text="НАСТРОЙКИ" class="pixel-button" />
+                <ui:Button name="main-menu-button" text="ГЛАВНОЕ МЕНЮ" class="pixel-button" />
+                <ui:Button name="pause-quit-button" text="ВЫЙТИ" class="pixel-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Styles/Theme.uss" />
+    <ui:VisualElement name="app-root" class="app-root" />
+</ui:UXML>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="loading" class="screen screen--loading">
+        <ui:VisualElement class="loading-box">
+            <ui:Label text="ЗАГРУЗКА" class="title loading-title" />
+            <ui:VisualElement class="loading-bar">
+                <ui:VisualElement name="loading-fill" class="loading-fill" />
+            </ui:VisualElement>
+            <ui:Label name="loading-percent" text="0%" class="hint loading-percent" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

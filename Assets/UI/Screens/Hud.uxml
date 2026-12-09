@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="hud" class="screen hud" picking-mode="Ignore">
+        <ui:Button name="hud-pause-button" text="II" class="pixel-button hud-pause" picking-mode="Position" />
+    </ui:VisualElement>
+</ui:UXML>

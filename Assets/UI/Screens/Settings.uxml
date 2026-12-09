@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="settings-menu" class="screen screen--overlay">
+        <ui:VisualElement class="panel settings-panel">
+            <ui:Label text="НАСТРОЙКИ" class="title" />
+
+            <ui:VisualElement class="settings-rows">
+                <ui:SliderInt name="master-volume" label="ОБЩАЯ ГРОМКОСТЬ" low-value="0" high-value="100" value="80" class="pixel-slider settings-row" />
+                <ui:SliderInt name="music-volume" label="МУЗЫКА" low-value="0" high-value="100" value="70" class="pixel-slider settings-row" />
+                <ui:SliderInt name="sfx-volume" label="ЗВУКИ" low-value="0" high-value="100" value="90" class="pixel-slider settings-row" />
+                <ui:SliderInt name="render-scale" label="МАСШТАБ РЕНДЕРА" low-value="50" high-value="100" value="100" class="pixel-slider settings-row" />
+                <ui:Toggle name="fullscreen-toggle" label="ПОЛНЫЙ ЭКРАН" class="pixel-toggle settings-row" />
+                <ui:Toggle name="vsync-toggle" label="VSYNC" class="pixel-toggle settings-row" />
+            </ui:VisualElement>
+
+            <ui:Button name="settings-back-button" text="НАЗАД" class="pixel-button pixel-button--primary" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

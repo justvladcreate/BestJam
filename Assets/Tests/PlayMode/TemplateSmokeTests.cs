@@ -1,0 +1,675 @@
+using System;
+using System.Collections;
+using System.IO;
+using BestJam;
+using BestJam.Game;
+using BestJam.UI;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+
+namespace BestJam.Tests
+{
+    /// <summary>
+    /// End-to-end editor PlayMode smoke tests.
+    /// One run covers menu, settings, gameplay, pause, resume, scene return and screenshots.
+    /// </summary>
+    public sealed class TemplateSmokeTests
+    {
+        private const float LoadTimeout = 20f;
+
+        private static string ScreenshotDirectory
+        {
+            get
+            {
+                string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+                return Path.Combine(projectRoot, "TestArtifacts", "Screenshots");
+            }
+        }
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            // Tests must be silent.
+            AudioListener.pause = true;
+            AudioListener.volume = 0f;
+            Time.timeScale = 1f;
+            Directory.CreateDirectory(ScreenshotDirectory);
+
+            if (AppRoot.Instance != null)
+            {
+                UnityEngine.Object.Destroy(AppRoot.Instance.gameObject);
+                yield return null;
+            }
+
+            AsyncOperation load = SceneManager.LoadSceneAsync("Bootstrap", LoadSceneMode.Single);
+            Assert.IsNotNull(load, "Bootstrap scene is missing from Build Settings.");
+
+            while (!load.isDone)
+            {
+                yield return null;
+            }
+
+            yield return WaitFor(
+                () => AppRoot.Instance != null && AppRoot.Instance.UI != null && AppRoot.Instance.UI.IsInitialized,
+                LoadTimeout,
+                "AppRoot/AppUI did not initialize.");
+
+            yield return WaitFor(
+                () => !AppRoot.Instance.IsLoading && SceneManager.GetActiveScene().name == "MainMenu",
+                LoadTimeout,
+                "MainMenu did not load.");
+
+            // AppSettings.Load can restore the volume; mute again after startup.
+            AudioListener.pause = true;
+            AudioListener.volume = 0f;
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            Time.timeScale = 1f;
+            AudioListener.volume = 0f;
+
+            if (AppRoot.Instance != null)
+            {
+                UnityEngine.Object.Destroy(AppRoot.Instance.gameObject);
+                yield return null;
+            }
+        }
+
+        [OneTimeTearDown]
+        public void OneTimeTearDown()
+        {
+            AudioListener.pause = false;
+            AudioListener.volume = 1f;
+            Time.timeScale = 1f;
+        }
+
+        [UnityTest]
+        public IEnumerator Menu_IsVisible_AndUsesPixelFont()
+        {
+            AppUI ui = AppRoot.Instance.UI;
+
+            Assert.IsTrue(ui.IsMainMenuVisible, "Main menu is not visible.");
+            Assert.IsTrue(ui.HasGameFont, "Runtime pixel font was not created.");
+            Assert.AreEqual(FilterMode.Bilinear, ui.GameFontFilter, "Game font atlas must use Bilinear filtering.");
+            Assert.GreaterOrEqual(ui.PanelScale, 1f, "Panel scale must be a positive integer scale.");
+            Assert.AreEqual(0f, AudioListener.volume, 0.0001f, "Tests must stay silent.");
+
+            yield return Capture("01_MainMenu");
+        }
+
+        [UnityTest]
+        public IEnumerator Settings_FromMenu_ReturnsToMenu()
+        {
+            AppRoot root = AppRoot.Instance;
+
+            root.OpenSettings();
+            yield return null;
+
+            Assert.IsTrue(root.UI.IsSettingsVisible, "Settings screen is not visible.");
+            Assert.IsFalse(root.UI.IsMainMenuVisible, "Main menu should be hidden while settings is open.");
+            yield return Capture("02_Settings_FromMenu");
+
+            root.CloseSettings();
+            yield return null;
+
+            Assert.IsFalse(root.UI.IsSettingsVisible, "Settings screen did not close.");
+            Assert.IsTrue(root.UI.IsMainMenuVisible, "Main menu did not return.");
+        }
+
+        [UnityTest]
+        public IEnumerator Gameplay_Pause_Resume_ReturnToMenu_WithScreenshots()
+        {
+            AppRoot root = AppRoot.Instance;
+
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            Assert.IsTrue(root.UI.IsGameVisible, "Game screen is not visible in gameplay.");
+            Assert.IsNotNull(GameSession.Instance, "GameSession is missing.");
+            Assert.IsTrue(GameSession.Instance.IsRunning, "GameSession did not start.");
+            yield return Capture("03_Game_Intro");
+
+            root.Pause();
+            yield return null;
+
+            Assert.IsTrue(root.IsPaused, "Pause did not set the paused state.");
+            Assert.AreEqual(0f, Time.timeScale, 0.0001f, "Pause must set Time.timeScale to 0.");
+            Assert.IsTrue(root.UI.IsPauseVisible, "Pause screen is not visible.");
+            Assert.IsFalse(root.UI.IsGameVisible, "Game screen should be hidden while paused.");
+            yield return Capture("04_Pause");
+
+            root.OpenSettings();
+            yield return null;
+
+            Assert.IsTrue(root.UI.IsSettingsVisible, "Settings did not open from pause.");
+            yield return Capture("05_Settings_FromPause");
+
+            root.CloseSettings();
+            yield return null;
+
+            Assert.IsTrue(root.UI.IsPauseVisible, "Settings should return to pause.");
+            Assert.IsTrue(root.IsPaused, "Game should stay paused after closing settings.");
+
+            root.Resume();
+            yield return null;
+
+            Assert.IsFalse(root.IsPaused, "Resume did not clear the paused state.");
+            Assert.AreEqual(1f, Time.timeScale, 0.0001f, "Resume must restore Time.timeScale.");
+            Assert.IsTrue(root.UI.IsGameVisible, "Game screen did not return after resume.");
+
+            root.RequestMainMenu();
+            yield return WaitFor(
+                () => !root.IsLoading && !root.InGameplay && SceneManager.GetActiveScene().name == "MainMenu",
+                LoadTimeout,
+                "MainMenu did not load after returning from gameplay.");
+
+            Assert.IsTrue(root.UI.IsMainMenuVisible, "Main menu is not visible after returning.");
+        }
+
+        [UnityTest]
+        public IEnumerator Game_IntroAndJournal_WithScreenshots()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            Assert.IsNotNull(session, "GameSession is missing.");
+
+            session.SkipIntroForTests();
+            yield return null;
+
+            Assert.IsTrue(session.State.BodyFound, "Body was not discovered.");
+            Assert.IsTrue(session.State.JournalUnlocked, "Journal was not unlocked.");
+            yield return Capture("06_Office");
+
+            session.OpenJournalForTests();
+            yield return null;
+            yield return Capture("07_Journal_Clues");
+
+            session.CloseJournalForTests();
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Game_AllCluesAndInterviews_CorrectEnding()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            session.SkipIntroForTests();
+            session.AddAllCluesForTests();
+            session.CompleteInterviewsForTests();
+            yield return null;
+
+            Assert.IsTrue(GameScreen.CanAccuse(session.State), "Accusation should be unlocked.");
+            Assert.AreEqual(9, session.State.FoundMandatoryClues(), "Nine mandatory clues are expected.");
+
+            session.OpenJournalForTests();
+            yield return null;
+            yield return Capture("08_Journal_Full");
+
+            session.State.LinkClueToSuspect("gleb", "CL_01");
+            session.State.LinkClueToSuspect("gleb", "CL_08");
+            session.State.LinkClueToSuspect("nina", "CL_07");
+            root.UI.Game.ShowJournalTabForTests("suspects");
+            yield return Capture("19_Journal_Suspects");
+
+            Assert.IsTrue(session.State.HasSuspectClue("gleb", "CL_01"), "Clue link was not stored.");
+            Assert.IsFalse(session.State.HasSuspectClue("pavel", "CL_01"), "Clue link leaked to another suspect.");
+
+            root.UI.Game.ShowJournalTabForTests("testimony");
+            yield return Capture("20_Journal_Testimony");
+
+            session.CloseJournalForTests();
+            yield return null;
+
+            session.OpenAccusationForTests();
+            yield return null;
+            yield return Capture("09_Accusation");
+
+            session.AccuseForTests("nina");
+            yield return null;
+
+            Assert.IsTrue(session.IsEnded, "Correct accusation did not end the game.");
+            Assert.AreEqual("nina", session.State.AccusedSuspectId, "Wrong accused suspect.");
+            yield return Capture("10_Ending_Correct");
+        }
+
+        [UnityTest]
+        public IEnumerator Game_DialogueTopics_WithScreenshots()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            session.SkipIntroForTests();
+            yield return null;
+
+            Assert.IsTrue(session.State.BodyFound, "Body should be discovered for this test.");
+            Assert.IsTrue(session.State.JournalUnlocked, "Journal should be unlocked for this test.");
+
+            for (int c = 0; c < GameContent.Characters.Length; c++)
+            {
+                Assert.AreEqual(3, session.VisibleTopicCountForTests(GameContent.Characters[c].Id),
+                    "Every suspect should start with the same number of topics.");
+            }
+
+            session.TravelForTests("living");
+            yield return null;
+
+            session.TalkForTests("gleb");
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+            yield return Capture("12_Dialogue_Topics");
+
+            session.ChooseForTests(0); // relationship
+            yield return null;
+            yield return Capture("14_Gleb_Dialogue");
+            yield return AdvanceUntilChoices(session);
+
+            session.ChooseForTests(1); // alibi
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+
+            session.ChooseForTests(2); // last meeting
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+
+            Assert.IsTrue(session.State.IsInterviewed("gleb"), "Three topics should mark Gleb as interviewed.");
+            yield return Capture("21_Topics_Done");
+
+            session.ChooseForTests(3); // present evidence
+            yield return null;
+            yield return Capture("18_EvidenceBoard");
+
+            for (int c = 0; c < GameContent.Characters.Length; c++)
+            {
+                for (int clue = 0; clue < GameContent.Clues.Length; clue++)
+                {
+                    EvidenceResponse response = GameContent.GetEvidenceResponse(
+                        GameContent.Characters[c].Id,
+                        GameContent.Clues[clue].Id);
+                    Assert.IsNotNull(response, "Missing reaction for " + GameContent.Characters[c].Id + " / " + GameContent.Clues[clue].Id);
+                }
+            }
+
+            root.UI.Game.CloseModalsForTests();
+            yield return null;
+        }
+
+        private static IEnumerator AdvanceUntilChoices(GameSession session)
+        {
+            int guard = 0;
+            while (!session.HasChoicesForTests && session.HasDialogueForTests && guard < 24)
+            {
+                session.AdvanceForTests();
+                guard++;
+                yield return null;
+            }
+
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Game_CrossCharacterHint_UnlocksTopic()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            session.SkipIntroForTests();
+            yield return null;
+
+            session.TravelForTests("living");
+            yield return null;
+
+            session.TalkForTests("elena");
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+
+            session.ChooseForTests(1); // alibi
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+
+            Assert.IsTrue(session.IsTopicAvailableForTests("gleb", "library"),
+                "Elena's mention of footsteps should unlock Gleb's library topic.");
+            Assert.AreEqual(3, session.VisibleTopicCountForTests("nina"),
+                "Unlock should target only the mentioned character.");
+
+            session.ChooseForTests(4); // end conversation
+            yield return null;
+
+            session.TalkForTests("gleb");
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+
+            Assert.AreEqual(4, session.VisibleTopicCountForTests("gleb"),
+                "Gleb should now have an extra topic option.");
+            yield return Capture("22_Unlocked_Topic");
+
+            session.ChooseForTests(5); // end conversation
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Game_JournalBeforeBody_HidesVerdict()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            Assert.IsTrue(session.State.JournalUnlocked, "Journal should be available from the start.");
+            Assert.IsFalse(session.State.BodyFound, "Body should not be found at this point.");
+
+            root.UI.Game.CloseModalsForTests();
+            root.UI.Game.ShowJournal(session.State);
+            yield return null;
+            yield return Capture("23_Journal_Empty");
+
+            Assert.IsFalse(root.UI.Game.IsVerdictButtonVisible,
+                "Verdict button must stay hidden until the body is found.");
+
+            session.CloseJournalForTests();
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Game_IntroTutorialAndClueReveal_WithScreenshots()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            Assert.IsTrue(root.UI.Game.IsCaseIntroVisible, "Case intro should be visible on game start.");
+            yield return Capture("15_CaseIntro");
+
+            session.SkipIntroForTests();
+            yield return null;
+
+            session.TravelForTests("living");
+            yield return null;
+
+            root.UI.Game.ShowTutorial(null);
+            yield return null;
+            yield return Capture("16_UiTutorial");
+
+            root.UI.Game.AdvanceTutorialForTests();
+            yield return null;
+            yield return Capture("25_Tutorial_Inspect");
+
+            root.UI.Game.AdvanceTutorialForTests();
+            yield return null;
+            yield return Capture("26_Tutorial_Characters");
+
+            root.UI.Game.AdvanceTutorialForTests();
+            yield return null;
+            yield return Capture("24_Tutorial_Verdict");
+
+            root.UI.Game.CloseModalsForTests();
+
+            root.UI.Game.ShowClueReveal(GameContent.GetClue("CL_03"), null);
+            yield return null;
+            yield return Capture("17_ClueReveal");
+            root.UI.Game.CloseModalsForTests();
+        }
+
+        [UnityTest]
+        public IEnumerator Game_WrongAccusation_Ending()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            session.SkipIntroForTests();
+            session.AddAllCluesForTests();
+            session.CompleteInterviewsForTests();
+            yield return null;
+
+            session.AccuseForTests("gleb");
+            yield return null;
+
+            Assert.IsTrue(session.IsEnded, "Wrong accusation did not end the game.");
+            Assert.AreEqual("gleb", session.State.AccusedSuspectId, "Wrong accused suspect.");
+            yield return Capture("11_Ending_Wrong");
+        }
+
+        [Test]
+        public void GameAssets_AreAssigned()
+        {
+            GameAssets assets = Resources.Load<GameAssets>("GameAssets");
+            Assert.IsNotNull(assets, "GameAssets is missing from Resources.");
+
+            for (int i = 0; i < GameContent.AllBackgroundIds.Length; i++)
+            {
+                Assert.IsNotNull(assets.GetBackground(GameContent.AllBackgroundIds[i]),
+                    "Missing background: " + GameContent.AllBackgroundIds[i]);
+            }
+
+            for (int i = 0; i < GameContent.Characters.Length; i++)
+            {
+                Assert.IsNotNull(assets.GetPortrait(GameContent.Characters[i].Id, "neutral"),
+                    "Missing portrait: " + GameContent.Characters[i].Id);
+            }
+
+            for (int i = 0; i < GameContent.Clues.Length; i++)
+            {
+                if (GameContent.Clues[i].Mandatory)
+                {
+                    Assert.IsNotNull(assets.GetClueIcon(GameContent.Clues[i].Id),
+                        "Missing mandatory clue icon: " + GameContent.Clues[i].Id);
+                }
+            }
+        }
+
+        [Test]
+        public void GameAudioLibrary_IsAssigned()
+        {
+            GameAudioLibrary library = Resources.Load<GameAudioLibrary>("GameAudioLibrary");
+            Assert.IsNotNull(library, "GameAudioLibrary is missing from Resources.");
+
+            for (int i = 0; i < GameContent.AllMusicIds.Length; i++)
+            {
+                Assert.IsNotNull(library.GetMusic(GameContent.AllMusicIds[i]),
+                    "Missing music: " + GameContent.AllMusicIds[i]);
+            }
+
+            for (int i = 0; i < GameContent.AllAmbienceIds.Length; i++)
+            {
+                Assert.IsNotNull(library.GetAmbience(GameContent.AllAmbienceIds[i]),
+                    "Missing ambience: " + GameContent.AllAmbienceIds[i]);
+            }
+
+            for (int i = 0; i < GameContent.AllSfxIds.Length; i++)
+            {
+                Assert.IsNotNull(library.GetSfx(GameContent.AllSfxIds[i]),
+                    "Missing SFX: " + GameContent.AllSfxIds[i]);
+            }
+
+            for (int i = 0; i < GameContent.AllVoiceIds.Length; i++)
+            {
+                Assert.IsNotNull(library.GetVoice(GameContent.AllVoiceIds[i]),
+                    "Missing voice: " + GameContent.AllVoiceIds[i]);
+            }
+        }
+
+        [Test]
+        public void PauseAction_IsConfigured()
+        {
+            InputActionAsset actions = InputSystem.actions;
+            Assert.IsNotNull(actions, "Project-wide Input System actions are missing.");
+
+            InputAction pause = actions.FindAction("Player/Pause", false);
+            Assert.IsNotNull(pause, "Player/Pause action is missing.");
+
+            bool hasEscape = false;
+            bool hasGamepadStart = false;
+
+            foreach (InputBinding binding in pause.bindings)
+            {
+                if (binding.path == "<Keyboard>/escape")
+                {
+                    hasEscape = true;
+                }
+                else if (binding.path == "<Gamepad>/start")
+                {
+                    hasGamepadStart = true;
+                }
+            }
+
+            Assert.IsTrue(hasEscape, "Pause is not bound to Escape.");
+            Assert.IsTrue(hasGamepadStart, "Pause is not bound to gamepad Start.");
+        }
+
+        [Test]
+        public void AppSettings_ClampValues()
+        {
+            AppSettings settings = AppRoot.Instance.Settings;
+            Assert.IsNotNull(settings, "AppSettings is missing.");
+
+            float master = settings.MasterVolume;
+            float music = settings.MusicVolume;
+            float sfx = settings.SfxVolume;
+            float renderScale = settings.RenderScale;
+            bool vsync = settings.VSync;
+
+            try
+            {
+                settings.SetMasterVolume(2f);
+                Assert.AreEqual(1f, settings.MasterVolume, 0.0001f);
+
+                settings.SetMasterVolume(-1f);
+                Assert.AreEqual(0f, settings.MasterVolume, 0.0001f);
+
+                settings.SetMusicVolume(-0.5f);
+                Assert.AreEqual(0f, settings.MusicVolume, 0.0001f);
+
+                settings.SetSfxVolume(1.5f);
+                Assert.AreEqual(1f, settings.SfxVolume, 0.0001f);
+
+                settings.SetRenderScale(0.1f);
+                Assert.AreEqual(0.5f, settings.RenderScale, 0.0001f);
+
+                settings.SetRenderScale(2f);
+                Assert.AreEqual(1f, settings.RenderScale, 0.0001f);
+
+                settings.SetVSync(!vsync);
+                Assert.AreEqual(!vsync, settings.VSync);
+            }
+            finally
+            {
+                settings.SetMasterVolume(master);
+                settings.SetMusicVolume(music);
+                settings.SetSfxVolume(sfx);
+                settings.SetRenderScale(renderScale);
+                settings.SetVSync(vsync);
+                settings.Save();
+
+                AudioListener.volume = 0f;
+                Time.timeScale = 1f;
+            }
+        }
+
+        private static IEnumerator WaitFor(Func<bool> condition, float timeout, string failureMessage)
+        {
+            float startedAt = Time.realtimeSinceStartup;
+
+            while (!condition())
+            {
+                if (Time.realtimeSinceStartup - startedAt > timeout)
+                {
+                    Assert.Fail(failureMessage);
+                }
+
+                yield return null;
+            }
+        }
+
+        private static IEnumerator Capture(string fileName)
+        {
+            Directory.CreateDirectory(ScreenshotDirectory);
+
+            AppUI ui = AppRoot.Instance.UI;
+            PanelSettings panelSettings = ui.PanelSettingsAsset;
+            RenderTexture previousTarget = panelSettings.targetTexture;
+            bool previousClear = panelSettings.clearColor;
+            Color previousClearColor = panelSettings.colorClearValue;
+            float previousScale = panelSettings.scale;
+
+            const int width = 1920;
+            const int height = 1080;
+            var renderTexture = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+            renderTexture.Create();
+
+            panelSettings.targetTexture = renderTexture;
+            panelSettings.clearColor = true;
+            panelSettings.colorClearValue = new Color(0.024f, 0.035f, 0.055f, 1f);
+            panelSettings.scale = 1f;
+
+            // Let fades and layout settle before capturing.
+            yield return new WaitForSecondsRealtime(0.4f);
+
+            // Wait for UI Toolkit to render into the RenderTexture.
+            yield return null;
+            yield return null;
+
+            RenderTexture.active = renderTexture;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            texture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            texture.Apply();
+            RenderTexture.active = null;
+
+            panelSettings.targetTexture = previousTarget;
+            panelSettings.clearColor = previousClear;
+            panelSettings.colorClearValue = previousClearColor;
+            panelSettings.scale = previousScale;
+
+            string path = Path.Combine(ScreenshotDirectory, fileName + ".png");
+            byte[] png = texture.EncodeToPNG();
+            UnityEngine.Object.Destroy(texture);
+            renderTexture.Release();
+            UnityEngine.Object.Destroy(renderTexture);
+            File.WriteAllBytes(path, png);
+
+            Assert.IsTrue(File.Exists(path), "Screenshot was not created: " + path);
+            Debug.Log("[Test] Screenshot: " + path);
+        }
+    }
+}

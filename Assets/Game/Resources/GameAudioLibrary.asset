@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90ad28fdd399e2549800465efffe3b6e, type: 3}
+  m_Name: GameAudioLibrary
+  m_EditorClassIdentifier: BestJam.Runtime::BestJam.Game.GameAudioLibrary
+  music:
+  - Id: MUS_01
+    Clip: {fileID: 8300000, guid: 9e966309a82949c44bc10e9f20a60895, type: 3}
+  - Id: MUS_02
+    Clip: {fileID: 8300000, guid: e668b8a753fefde4ea5fcb93586f0882, type: 3}
+  - Id: MUS_03
+    Clip: {fileID: 8300000, guid: 3def1c17acdfa7743a5f4b7d4b63bbae, type: 3}
+  - Id: MUS_04
+    Clip: {fileID: 8300000, guid: 39c67016b6b059140b862b5978f41b0c, type: 3}
+  - Id: MUS_05
+    Clip: {fileID: 8300000, guid: 14ec00b4cdc842542b6ef9fa540642a7, type: 3}
+  - Id: MUS_06
+    Clip: {fileID: 8300000, guid: 2ef32032a1623a846824614cf1b2a636, type: 3}
+  ambience:
+  - Id: AMB_01
+    Clip: {fileID: 8300000, guid: 91dc4a801f1fea24a99d2bffc71aa38f, type: 3}
+  - Id: AMB_02
+    Clip: {fileID: 8300000, guid: 315dcfd9a15f9994ea230462f2ad5aa5, type: 3}
+  - Id: AMB_03
+    Clip: {fileID: 8300000, guid: 490012f1059a4b646a14201e23f873f0, type: 3}
+  - Id: AMB_04
+    Clip: {fileID: 8300000, guid: 44c93c4cf92916245beed185b9d08e68, type: 3}
+  - Id: AMB_05
+    Clip: {fileID: 8300000, guid: f4c0be4d23c13fe4e8c97c4c1bfbe08b, type: 3}
+  - Id: AMB_06
+    Clip: {fileID: 8300000, guid: aacd8c02969099143bdf460191403184, type: 3}
+  - Id: AMB_07
+    Clip: {fileID: 8300000, guid: 363ee01ce0aaf164585367ccf98b543c, type: 3}
+  sfx:
+  - Id: SFX_01
+    Clip: {fileID: 8300000, guid: fdbc5e7509467f5488fd6a1275c9cc74, type: 3}
+  - Id: SFX_02
+    Clip: {fileID: 8300000, guid: 4e15ae5ae5a045d498b9f830ffb0d1bb, type: 3}
+  - Id: SFX_03
+    Clip: {fileID: 8300000, guid: a48526887f9b81b4fa1313ad0bbe1967, type: 3}
+  - Id: SFX_04
+    Clip: {fileID: 8300000, guid: fada5e1af78fd5247bbb9327c73d087a, type: 3}
+  - Id: SFX_05
+    Clip: {fileID: 8300000, guid: eb03823b5fa6410449b9b4c679d32f66, type: 3}
+  - Id: SFX_06
+    Clip: {fileID: 8300000, guid: 6007a36057c29494d8bdd5677450598b, type: 3}
+  - Id: SFX_07
+    Clip: {fileID: 8300000, guid: 0b750bf4d0fd0d142a7d835b3741ae0e, type: 3}
+  - Id: SFX_08
+    Clip: {fileID: 8300000, guid: 6198af23e6c3aa3469b89ac56417ebba, type: 3}
+  - Id: SFX_09
+    Clip: {fileID: 8300000, guid: 02beb60090bd6074fb13a629f2ebfa47, type: 3}
+  - Id: SFX_10
+    Clip: {fileID: 8300000, guid: 66c4921e995d0164c99a92b8d10b2b2c, type: 3}
+  - Id: SFX_11
+    Clip: {fileID: 8300000, guid: 5a6cb34b1f1ae184db20adbf50487d95, type: 3}
+  - Id: SFX_12
+    Clip: {fileID: 8300000, guid: 59c0cf77dde02e04685edb0370298ccd, type: 3}
+  - Id: SFX_13
+    Clip: {fileID: 8300000, guid: d81fa1affa5e9144cbfbd4933b0185df, type: 3}
+  - Id: SFX_14
+    Clip: {fileID: 8300000, guid: ea14cc809f9ee144a9c485aaa655ebf1, type: 3}
+  - Id: SFX_15
+    Clip: {fileID: 8300000, guid: d4cf6b34dcaa62b4ca0b5310de45d00a, type: 3}
+  - Id: SFX_16
+    Clip: {fileID: 8300000, guid: aa46309587e8c744ba80e47aad3f13ec, type: 3}
+  - Id: SFX_17
+    Clip: {fileID: 8300000, guid: bedc2b15f90898b4a85f2a5ba3f4bfb0, type: 3}
+  - Id: SFX_18
+    Clip: {fileID: 8300000, guid: 6b5b71a4472e0ea44810775af6529fc6, type: 3}
+  - Id: SFX_21
+    Clip: {fileID: 8300000, guid: d3e11f79ac6710348a5efa406fb7c743, type: 3}
+  - Id: SFX_22
+    Clip: {fileID: 8300000, guid: 230bd1b853d0e0a4c8782254593763da, type: 3}
+  - Id: SFX_23
+    Clip: {fileID: 8300000, guid: 68b2e24e1d526c34eaedce7107ffa483, type: 3}
+  voice:
+  - Id: VO_01
+    Clip: {fileID: 8300000, guid: afba66db13e15134e992b1a5c2397876, type: 3}
+  - Id: VO_02
+    Clip: {fileID: 8300000, guid: fa1401b79d6681b438aadea85d770a28, type: 3}
+  - Id: VO_03
+    Clip: {fileID: 8300000, guid: fd7bdef70044a1340966c17c7b32e7c7, type: 3}

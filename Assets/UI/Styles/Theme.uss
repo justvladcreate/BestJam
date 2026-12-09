@@ -1,0 +1,535 @@
+/* Shared pixel UI theme. Keep everything sharp: no rounded corners, no transitions. */
+
+.app-root {
+    flex-grow: 1;
+    width: 100%;
+    height: 100%;
+    background-color: rgb(13, 11, 9);
+}
+
+.screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.screen--menu {
+    background-color: rgb(13, 11, 9);
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px 48px 24px;
+}
+
+.menu-background {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.menu-background-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(13, 11, 9, 0.62);
+}
+
+.screen--overlay {
+    background-color: rgba(8, 6, 4, 0.84);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.screen--loading {
+    background-color: rgb(13, 11, 9);
+    align-items: center;
+    justify-content: center;
+}
+
+.panel {
+    background-color: rgb(27, 21, 16);
+    background-image: url("../Textures/Panel.png");
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 1px;
+    -unity-slice-type: sliced;
+    padding: 20px 24px;
+    align-items: stretch;
+}
+
+.title {
+    color: rgb(232, 220, 200);
+    font-size: 32px;
+    -unity-text-align: middle-center;
+    margin-bottom: 8px;
+    white-space: normal;
+}
+
+.title--accent {
+    color: rgb(201, 164, 92);
+}
+
+.subtitle {
+    color: rgb(162, 146, 124);
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    margin-bottom: 16px;
+    white-space: normal;
+}
+
+.hint {
+    color: rgb(127, 112, 94);
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+/* Keep every label on the 16 px raster grid. Titles override this with 32 px. */
+Label {
+    font-size: 16px;
+}
+
+.button-stack {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.pixel-button {
+    height: 36px;
+    min-width: 160px;
+    margin: 3px 0;
+    padding: 0 12px;
+    border-width: 0;
+    border-radius: 0px;
+    background-color: rgb(36, 28, 21);
+    background-image: url("../Textures/ButtonNormal.png");
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 1px;
+    -unity-slice-type: sliced;
+    color: rgb(232, 220, 200);
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    -unity-font-style: normal;
+}
+
+.pixel-button:hover {
+    background-image: url("../Textures/ButtonHover.png");
+    color: rgb(245, 236, 220);
+}
+
+.pixel-button:active {
+    background-image: url("../Textures/ButtonPressed.png");
+}
+
+.pixel-button:focus {
+    background-image: url("../Textures/ButtonHover.png");
+    color: rgb(245, 236, 220);
+}
+
+.pixel-button--primary {
+    background-image: url("../Textures/ButtonPrimary.png");
+    color: rgb(27, 21, 16);
+}
+
+.pixel-button--primary:hover,
+.pixel-button--primary:focus {
+    background-image: url("../Textures/ButtonPrimaryHover.png");
+    color: rgb(27, 21, 16);
+}
+
+.pixel-button:disabled {
+    opacity: 0.35;
+}
+
+.menu-panel {
+    width: 380px;
+    max-width: 92%;
+}
+
+.menu-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 10px;
+}
+
+.menu-version {
+    position: absolute;
+    right: 12px;
+    top: 10px;
+}
+
+.menu-decor {
+    position: absolute;
+    background-color: rgb(201, 164, 92);
+    opacity: 0.55;
+}
+
+.menu-decor--one {
+    width: 48px;
+    height: 2px;
+    left: 24px;
+    top: 24px;
+}
+
+.menu-decor--two {
+    width: 2px;
+    height: 48px;
+    left: 24px;
+    top: 24px;
+}
+
+.dialog-panel {
+    width: 340px;
+    max-width: 92%;
+}
+
+.settings-panel {
+    width: 500px;
+    max-width: 94%;
+    max-height: 96%;
+    padding: 16px 20px;
+}
+
+.settings-rows {
+    flex-direction: column;
+    flex-shrink: 0;
+    margin: 2px 0 6px 0;
+}
+
+.settings-row {
+    height: 30px;
+    min-height: 30px;
+    flex-shrink: 0;
+    margin: 1px 0;
+    flex-direction: row;
+    align-items: center;
+}
+
+.pixel-slider {
+    flex-grow: 1;
+    height: 30px;
+}
+
+.pixel-slider .unity-base-slider__label {
+    color: rgb(216, 201, 179);
+    font-size: 16px;
+    width: 190px;
+    min-width: 190px;
+    max-width: 190px;
+    height: 30px;
+    margin: 0;
+    -unity-text-align: middle-left;
+}
+
+.pixel-slider .unity-base-slider__tracker {
+    height: 4px;
+    background-color: rgb(58, 45, 34);
+    border-radius: 0px;
+}
+
+.pixel-slider .unity-base-slider__drag-container {
+    height: 30px;
+    margin: 0;
+}
+
+.pixel-slider .unity-base-slider__dragger {
+    width: 10px;
+    height: 16px;
+    background-color: rgb(201, 164, 92);
+    border-width: 0;
+    border-radius: 0px;
+}
+
+.pixel-toggle {
+    flex-grow: 1;
+    height: 30px;
+    background-color: transparent;
+    border-width: 0;
+    color: rgb(216, 201, 179);
+    font-size: 16px;
+}
+
+.pixel-toggle .unity-toggle__input {
+    flex-grow: 0;
+    flex-shrink: 0;
+    align-self: center;
+    width: 18px;
+    min-width: 18px;
+    max-width: 18px;
+    height: 18px;
+    min-height: 18px;
+    max-height: 18px;
+    margin-right: 8px;
+    background-image: none;
+    background-color: rgb(32, 24, 17);
+    border-width: 2px;
+    border-color: rgb(107, 88, 68);
+    border-radius: 0px;
+}
+
+.pixel-toggle:checked .unity-toggle__input {
+    background-color: rgb(201, 164, 92);
+    border-color: rgb(227, 192, 122);
+}
+
+.pixel-toggle .unity-toggle__checkmark {
+    display: none;
+}
+
+.hud {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.hud-pause {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0;
+    font-size: 16px;
+}
+
+.loading-box {
+    width: 340px;
+    align-items: stretch;
+}
+
+.loading-title {
+    margin-bottom: 14px;
+}
+
+.loading-bar {
+    height: 14px;
+    border-width: 2px;
+    border-color: rgb(107, 88, 68);
+    background-color: rgb(27, 21, 16);
+    margin: 0 0 12px 0;
+}
+
+.loading-fill {
+    width: 0;
+    height: 100%;
+    background-color: rgb(201, 164, 92);
+}
+
+.loading-percent {
+    margin-top: 0;
+}
+
+/* ===== Cinematic detective UI ===== */
+
+Label {
+    font-size: 20px;
+    color: rgb(232, 220, 200);
+}
+
+.title {
+    font-size: 40px;
+    color: rgb(240, 231, 215);
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    font-size: 20px;
+    color: rgb(176, 160, 139);
+    margin-bottom: 18px;
+}
+
+.hint {
+    font-size: 18px;
+    color: rgb(139, 124, 105);
+}
+
+.panel {
+    background-image: none;
+    background-color: rgba(20, 15, 11, 0.94);
+    border-width: 1px;
+    border-color: rgb(92, 74, 55);
+    padding: 24px;
+}
+
+.pixel-button {
+    height: 44px;
+    min-width: 180px;
+    margin: 4px 0;
+    padding: 0 18px;
+    background-image: none;
+    background-color: rgb(35, 26, 19);
+    border-width: 1px;
+    border-color: rgb(92, 74, 55);
+    border-radius: 0px;
+    color: rgb(232, 220, 200);
+    font-size: 20px;
+}
+
+.pixel-button:hover,
+.pixel-button:focus {
+    background-color: rgb(49, 38, 27);
+    border-color: rgb(201, 164, 92);
+    color: rgb(255, 247, 233);
+}
+
+.pixel-button:active {
+    background-color: rgb(21, 16, 12);
+    border-color: rgb(201, 164, 92);
+}
+
+.pixel-button--primary {
+    background-image: none;
+    background-color: rgb(176, 141, 87);
+    border-color: rgb(227, 192, 122);
+    color: rgb(21, 16, 12);
+}
+
+.pixel-button--primary:hover,
+.pixel-button--primary:focus {
+    background-color: rgb(201, 164, 92);
+    border-color: rgb(255, 232, 184);
+    color: rgb(21, 16, 12);
+}
+
+.pixel-button:disabled {
+    opacity: 0.38;
+}
+
+.menu-panel {
+    width: 700px;
+    max-width: 92%;
+}
+
+.menu-hint {
+    font-size: 20px;
+}
+
+.menu-version {
+    font-size: 18px;
+}
+
+.pixel-slider {
+    height: 44px;
+}
+
+.pixel-slider .unity-base-slider__label {
+    width: 240px;
+    min-width: 240px;
+    max-width: 240px;
+    height: 44px;
+    font-size: 20px;
+}
+
+.pixel-slider .unity-base-slider__drag-container {
+    height: 44px;
+}
+
+.pixel-slider .unity-base-slider__tracker {
+    height: 6px;
+    background-color: rgb(63, 49, 36);
+}
+
+.pixel-slider .unity-base-slider__dragger {
+    width: 12px;
+    height: 22px;
+    background-color: rgb(201, 164, 92);
+}
+
+.pixel-toggle {
+    height: 44px;
+    font-size: 20px;
+}
+
+.pixel-toggle .unity-toggle__input {
+    width: 22px;
+    min-width: 22px;
+    max-width: 22px;
+    height: 22px;
+    min-height: 22px;
+    max-height: 22px;
+}
+
+.settings-panel {
+    width: 720px;
+    max-width: 94%;
+    max-height: 96%;
+    padding: 20px 26px;
+}
+
+.settings-row {
+    height: 44px;
+    min-height: 44px;
+}
+
+.settings-rows {
+    margin: 6px 0 12px 0;
+}
+
+.loading-box {
+    width: 520px;
+}
+
+.loading-bar {
+    height: 18px;
+}
+
+.loading-title {
+    font-size: 40px;
+}
+
+/* ===== Scrollbars and active states ===== */
+
+.unity-scroller,
+.unity-scroller__slider,
+.unity-scroller__slider .unity-base-slider__tracker {
+    background-image: none;
+    background-color: rgb(12, 9, 7);
+}
+
+.unity-scroller--vertical {
+    width: 10px;
+    min-width: 10px;
+    max-width: 10px;
+}
+
+.unity-scroller__dragger,
+.unity-dragger {
+    background-image: none;
+    background-color: rgb(176, 141, 87);
+    border-width: 0;
+    min-height: 28px;
+}
+
+.unity-scroller__low-button,
+.unity-scroller__high-button {
+    display: none;
+}
+
+.pixel-toggle {
+    flex-direction: row;
+    align-items: center;
+}
+
+.pixel-toggle .unity-toggle__label {
+    flex-grow: 1;
+}
+
+.settings-panel {
+    width: 780px;
+    padding: 28px 32px;
+}
+
+.settings-rows {
+    margin: 10px 0 18px 0;
+}

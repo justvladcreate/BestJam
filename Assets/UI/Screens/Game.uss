@@ -1,0 +1,1427 @@
+.game-screen {
+    background-color: rgb(13, 11, 9);
+}
+
+.game-background {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.background-placeholder {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding-top: 90px;
+    padding-right: 24px;
+    background-color: rgb(16, 13, 10);
+    border-width: 2px;
+    border-color: rgb(42, 33, 25);
+}
+
+.background-id {
+    color: rgb(201, 164, 92);
+    font-size: 32px;
+    -unity-text-align: middle-right;
+    opacity: 0.8;
+}
+
+.background-title {
+    color: rgb(127, 112, 94);
+    font-size: 16px;
+    -unity-text-align: middle-right;
+    margin-top: 4px;
+}
+
+.game-topbar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: 40px;
+    padding: 4px 8px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    background-color: rgba(13, 11, 9, 0.9);
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(42, 33, 25);
+}
+
+.location-tabs {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.location-tab {
+    height: 26px;
+    min-width: 0;
+    margin: 0 3px 0 0;
+    padding: 0 6px;
+    font-size: 16px;
+}
+
+.location-tab--active {
+    background-image: url("../Textures/ButtonPrimary.png");
+    color: rgb(27, 21, 16);
+}
+
+.game-topbar-right {
+    flex-direction: row;
+    align-items: center;
+    margin-left: auto;
+}
+
+.game-top-button {
+    height: 26px;
+    min-width: 86px;
+    margin-left: 4px;
+    padding: 0 6px;
+    font-size: 16px;
+}
+
+.game-pause-button {
+    width: 32px;
+    min-width: 32px;
+    height: 26px;
+    padding: 0;
+    margin-left: 4px;
+    font-size: 16px;
+}
+
+.game-header {
+    position: absolute;
+    left: 12px;
+    top: 46px;
+    width: 300px;
+}
+
+.game-location-title {
+    color: rgb(232, 220, 200);
+    font-size: 32px;
+    -unity-text-align: middle-left;
+    white-space: normal;
+}
+
+.game-location-subtitle {
+    color: rgb(162, 146, 124);
+    font-size: 16px;
+    -unity-text-align: middle-left;
+    white-space: normal;
+}
+
+.game-panel {
+    position: absolute;
+    bottom: 12px;
+    width: 280px;
+    max-height: 210px;
+    padding: 8px;
+    background-color: rgba(27, 21, 16, 0.94);
+    background-image: url("../Textures/Panel.png");
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 1px;
+    -unity-slice-type: sliced;
+}
+
+.game-hotspots {
+    left: 12px;
+}
+
+.game-characters {
+    right: 12px;
+}
+
+.panel-caption {
+    color: rgb(201, 164, 92);
+    font-size: 16px;
+    -unity-text-align: middle-left;
+    margin-bottom: 4px;
+}
+
+.game-list {
+    flex-direction: column;
+}
+
+.hotspot-button {
+    height: 24px;
+    min-width: 0;
+    margin: 1px 0;
+    padding: 0 4px;
+    font-size: 16px;
+    -unity-text-align: middle-left;
+}
+
+.character-button {
+    height: 44px;
+    min-width: 0;
+    margin: 1px 0;
+    padding: 2px 4px;
+    flex-direction: row;
+    align-items: center;
+    -unity-text-align: middle-left;
+}
+
+.character-thumb {
+    width: 36px;
+    height: 36px;
+    margin-right: 6px;
+    flex-shrink: 0;
+    border-width: 1px;
+    border-color: rgb(107, 88, 68);
+}
+
+.character-name {
+    flex-grow: 1;
+    color: rgb(232, 220, 200);
+    font-size: 16px;
+    -unity-text-align: middle-left;
+    white-space: normal;
+}
+
+.hotspot-button--found {
+    color: rgb(127, 112, 94);
+}
+
+.character-button--interviewed .character-name {
+    color: rgb(201, 164, 92);
+}
+
+.dialogue-panel {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    height: 210px;
+    padding: 8px;
+    flex-direction: row;
+    background-color: rgb(27, 21, 16);
+    background-image: url("../Textures/Panel.png");
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 1px;
+    -unity-slice-type: sliced;
+}
+
+.dialogue-portrait-frame {
+    width: 120px;
+    height: 120px;
+    margin-right: 8px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(16, 13, 10);
+    border-width: 2px;
+    border-color: rgb(58, 45, 34);
+}
+
+.dialogue-portrait {
+    width: 100%;
+    height: 100%;
+}
+
+.portrait-placeholder {
+    color: rgb(127, 112, 94);
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.dialogue-content {
+    flex-grow: 1;
+}
+
+.dialogue-speaker {
+    height: 22px;
+    color: rgb(201, 164, 92);
+    font-size: 16px;
+    -unity-text-align: middle-left;
+}
+
+.dialogue-text-scroll {
+    min-height: 34px;
+    max-height: 90px;
+    margin-bottom: 2px;
+}
+
+.dialogue-text {
+    color: rgb(232, 220, 200);
+    font-size: 16px;
+    white-space: normal;
+}
+
+.dialogue-next {
+    height: 24px;
+    width: 80px;
+    min-width: 80px;
+    align-self: flex-end;
+    font-size: 16px;
+}
+
+.dialogue-choices {
+    max-height: 120px;
+}
+
+.choice-button {
+    height: 22px;
+    min-width: 0;
+    margin: 1px 0;
+    padding: 0 4px;
+    font-size: 16px;
+    -unity-text-align: middle-left;
+}
+
+.journal-overlay {
+    background-color: rgba(0, 0, 0, 0.78);
+    align-items: center;
+    justify-content: center;
+}
+
+.journal-panel {
+    width: 600px;
+    max-width: 96%;
+    height: 340px;
+    max-height: 96%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 10px 12px;
+}
+
+.journal-header {
+    height: 38px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.journal-title {
+    font-size: 32px;
+    margin: 0;
+    -unity-text-align: middle-left;
+}
+
+.journal-close {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 16px;
+}
+
+.journal-tabs {
+    height: 30px;
+    flex-direction: row;
+    align-items: center;
+    margin: 2px 0 4px 0;
+}
+
+.journal-tab {
+    height: 26px;
+    min-width: 0;
+    margin-right: 3px;
+    padding: 0 6px;
+    font-size: 16px;
+}
+
+.journal-tab--active {
+    background-image: url("../Textures/ButtonPrimary.png");
+    color: rgb(27, 21, 16);
+}
+
+.journal-content {
+    height: 220px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin-bottom: 4px;
+}
+
+.journal-card {
+    flex-direction: row;
+    padding: 4px;
+    margin: 2px 0;
+    background-color: rgba(32, 24, 17, 0.86);
+    border-width: 2px;
+    border-color: rgb(58, 45, 34);
+}
+
+.clue-icon,
+.clue-icon-placeholder {
+    width: 38px;
+    height: 38px;
+    margin-right: 6px;
+    flex-shrink: 0;
+}
+
+.clue-icon-placeholder {
+    color: rgb(201, 164, 92);
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    border-width: 1px;
+    border-color: rgb(107, 88, 68);
+}
+
+.journal-card-text {
+    flex-grow: 1;
+}
+
+.journal-card-title {
+    color: rgb(201, 164, 92);
+    font-size: 16px;
+    -unity-text-align: middle-left;
+    white-space: normal;
+}
+
+.journal-card-description {
+    color: rgb(232, 220, 200);
+    font-size: 16px;
+    -unity-text-align: middle-left;
+    white-space: normal;
+}
+
+.journal-card-place {
+    color: rgb(127, 112, 94);
+    font-size: 16px;
+    -unity-text-align: middle-left;
+    white-space: normal;
+}
+
+.journal-card-button {
+    height: 24px;
+    min-width: 120px;
+    margin-top: 4px;
+    font-size: 16px;
+}
+
+.journal-footer {
+    height: 32px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.journal-status {
+    flex-grow: 1;
+    -unity-text-align: middle-left;
+}
+
+.journal-accuse {
+    height: 26px;
+    min-width: 150px;
+    font-size: 16px;
+}
+
+.accusation-panel {
+    width: 600px;
+    max-width: 96%;
+    max-height: 96%;
+    padding: 16px;
+}
+
+.accusation-title {
+    font-size: 32px;
+    margin-bottom: 2px;
+}
+
+.accusation-subtitle {
+    margin-bottom: 8px;
+}
+
+.accusation-list {
+    flex-direction: column;
+    margin: 4px 0 8px 0;
+}
+
+.accusation-option {
+    height: 32px;
+    min-width: 0;
+    margin: 3px 0;
+    font-size: 16px;
+}
+
+.accusation-option--selected {
+    background-image: url("../Textures/ButtonPrimary.png");
+    color: rgb(27, 21, 16);
+}
+
+.accusation-error {
+    color: rgb(212, 106, 106);
+    min-height: 20px;
+}
+
+.accusation-actions {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 4px;
+}
+
+.ending-overlay {
+    background-color: rgb(0, 0, 0);
+    align-items: center;
+    justify-content: center;
+}
+
+.ending-background {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.25;
+}
+
+.ending-portrait {
+    position: absolute;
+    left: 28px;
+    top: 80px;
+    width: 120px;
+    height: 120px;
+    border-width: 2px;
+    border-color: rgb(201, 164, 92);
+}
+
+.ending-scroll {
+    width: 600px;
+    max-width: 92%;
+    height: 82%;
+    max-height: 82%;
+    overflow: hidden;
+}
+
+.ending-stop {
+    color: rgb(201, 164, 92);
+    font-size: 32px;
+    -unity-text-align: middle-center;
+    margin-bottom: 4px;
+}
+
+.ending-title {
+    font-size: 32px;
+    margin: 0 0 6px 0;
+}
+
+.ending-body {
+    color: rgb(232, 220, 200);
+    font-size: 16px;
+    -unity-text-align: middle-left;
+    white-space: normal;
+    margin-bottom: 8px;
+}
+
+.ending-postscript {
+    color: rgb(162, 146, 124);
+    font-size: 16px;
+    -unity-text-align: middle-left;
+    white-space: normal;
+    margin-bottom: 8px;
+}
+
+.ending-hint {
+    position: absolute;
+    right: 14px;
+    top: 12px;
+    -unity-text-align: middle-right;
+}
+
+.ending-footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 50px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(0, 0, 0);
+    border-top-width: 2px;
+    border-top-color: rgb(32, 24, 17);
+}
+
+.ending-close {
+    height: 30px;
+    min-width: 170px;
+    font-size: 16px;
+}
+
+/* ===== Cinematic game UI ===== */
+
+.game-topbar {
+    height: 58px;
+    padding: 8px 14px;
+    background-color: rgba(12, 9, 7, 0.82);
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(78, 61, 44);
+}
+
+.location-tab {
+    height: 38px;
+    min-width: 0;
+    margin: 0 4px 0 0;
+    padding: 0 12px;
+    font-size: 20px;
+}
+
+.game-top-button {
+    height: 38px;
+    min-width: 116px;
+    font-size: 20px;
+}
+
+.game-pause-button {
+    width: 42px;
+    min-width: 42px;
+    height: 38px;
+}
+
+.game-header {
+    left: 18px;
+    top: 72px;
+    width: 620px;
+}
+
+.game-location-title {
+    font-size: 40px;
+}
+
+.game-location-subtitle {
+    font-size: 20px;
+}
+
+.game-panel {
+    width: 330px;
+    max-height: 290px;
+    padding: 12px;
+    background-image: none;
+    background-color: rgba(20, 15, 11, 0.9);
+    border-width: 1px;
+    border-color: rgb(78, 61, 44);
+}
+
+.panel-caption {
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.hotspot-button {
+    height: 36px;
+    margin: 2px 0;
+    padding: 0 8px;
+    flex-direction: row;
+    align-items: center;
+    font-size: 20px;
+}
+
+.hotspot-label {
+    flex-grow: 1;
+    font-size: 20px;
+    -unity-text-align: middle-left;
+}
+
+.status-dot {
+    width: 12px;
+    height: 12px;
+    margin-right: 10px;
+    flex-shrink: 0;
+    border-width: 1px;
+    border-color: rgb(139, 124, 105);
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.status-dot--done {
+    background-color: rgb(201, 164, 92);
+    border-color: rgb(227, 192, 122);
+}
+
+.hotspot-button--found {
+    color: rgb(139, 124, 105);
+    opacity: 0.7;
+}
+
+.character-button {
+    height: 58px;
+    margin: 3px 0;
+    padding: 4px 8px;
+}
+
+.character-thumb {
+    width: 46px;
+    height: 46px;
+    margin-right: 10px;
+}
+
+.character-name {
+    flex-grow: 1;
+    font-size: 20px;
+}
+
+.character-badge {
+    font-size: 16px;
+    color: rgb(116, 101, 84);
+    margin-left: 6px;
+}
+
+.character-badge--done {
+    color: rgb(201, 164, 92);
+}
+
+.dialogue-panel {
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+    height: 175px;
+    padding: 16px;
+    background-image: none;
+    background-color: rgba(20, 15, 11, 0.95);
+    border-width: 1px;
+    border-color: rgb(92, 74, 55);
+}
+
+.dialogue-portrait-frame {
+    width: 130px;
+    height: 130px;
+    margin-right: 16px;
+}
+
+.dialogue-speaker {
+    height: 30px;
+    font-size: 20px;
+}
+
+.dialogue-text-scroll {
+    min-height: 48px;
+    max-height: 120px;
+}
+
+.dialogue-text {
+    font-size: 20px;
+}
+
+.dialogue-next {
+    height: 36px;
+    width: 108px;
+    min-width: 108px;
+    font-size: 20px;
+}
+
+.dialogue-choices {
+    max-height: 150px;
+}
+
+.choice-button {
+    height: 40px;
+    margin: 4px 1%;
+    padding: 0 8px;
+    font-size: 20px;
+    white-space: normal;
+}
+
+.journal-panel {
+    width: 840px;
+    max-width: 96%;
+    height: 470px;
+    max-height: 96%;
+    padding: 16px 18px;
+}
+
+.journal-title {
+    font-size: 40px;
+}
+
+.journal-close {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    font-size: 20px;
+}
+
+.journal-tabs {
+    height: 42px;
+}
+
+.journal-tab {
+    height: 38px;
+    padding: 0 10px;
+    font-size: 20px;
+}
+
+.journal-content {
+    height: 330px;
+}
+
+.journal-card {
+    padding: 8px;
+    margin: 4px 0;
+    background-color: rgba(33, 25, 19, 0.9);
+    border-width: 1px;
+    border-color: rgb(64, 50, 37);
+}
+
+.clue-icon,
+.clue-icon-placeholder {
+    width: 72px;
+    height: 72px;
+    margin-right: 12px;
+}
+
+.clue-icon-placeholder {
+    font-size: 18px;
+}
+
+.journal-card-title {
+    font-size: 20px;
+}
+
+.journal-card-description {
+    font-size: 20px;
+}
+
+.journal-card-place {
+    font-size: 18px;
+}
+
+.journal-card-button {
+    height: 32px;
+    min-width: 160px;
+    font-size: 18px;
+}
+
+.journal-footer {
+    height: 42px;
+}
+
+.journal-status {
+    font-size: 20px;
+}
+
+.journal-accuse {
+    height: 36px;
+    min-width: 230px;
+    font-size: 18px;
+}
+
+.accusation-panel {
+    width: 760px;
+    max-width: 96%;
+    padding: 24px;
+}
+
+.accusation-title {
+    font-size: 40px;
+}
+
+.accusation-option {
+    height: 46px;
+    margin: 4px 0;
+    font-size: 20px;
+}
+
+.accusation-error {
+    font-size: 18px;
+}
+
+.ending-scroll {
+    width: 760px;
+    max-width: 92%;
+    height: 82%;
+}
+
+.ending-stop {
+    font-size: 40px;
+}
+
+.ending-title {
+    font-size: 40px;
+}
+
+.ending-body,
+.ending-postscript {
+    font-size: 20px;
+}
+
+.ending-close {
+    height: 38px;
+    min-width: 220px;
+    font-size: 20px;
+}
+
+.ending-portrait {
+    left: 28px;
+    top: 100px;
+    width: 140px;
+    height: 140px;
+}
+
+.modal-overlay {
+    background-color: rgba(5, 4, 3, 0.82);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.clue-card {
+    width: 880px;
+    max-width: 96%;
+    max-height: 94%;
+    padding: 24px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.clue-image {
+    width: 340px;
+    height: 340px;
+    flex-shrink: 0;
+    margin-right: 24px;
+    border-width: 1px;
+    border-color: rgb(107, 88, 68);
+}
+
+.clue-content {
+    flex-grow: 1;
+    align-items: stretch;
+}
+
+.clue-stamp {
+    font-size: 18px;
+    color: rgb(201, 164, 92);
+    margin-bottom: 8px;
+}
+
+.clue-title {
+    font-size: 40px;
+    -unity-text-align: middle-left;
+    margin-bottom: 10px;
+}
+
+.clue-desc-scroll {
+    max-height: 170px;
+    margin-bottom: 10px;
+}
+
+.clue-description {
+    font-size: 20px;
+    white-space: normal;
+}
+
+.clue-place {
+    -unity-text-align: middle-left;
+    margin-bottom: 16px;
+}
+
+.evidence-panel {
+    width: 880px;
+    max-width: 96%;
+    height: 500px;
+    max-height: 94%;
+    padding: 20px;
+}
+
+.evidence-title {
+    font-size: 40px;
+}
+
+.evidence-list {
+    height: 360px;
+    margin: 10px 0 16px 0;
+}
+
+.evidence-card {
+    width: 48%;
+    height: 94px;
+    margin: 1%;
+    padding: 8px;
+    flex-direction: row;
+    align-items: center;
+    background-color: rgb(33, 25, 19);
+    border-width: 1px;
+    border-color: rgb(64, 50, 37);
+    color: rgb(232, 220, 200);
+}
+
+.evidence-card:hover {
+    border-color: rgb(201, 164, 92);
+    background-color: rgb(44, 34, 25);
+}
+
+.evidence-card-image {
+    width: 72px;
+    height: 72px;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.evidence-card-placeholder {
+    width: 72px;
+    height: 72px;
+    margin-right: 10px;
+    flex-shrink: 0;
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    border-width: 1px;
+    border-color: rgb(92, 74, 55);
+}
+
+.evidence-card-label {
+    flex-grow: 1;
+    font-size: 18px;
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+
+.screen-fade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgb(0, 0, 0);
+    opacity: 0;
+}
+
+.thought-label {
+    position: absolute;
+    left: 18%;
+    right: 18%;
+    top: 92px;
+    padding: 10px 16px;
+    background-color: rgba(12, 9, 7, 0.78);
+    color: rgb(232, 220, 200);
+    font-size: 20px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    border-left-width: 2px;
+    border-left-color: rgb(201, 164, 92);
+    display: none;
+}
+
+.tutorial-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.tutorial-mask {
+    position: absolute;
+    background-color: rgba(4, 3, 2, 0.84);
+}
+
+.tutorial-spotlight {
+    position: absolute;
+    border-width: 2px;
+    border-color: rgb(201, 164, 92);
+    background-color: rgba(201, 164, 92, 0.06);
+    display: none;
+}
+
+.tutorial-card {
+    position: absolute;
+    width: 500px;
+    min-height: 230px;
+    padding: 24px;
+}
+
+.tutorial-step {
+    font-size: 18px;
+    color: rgb(201, 164, 92);
+    margin-bottom: 8px;
+}
+
+.tutorial-title {
+    font-size: 40px;
+    -unity-text-align: middle-left;
+    margin-bottom: 10px;
+}
+
+.tutorial-text {
+    font-size: 20px;
+    white-space: normal;
+    margin-bottom: 16px;
+}
+
+.tutorial-actions {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+/* ===== Cinematic layout pass (1080p reference) ===== */
+
+.background-id,
+.background-title {
+    display: none;
+}
+
+.game-header {
+    left: 20px;
+    top: 78px;
+    width: 520px;
+    padding: 10px 16px;
+    background-color: rgba(10, 8, 6, 0.4);
+    border-left-width: 2px;
+    border-left-color: rgb(201, 164, 92);
+}
+
+.game-location-title {
+    font-size: 40px;
+}
+
+.game-location-subtitle {
+    font-size: 20px;
+}
+
+.game-panel {
+    width: 340px;
+    height: 320px;
+    max-height: 320px;
+    padding: 12px;
+    overflow: hidden;
+    background-image: none;
+    background-color: rgba(17, 12, 9, 0.94);
+    border-width: 1px;
+    border-color: rgb(78, 61, 44);
+}
+
+.game-list {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.hotspot-button {
+    height: 34px;
+    margin: 2px 0;
+}
+
+.character-badge {
+    font-size: 13px;
+}
+
+.thought-label {
+    left: 22%;
+    right: 22%;
+    top: 156px;
+    font-size: 20px;
+}
+
+.journal-content {
+    height: 310px;
+}
+
+.clue-content > .pixel-button {
+    align-self: flex-start;
+    width: 240px;
+    min-width: 240px;
+}
+
+.clue-image {
+    background-color: rgb(16, 12, 9);
+}
+
+.clue-desc-scroll {
+    max-height: 190px;
+}
+
+.evidence-panel {
+    height: 540px;
+}
+
+.evidence-list {
+    height: 400px;
+}
+
+.tutorial-card {
+    max-height: 420px;
+    background-color: rgb(17, 12, 9);
+}
+
+.tutorial-text {
+    font-size: 20px;
+}
+
+.ending-scroll {
+    padding: 8px 16px;
+}
+
+/* Dialogue breathing room at 1080p */
+.dialogue-panel {
+    height: 220px;
+    padding: 16px;
+}
+
+.dialogue-portrait-frame {
+    width: 150px;
+    height: 150px;
+}
+
+.dialogue-speaker {
+    height: 30px;
+    font-size: 20px;
+}
+
+.dialogue-text-scroll {
+    min-height: 48px;
+    max-height: 120px;
+}
+
+.dialogue-choices {
+    max-height: 160px;
+}
+
+.choice-button {
+    height: 40px;
+    font-size: 20px;
+}
+
+.pixel-button.location-tab--active,
+.pixel-button.journal-tab--active,
+.pixel-button.accusation-option--selected,
+.pixel-button.location-tab--active:hover,
+.pixel-button.location-tab--active:focus,
+.pixel-button.journal-tab--active:hover,
+.pixel-button.journal-tab--active:focus,
+.pixel-button.accusation-option--selected:hover,
+.pixel-button.accusation-option--selected:focus {
+    background-image: none;
+    background-color: rgb(176, 141, 87);
+    border-color: rgb(227, 192, 122);
+    color: rgb(24, 18, 13);
+}
+
+.evidence-panel {
+    height: auto;
+    min-height: 300px;
+}
+
+.evidence-list {
+    height: 220px;
+    max-height: 420px;
+}
+
+.choice-button--done {
+    opacity: 0.55;
+}
+
+.choice-button--done:hover {
+    opacity: 0.8;
+}
+
+.journal-card-text {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.journal-card-status {
+    font-size: 13px;
+    color: rgb(116, 101, 84);
+    letter-spacing: 1px;
+    margin: 2px 0 4px 0;
+}
+
+.journal-card-status--done {
+    color: rgb(201, 164, 92);
+}
+
+/* ===== CSS-drawn cinematic UI icons ===== */
+
+.game-top-button,
+.game-pause-button {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.top-button-label {
+    font-size: 20px;
+    color: rgb(232, 220, 200);
+}
+
+.icon-book {
+    width: 18px;
+    height: 16px;
+    margin-right: 8px;
+    flex-shrink: 0;
+    border-width: 1px;
+    border-color: rgb(201, 164, 92);
+    background-color: rgba(201, 164, 92, 0.06);
+}
+
+.icon-book-spine {
+    position: absolute;
+    left: 4px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: rgb(201, 164, 92);
+}
+
+.icon-pause {
+    width: 16px;
+    height: 16px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-pause-bar {
+    width: 4px;
+    height: 14px;
+    margin: 0 2px;
+    background-color: rgb(232, 220, 200);
+}
+
+.panel-caption-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.panel-caption-row .panel-caption {
+    margin-bottom: 0;
+}
+
+.icon-search {
+    width: 18px;
+    height: 18px;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+.icon-search-lens {
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    width: 10px;
+    height: 10px;
+    border-width: 1px;
+    border-color: rgb(201, 164, 92);
+    border-radius: 6px;
+}
+
+.icon-search-handle {
+    position: absolute;
+    left: 10px;
+    top: 11px;
+    width: 7px;
+    height: 1px;
+    background-color: rgb(201, 164, 92);
+    rotate: 45deg;
+}
+
+.icon-person {
+    width: 18px;
+    height: 18px;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+.icon-person-head {
+    position: absolute;
+    left: 6px;
+    top: 1px;
+    width: 6px;
+    height: 6px;
+    border-width: 1px;
+    border-color: rgb(201, 164, 92);
+    border-radius: 4px;
+}
+
+.icon-person-body {
+    position: absolute;
+    left: 2px;
+    top: 10px;
+    width: 14px;
+    height: 7px;
+    border-width: 1px;
+    border-color: rgb(201, 164, 92);
+    border-bottom-width: 0;
+    border-top-left-radius: 7px;
+    border-top-right-radius: 7px;
+}
+
+.journal-board-hint {
+    font-size: 16px;
+    color: rgb(162, 146, 124);
+    white-space: normal;
+    margin: 4px 0 10px 0;
+    padding: 6px 8px;
+    border-left-width: 2px;
+    border-left-color: rgb(201, 164, 92);
+    background-color: rgba(201, 164, 92, 0.05);
+}
+
+.suspect-clue-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 3px 0;
+    padding: 4px 6px;
+    background-color: rgba(201, 164, 92, 0.06);
+    border-left-width: 2px;
+    border-left-color: rgb(201, 164, 92);
+}
+
+.suspect-clue-label {
+    flex-grow: 1;
+    font-size: 18px;
+    color: rgb(232, 220, 200);
+    white-space: normal;
+}
+
+.suspect-clue-remove {
+    height: 28px;
+    min-width: 86px;
+    margin: 0 0 0 8px;
+    padding: 0 8px;
+    font-size: 14px;
+}
+
+.evidence-hint {
+    display: none;
+    margin-bottom: 8px;
+}
+
+.evidence-card-state {
+    font-size: 13px;
+    color: rgb(201, 164, 92);
+    margin-left: 8px;
+}
+
+.evidence-card--linked,
+.evidence-card--linked:hover {
+    background-color: rgba(201, 164, 92, 0.16);
+    border-color: rgb(201, 164, 92);
+}
+
+.tutorial-important {
+    display: none;
+    flex-direction: row;
+    align-items: center;
+    align-self: flex-start;
+    margin-bottom: 10px;
+    padding: 5px 10px;
+    background-color: rgba(201, 164, 92, 0.14);
+    border-left-width: 2px;
+    border-left-color: rgb(201, 164, 92);
+}
+
+.tutorial-important-mark {
+    width: 9px;
+    height: 9px;
+    margin-right: 10px;
+    background-color: rgb(201, 164, 92);
+    rotate: 45deg;
+}
+
+.tutorial-important-label {
+    font-size: 16px;
+    color: rgb(227, 192, 122);
+    letter-spacing: 1px;
+}

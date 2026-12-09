@@ -1,0 +1,1709 @@
+using System;
+using System.Collections.Generic;
+using BestJam.UI;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace BestJam.Game
+{
+    public sealed class GameScreen : UIScreen
+    {
+        public event Action JournalRequested;
+        public event Action PauseRequested;
+        public event Action<string> LocationRequested;
+        public event Action<string> HotspotRequested;
+        public event Action<string> CharacterRequested;
+        public event Action AdvanceRequested;
+        public event Action<int> ChoiceSelected;
+        public event Action JournalClosed;
+        public event Action<string> ContradictionToggled;
+        public event Action AccuseRequested;
+        public event Action VerdictConfirmed;
+        public event Action AccusationClosed;
+        public event Action EndingClosed;
+
+        public string SelectedSuspect { get; private set; }
+
+        private readonly GameAssets assets;
+        private readonly Image backgroundImage;
+        private readonly VisualElement backgroundPlaceholder;
+        private readonly Label backgroundIdLabel;
+        private readonly Label backgroundTitleLabel;
+        private readonly VisualElement locationTabs;
+        private readonly ScrollView hotspotList;
+        private readonly VisualElement characterList;
+        private readonly VisualElement hotspotPanel;
+        private readonly VisualElement characterPanel;
+        private readonly Label locationTitle;
+        private readonly Label locationSubtitle;
+        private readonly Button journalButton;
+        private readonly Button pauseButton;
+        private readonly VisualElement dialoguePanel;
+        private readonly Image dialoguePortrait;
+        private readonly VisualElement dialoguePortraitFrame;
+        private readonly Label dialoguePortraitPlaceholder;
+        private readonly Label dialogueSpeaker;
+        private readonly Label dialogueText;
+        private readonly Button dialogueNext;
+        private readonly ScrollView dialogueChoices;
+        private readonly VisualElement journalOverlay;
+        private readonly VisualElement journalTabs;
+        private readonly ScrollView journalContent;
+        private readonly Label journalStatus;
+        private readonly Button accuseButton;
+        private readonly Button journalClose;
+        private readonly VisualElement accusationOverlay;
+        private readonly VisualElement accusationList;
+        private readonly Label accusationError;
+        private readonly Button accusationBack;
+        private readonly Button accusationConfirm;
+        private readonly VisualElement endingOverlay;
+        private readonly Image endingBackground;
+        private readonly Image endingPortrait;
+        private readonly Label endingStop;
+        private readonly Label endingTitle;
+        private readonly Label endingBody;
+        private readonly Label endingPostscript;
+        private readonly Button endingClose;
+
+        private readonly VisualElement screenFade;
+        private readonly Label thoughtLabel;
+        private readonly VisualElement tutorialOverlay;
+        private readonly VisualElement tutorialCard;
+        private readonly VisualElement tutorialMaskTop;
+        private readonly VisualElement tutorialMaskLeft;
+        private readonly VisualElement tutorialMaskRight;
+        private readonly VisualElement tutorialMaskBottom;
+        private readonly VisualElement tutorialSpotlight;
+        private readonly Label tutorialStepLabel;
+        private readonly Label tutorialTitleLabel;
+        private readonly VisualElement tutorialImportant;
+        private readonly Label tutorialTextLabel;
+        private readonly Button tutorialNextButton;
+        private readonly Button tutorialSkipButton;
+        private readonly VisualElement clueRevealOverlay;
+        private readonly Image clueRevealImage;
+        private readonly Label clueRevealTitle;
+        private readonly Label clueRevealDescription;
+        private readonly Label clueRevealPlace;
+        private readonly Button clueRevealNext;
+        private readonly VisualElement evidenceOverlay;
+        private readonly Label evidenceTitle;
+        private readonly Label evidenceHint;
+        private readonly ScrollView evidenceList;
+        private readonly Button evidenceBack;
+
+        private Action tutorialFinished;
+        private Action clueRevealFinished;
+        private Action evidenceBackAction;
+        private Action<ClueDefinition> evidenceSelected;
+        private int tutorialStepIndex;
+        private bool tutorialActive;
+        private bool characterPanelWasHidden;
+
+        private GameState state;
+        private string currentJournalTab = "clues";
+        private bool dialogueOpen;
+        private readonly Dictionary<string, Button> accusationButtons = new Dictionary<string, Button>();
+
+        public GameScreen(VisualTreeAsset template) : base(template)
+        {
+            assets = Resources.Load<GameAssets>("GameAssets");
+
+            backgroundImage = Root.Q<Image>("game-background");
+            backgroundPlaceholder = Root.Q<VisualElement>("background-placeholder");
+            backgroundIdLabel = Root.Q<Label>("background-id");
+            backgroundTitleLabel = Root.Q<Label>("background-title");
+            locationTabs = Root.Q<VisualElement>("location-tabs");
+            hotspotList = Root.Q<ScrollView>("hotspot-list");
+            characterList = Root.Q<VisualElement>("character-list");
+            hotspotPanel = Root.Q<VisualElement>("hotspot-panel");
+            characterPanel = Root.Q<VisualElement>("character-panel");
+            locationTitle = Root.Q<Label>("location-title");
+            locationSubtitle = Root.Q<Label>("location-subtitle");
+            journalButton = Root.Q<Button>("journal-button");
+            pauseButton = Root.Q<Button>("game-pause-button");
+            dialoguePanel = Root.Q<VisualElement>("dialogue-panel");
+            dialoguePortrait = Root.Q<Image>("dialogue-portrait");
+            dialoguePortraitFrame = Root.Q<VisualElement>("dialogue-portrait-frame");
+            dialoguePortraitPlaceholder = Root.Q<Label>("dialogue-portrait-placeholder");
+            dialogueSpeaker = Root.Q<Label>("dialogue-speaker");
+            dialogueText = Root.Q<Label>("dialogue-text");
+            dialogueNext = Root.Q<Button>("dialogue-next");
+            dialogueChoices = Root.Q<ScrollView>("dialogue-choices");
+            journalOverlay = Root.Q<VisualElement>("journal-overlay");
+            journalTabs = Root.Q<VisualElement>("journal-tabs");
+            journalContent = Root.Q<ScrollView>("journal-content");
+            journalStatus = Root.Q<Label>("journal-status");
+            accuseButton = Root.Q<Button>("accuse-button");
+            journalClose = Root.Q<Button>("journal-close");
+            accusationOverlay = Root.Q<VisualElement>("accusation-overlay");
+            accusationList = Root.Q<VisualElement>("accusation-list");
+            accusationError = Root.Q<Label>("accusation-error");
+            accusationBack = Root.Q<Button>("accusation-back");
+            accusationConfirm = Root.Q<Button>("accusation-confirm");
+            endingOverlay = Root.Q<VisualElement>("ending-overlay");
+            endingBackground = Root.Q<Image>("ending-background");
+            endingPortrait = Root.Q<Image>("ending-portrait");
+            endingStop = Root.Q<Label>("ending-stop");
+            endingTitle = Root.Q<Label>("ending-title");
+            endingBody = Root.Q<Label>("ending-body");
+            endingPostscript = Root.Q<Label>("ending-postscript");
+            endingClose = Root.Q<Button>("ending-close");
+
+            screenFade = Root.Q<VisualElement>("screen-fade");
+            thoughtLabel = Root.Q<Label>("thought-label");
+            tutorialOverlay = Root.Q<VisualElement>("tutorial-overlay");
+            tutorialCard = Root.Q<VisualElement>("tutorial-card");
+            tutorialMaskTop = Root.Q<VisualElement>("tutorial-mask-top");
+            tutorialMaskLeft = Root.Q<VisualElement>("tutorial-mask-left");
+            tutorialMaskRight = Root.Q<VisualElement>("tutorial-mask-right");
+            tutorialMaskBottom = Root.Q<VisualElement>("tutorial-mask-bottom");
+            tutorialSpotlight = Root.Q<VisualElement>("tutorial-spotlight");
+            tutorialStepLabel = Root.Q<Label>("tutorial-step");
+            tutorialTitleLabel = Root.Q<Label>("tutorial-title");
+            tutorialImportant = Root.Q<VisualElement>("tutorial-important");
+            tutorialTextLabel = Root.Q<Label>("tutorial-text");
+            tutorialNextButton = Root.Q<Button>("tutorial-next");
+            tutorialSkipButton = Root.Q<Button>("tutorial-skip");
+            clueRevealOverlay = Root.Q<VisualElement>("clue-reveal");
+            clueRevealImage = Root.Q<Image>("clue-image");
+            clueRevealTitle = Root.Q<Label>("clue-title");
+            clueRevealDescription = Root.Q<Label>("clue-description");
+            clueRevealPlace = Root.Q<Label>("clue-place");
+            clueRevealNext = Root.Q<Button>("clue-next");
+            evidenceOverlay = Root.Q<VisualElement>("evidence-overlay");
+            evidenceTitle = Root.Q<Label>("evidence-title");
+            evidenceHint = Root.Q<Label>("evidence-hint");
+            evidenceList = Root.Q<ScrollView>("evidence-list");
+            evidenceBack = Root.Q<Button>("evidence-back");
+
+            if (backgroundImage != null)
+            {
+                backgroundImage.scaleMode = UnityEngine.ScaleMode.ScaleAndCrop;
+            }
+
+            if (dialoguePortrait != null)
+            {
+                dialoguePortrait.scaleMode = UnityEngine.ScaleMode.ScaleAndCrop;
+                dialoguePortrait.tintColor = new Color(1f, 0.94f, 0.86f, 1f);
+            }
+
+            if (endingBackground != null)
+            {
+                endingBackground.scaleMode = UnityEngine.ScaleMode.ScaleAndCrop;
+            }
+
+            if (endingPortrait != null)
+            {
+                endingPortrait.scaleMode = UnityEngine.ScaleMode.ScaleAndCrop;
+                endingPortrait.tintColor = new Color(1f, 0.94f, 0.86f, 1f);
+            }
+
+            if (hotspotList != null) hotspotList.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            if (dialogueChoices != null) dialogueChoices.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            StyleScrollbar(journalContent);
+
+            var hotspotScroll = Root.Q<ScrollView>("hotspot-list");
+            if (hotspotScroll != null) hotspotScroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+
+            var dialogueTextScroll = Root.Q<ScrollView>("dialogue-text-scroll");
+            if (dialogueTextScroll != null) dialogueTextScroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+
+            var endingScroll = Root.Q<ScrollView>("ending-scroll");
+            StyleScrollbar(endingScroll);
+            StyleScrollbar(evidenceList);
+            StyleScrollbar(dialogueChoices);
+
+            if (evidenceList != null)
+            {
+                evidenceList.contentContainer.style.flexDirection = FlexDirection.Row;
+                evidenceList.contentContainer.style.flexWrap = Wrap.Wrap;
+            }
+
+            if (journalButton != null) journalButton.clicked += () => JournalRequested?.Invoke();
+            if (pauseButton != null) pauseButton.clicked += () => PauseRequested?.Invoke();
+            if (dialogueNext != null) dialogueNext.clicked += () => AdvanceRequested?.Invoke();
+            if (journalClose != null) journalClose.clicked += () => JournalClosed?.Invoke();
+            if (accuseButton != null) accuseButton.clicked += () => AccuseRequested?.Invoke();
+            if (accusationBack != null) accusationBack.clicked += () => AccusationClosed?.Invoke();
+            if (accusationConfirm != null) accusationConfirm.clicked += () => VerdictConfirmed?.Invoke();
+            if (endingClose != null) endingClose.clicked += () => EndingClosed?.Invoke();
+            if (tutorialNextButton != null) tutorialNextButton.clicked += AdvanceTutorial;
+            if (tutorialSkipButton != null) tutorialSkipButton.clicked += FinishTutorial;
+            if (clueRevealNext != null) clueRevealNext.clicked += CloseClueReveal;
+            if (evidenceBack != null) evidenceBack.clicked += BackFromEvidence;
+
+            HideDialogue();
+            HideJournal();
+            HideAccusation();
+            HideEnding();
+            CloseModalsForTests();
+            if (screenFade != null) screenFade.style.opacity = 0f;
+            if (thoughtLabel != null) thoughtLabel.style.display = DisplayStyle.None;
+            HideTutorial();
+            HideClueReveal();
+            HideEvidence();
+        }
+
+        public override VisualElement DefaultFocus => journalButton;
+
+        public void ResetView()
+        {
+            HideDialogue();
+            HideJournal();
+            HideAccusation();
+            HideEnding();
+            CloseModalsForTests();
+            if (screenFade != null) screenFade.style.opacity = 0f;
+            if (thoughtLabel != null) thoughtLabel.style.display = DisplayStyle.None;
+            HideTutorial();
+            HideClueReveal();
+            HideEvidence();
+            dialogueOpen = false;
+            SelectedSuspect = null;
+            currentJournalTab = "clues";
+
+            if (locationTabs != null) locationTabs.Clear();
+            if (hotspotList != null) hotspotList.Clear();
+            if (characterList != null) characterList.Clear();
+
+            if (backgroundImage != null) backgroundImage.style.display = DisplayStyle.None;
+            if (backgroundPlaceholder != null) backgroundPlaceholder.style.display = DisplayStyle.Flex;
+            if (backgroundIdLabel != null) backgroundIdLabel.text = "BG_01";
+            if (backgroundTitleLabel != null) backgroundTitleLabel.text = "Загородный дом";
+            if (locationTitle != null) locationTitle.text = "Загородный дом";
+            if (locationSubtitle != null) locationSubtitle.text = string.Empty;
+            if (journalButton != null)
+            {
+                journalButton.style.display = DisplayStyle.None;
+                journalButton.SetEnabled(false);
+            }
+        }
+
+        public void SetJournalEnabled(bool enabled)
+        {
+            if (journalButton == null)
+            {
+                return;
+            }
+
+            bool show = enabled && !dialogueOpen;
+            journalButton.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            journalButton.SetEnabled(show);
+        }
+
+        public void SetLocation(LocationDefinition location, GameState gameState)
+        {
+            if (location == null)
+            {
+                return;
+            }
+
+            state = gameState;
+            state.CurrentLocationId = location.Id;
+
+            ApplyBackground(location);
+            if (screenFade != null)
+            {
+                screenFade.style.opacity = 0.45f;
+                FadeOut(screenFade, 0.28f, null);
+            }
+
+            if (locationTitle != null) locationTitle.text = location.Title;
+            if (locationSubtitle != null) locationSubtitle.text = location.Subtitle;
+
+            RebuildLocationTabs(location);
+            RebuildHotspots(location);
+            RebuildCharacters(location);
+
+            SetJournalEnabled(state != null && state.JournalUnlocked);
+        }
+
+        public void ShowDialogueLine(DialogueLine line)
+        {
+            dialogueOpen = true;
+            ShowDialoguePanel();
+            if (dialoguePanel != null) dialoguePanel.style.height = 220f;
+            SetDialogueSpeaker(line.Speaker);
+            SetDialogueText(line.Text);
+            ApplyPortrait(line.CharacterId, line.Expression);
+
+            if (dialogueChoices != null)
+            {
+                dialogueChoices.Clear();
+                dialogueChoices.style.display = DisplayStyle.None;
+            }
+
+            if (dialogueNext != null)
+            {
+                dialogueNext.style.display = DisplayStyle.Flex;
+                dialogueNext.Focus();
+            }
+        }
+
+        public void ShowChoices(string speaker, string prompt, IReadOnlyList<DialogueChoice> choices)
+        {
+            dialogueOpen = true;
+            ShowDialoguePanel();
+            if (dialoguePanel != null) dialoguePanel.style.height = 280f;
+            SetDialogueSpeaker(speaker);
+            SetDialogueText(prompt);
+            ApplyPortrait("detective", "neutral");
+
+            if (dialogueNext != null)
+            {
+                dialogueNext.style.display = DisplayStyle.None;
+            }
+
+            if (dialogueChoices == null)
+            {
+                return;
+            }
+
+            dialogueChoices.Clear();
+            dialogueChoices.style.display = DisplayStyle.Flex;
+            dialogueChoices.contentContainer.style.flexDirection = FlexDirection.Row;
+            dialogueChoices.contentContainer.style.flexWrap = Wrap.Wrap;
+
+            for (int i = 0; i < choices.Count; i++)
+            {
+                int index = i;
+                DialogueChoice choice = choices[i];
+                var button = new Button(() => ChoiceSelected?.Invoke(index))
+                {
+                    text = choice.Done ? "✓  " + choice.Label : choice.Label
+                };
+                button.AddToClassList("pixel-button");
+                button.AddToClassList("choice-button");
+                button.EnableInClassList("choice-button--done", choice.Done);
+                button.style.width = Length.Percent(48);
+                dialogueChoices.Add(button);
+
+                if (i == 0)
+                {
+                    button.Focus();
+                }
+            }
+        }
+
+        public void HideDialogue()
+        {
+            dialogueOpen = false;
+
+            if (dialoguePanel != null) dialoguePanel.style.display = DisplayStyle.None;
+            if (dialogueChoices != null) dialogueChoices.Clear();
+
+            if (hotspotPanel != null && hotspotList != null)
+            {
+                hotspotPanel.style.display = hotspotList.childCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            if (characterPanel != null && characterList != null)
+            {
+                characterPanel.style.display = characterList.childCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            SetJournalEnabled(state != null && state.JournalUnlocked);
+        }
+
+        public void ShowJournal(GameState gameState)
+        {
+            state = gameState;
+
+            if (journalOverlay == null)
+            {
+                return;
+            }
+
+            journalOverlay.style.display = DisplayStyle.Flex;
+            FadeIn(journalOverlay, 0.18f);
+            RebuildJournalTabs();
+            RebuildJournalContent();
+
+            if (journalStatus != null)
+            {
+                bool ready = CanAccuse(state);
+                journalStatus.text = ready ? "ДОСТАТОЧНО ДЛЯ ОБВИНЕНИЯ" : "ДЕЛО ПРОДОЛЖАЕТСЯ";
+            }
+
+            if (accuseButton != null)
+            {
+                bool bodyFound = state != null && state.BodyFound;
+                accuseButton.style.display = bodyFound ? DisplayStyle.Flex : DisplayStyle.None;
+                accuseButton.SetEnabled(CanAccuse(state));
+                accuseButton.tooltip = "Соберите достаточно информации и выберите подозреваемого.";
+            }
+
+            if (journalClose != null)
+            {
+                journalClose.Focus();
+            }
+        }
+
+        public void HideJournal()
+        {
+            if (journalOverlay != null) journalOverlay.style.display = DisplayStyle.None;
+        }
+
+        public void ShowJournalTabForTests(string tabId)
+        {
+            if (string.IsNullOrEmpty(tabId))
+            {
+                return;
+            }
+
+            currentJournalTab = tabId;
+            RebuildJournalTabs();
+            RebuildJournalContent();
+        }
+
+        public void AdvanceTutorialForTests()
+        {
+            AdvanceTutorial();
+        }
+
+        public void ShowAccusation(GameState gameState)
+        {
+            state = gameState;
+            HideJournal();
+            SelectedSuspect = null;
+
+            if (accusationOverlay == null)
+            {
+                return;
+            }
+
+            accusationOverlay.style.display = DisplayStyle.Flex;
+            FadeIn(accusationOverlay, 0.18f);
+            if (accusationError != null) accusationError.text = string.Empty;
+            if (accusationConfirm != null) accusationConfirm.SetEnabled(false);
+            if (accusationList == null) return;
+
+            accusationList.Clear();
+            accusationButtons.Clear();
+
+            for (int i = 0; i < GameContent.Characters.Length; i++)
+            {
+                CharacterDefinition character = GameContent.Characters[i];
+                var button = new Button(() => SelectSuspect(character.Id))
+                {
+                    text = character.Name
+                };
+                button.AddToClassList("pixel-button");
+                button.AddToClassList("accusation-option");
+                accusationList.Add(button);
+                accusationButtons[character.Id] = button;
+            }
+        }
+
+        public void SelectSuspect(string characterId)
+        {
+            SelectedSuspect = characterId;
+
+            foreach (KeyValuePair<string, Button> pair in accusationButtons)
+            {
+                pair.Value.EnableInClassList("accusation-option--selected", pair.Key == characterId);
+            }
+
+            if (accusationConfirm != null) accusationConfirm.SetEnabled(true);
+            if (accusationError != null) accusationError.text = string.Empty;
+        }
+
+        public void HideAccusation()
+        {
+            if (accusationOverlay != null) accusationOverlay.style.display = DisplayStyle.None;
+        }
+
+        public void ShowAccusationError(string message)
+        {
+            if (accusationError != null) accusationError.text = message;
+        }
+
+        public void ShowEnding(bool correct, CharacterDefinition accused)
+        {
+            HideDialogue();
+            HideJournal();
+            HideAccusation();
+
+            if (endingOverlay == null)
+            {
+                return;
+            }
+
+            endingOverlay.style.display = DisplayStyle.Flex;
+            FadeIn(endingOverlay, 0.3f);
+
+            Sprite setSprite = assets != null ? assets.GetBackground("BG_03_R") : null;
+            if (endingBackground != null)
+            {
+                endingBackground.sprite = setSprite;
+                endingBackground.style.display = setSprite != null ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            Sprite director = assets != null
+                ? assets.GetPortrait("director", correct ? "serious" : "smiling")
+                : null;
+            if (endingPortrait != null)
+            {
+                endingPortrait.sprite = director;
+                endingPortrait.style.display = director != null ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            DialogueLine[] lines = correct
+                ? GameContent.EndingCorrectLines
+                : GameContent.BuildWrongEnding(accused);
+
+            if (endingStop != null) endingStop.text = "СТОП!";
+            if (endingTitle != null) endingTitle.text = correct ? "ИДЕАЛЬНАЯ ИМПРОВИЗАЦИЯ" : "НЕ ТОТ УБИЙЦА";
+            if (endingBody != null) endingBody.text = JoinLines(lines);
+            if (endingPostscript != null)
+            {
+                endingPostscript.text = correct
+                    ? GameContent.CorrectEndingPostscript
+                    : GameContent.WrongEndingPostscript;
+            }
+
+            if (endingClose != null) endingClose.Focus();
+        }
+
+        public void HideEnding()
+        {
+            if (endingOverlay != null) endingOverlay.style.display = DisplayStyle.None;
+        }
+
+        private void ShowDialoguePanel()
+        {
+            if (dialoguePanel != null) dialoguePanel.style.display = DisplayStyle.Flex;
+            if (hotspotPanel != null) hotspotPanel.style.display = DisplayStyle.None;
+            if (characterPanel != null) characterPanel.style.display = DisplayStyle.None;
+            if (journalButton != null)
+            {
+                journalButton.style.display = DisplayStyle.None;
+                journalButton.SetEnabled(false);
+            }
+        }
+
+        private void SetDialogueSpeaker(string speaker)
+        {
+            if (dialogueSpeaker == null) return;
+            dialogueSpeaker.text = speaker ?? string.Empty;
+            dialogueSpeaker.style.display = string.IsNullOrEmpty(speaker) ? DisplayStyle.None : DisplayStyle.Flex;
+        }
+
+        private void SetDialogueText(string text)
+        {
+            if (dialogueText != null) dialogueText.text = text ?? string.Empty;
+        }
+
+        private void ApplyPortrait(string characterId, string expression)
+        {
+            Sprite sprite = assets != null ? assets.GetPortrait(characterId, expression) : null;
+            bool hasSprite = sprite != null;
+
+            if (dialoguePortraitFrame != null)
+            {
+                dialoguePortraitFrame.style.display = hasSprite ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            if (dialoguePortrait != null)
+            {
+                dialoguePortrait.sprite = sprite;
+                dialoguePortrait.style.display = hasSprite ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            if (dialoguePortraitPlaceholder != null)
+            {
+                dialoguePortraitPlaceholder.style.display = DisplayStyle.None;
+            }
+        }
+
+        private void ApplyBackground(LocationDefinition location)
+        {
+            string backgroundId = location.BackgroundId;
+            if (state != null && state.BodyFound && !string.IsNullOrEmpty(location.BackgroundIdAfterBodyFound))
+            {
+                backgroundId = location.BackgroundIdAfterBodyFound;
+            }
+
+            Sprite sprite = assets != null ? assets.GetBackground(backgroundId) : null;
+
+            if (backgroundImage != null)
+            {
+                backgroundImage.sprite = sprite;
+                backgroundImage.style.display = sprite != null ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            if (backgroundPlaceholder != null)
+            {
+                backgroundPlaceholder.style.display = sprite == null ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            if (backgroundIdLabel != null) backgroundIdLabel.text = backgroundId;
+            if (backgroundTitleLabel != null) backgroundTitleLabel.text = location.Title;
+        }
+
+        private void RebuildLocationTabs(LocationDefinition current)
+        {
+            if (locationTabs == null) return;
+            locationTabs.Clear();
+
+            if (current.Id == "yard" || current.Id == "set" || (state != null && !state.IntroCompleted))
+            {
+                locationTabs.style.display = DisplayStyle.None;
+                return;
+            }
+
+            locationTabs.style.display = DisplayStyle.Flex;
+
+            AddLocationTab("office", "КАБИНЕТ", current.Id);
+            AddLocationTab("living", "ГОСТИНАЯ", current.Id);
+            AddLocationTab("kitchen", "КУХНЯ", current.Id);
+            AddLocationTab("hallway", "ПРИХОЖАЯ", current.Id);
+
+            if (state != null && state.BodyFound)
+            {
+                AddLocationTab("storage", "ПОДСОБКА", current.Id);
+            }
+        }
+
+        private void AddLocationTab(string locationId, string label, string currentId)
+        {
+            var button = new Button(() => LocationRequested?.Invoke(locationId))
+            {
+                text = label
+            };
+            button.AddToClassList("pixel-button");
+            button.AddToClassList("location-tab");
+            button.EnableInClassList("location-tab--active", locationId == currentId);
+            locationTabs.Add(button);
+        }
+
+        private void RebuildHotspots(LocationDefinition location)
+        {
+            if (hotspotList == null) return;
+            hotspotList.Clear();
+            if (hotspotPanel != null) hotspotPanel.style.display = location.Hotspots.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+
+            for (int i = 0; i < location.Hotspots.Length; i++)
+            {
+                HotspotDefinition hotspot = location.Hotspots[i];
+                if (hotspot.RequiresBodyFound && state != null && !state.BodyFound)
+                {
+                    continue;
+                }
+
+                if (hotspot.RevealsBody && state != null && state.BodyFound)
+                {
+                    continue;
+                }
+
+                bool found = state != null && !string.IsNullOrEmpty(hotspot.ClueId) && state.HasClue(hotspot.ClueId);
+                var button = new Button(() => HotspotRequested?.Invoke(hotspot.Id));
+                button.AddToClassList("pixel-button");
+                button.AddToClassList("hotspot-button");
+                button.EnableInClassList("hotspot-button--found", found);
+
+                var status = new VisualElement();
+                status.AddToClassList("status-dot");
+                status.EnableInClassList("status-dot--done", found);
+                button.Add(status);
+
+                var label = new Label(hotspot.Title);
+                label.AddToClassList("hotspot-label");
+                button.Add(label);
+                hotspotList.Add(button);
+            }
+        }
+
+        private void RebuildCharacters(LocationDefinition location)
+        {
+            if (characterList == null) return;
+            characterList.Clear();
+            if (characterPanel != null) characterPanel.style.display = location.CharacterIds.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+
+            for (int i = 0; i < location.CharacterIds.Length; i++)
+            {
+                CharacterDefinition character = GameContent.GetCharacter(location.CharacterIds[i]);
+                if (character == null) continue;
+
+                bool interviewed = state != null && state.IsInterviewed(character.Id);
+                var button = new Button(() => CharacterRequested?.Invoke(character.Id));
+                button.AddToClassList("pixel-button");
+                button.AddToClassList("character-button");
+                button.EnableInClassList("character-button--interviewed", interviewed);
+
+                Sprite portrait = assets != null ? assets.GetPortrait(character.Id, "neutral") : null;
+                if (portrait != null)
+                {
+                    var photo = new Image { sprite = portrait };
+                    photo.AddToClassList("character-thumb");
+                    photo.scaleMode = UnityEngine.ScaleMode.ScaleAndCrop;
+                    photo.tintColor = new Color(1f, 0.94f, 0.86f, 1f);
+                    button.Add(photo);
+                }
+
+                var name = new Label(character.Name);
+                name.AddToClassList("character-name");
+                button.Add(name);
+
+                var badge = new Label(interviewed ? "ДОПРОШЕН" : "НЕ ДОПРОШЕН");
+                badge.AddToClassList("character-badge");
+                badge.EnableInClassList("character-badge--done", interviewed);
+                button.Add(badge);
+                characterList.Add(button);
+            }
+        }
+
+        private void RebuildJournalTabs()
+        {
+            if (journalTabs == null) return;
+            journalTabs.Clear();
+
+            AddJournalTab("clues", "УЛИКИ");
+            AddJournalTab("testimony", "ПОКАЗАНИЯ");
+            AddJournalTab("contradictions", "ПРОТИВОРЕЧИЯ");
+            AddJournalTab("suspects", "ПОДОЗРЕВАЕМЫЕ");
+        }
+
+        private void AddJournalTab(string id, string label)
+        {
+            var button = new Button(() =>
+            {
+                currentJournalTab = id;
+                RebuildJournalTabs();
+                RebuildJournalContent();
+            })
+            {
+                text = label
+            };
+            button.AddToClassList("pixel-button");
+            button.AddToClassList("journal-tab");
+            button.EnableInClassList("journal-tab--active", id == currentJournalTab);
+            journalTabs.Add(button);
+        }
+
+        private void RebuildJournalContent()
+        {
+            if (journalContent == null || state == null) return;
+            journalContent.Clear();
+
+            switch (currentJournalTab)
+            {
+                case "testimony":
+                    BuildTestimony();
+                    break;
+                case "contradictions":
+                    BuildContradictions();
+                    break;
+                case "suspects":
+                    BuildSuspects();
+                    break;
+                default:
+                    BuildClues();
+                    break;
+            }
+        }
+
+        private void BuildClues()
+        {
+            bool any = false;
+
+            for (int i = 0; i < GameContent.Clues.Length; i++)
+            {
+                ClueDefinition clue = GameContent.Clues[i];
+                if (!state.HasClue(clue.Id)) continue;
+
+                any = true;
+                journalContent.Add(CreateClueCard(clue));
+            }
+
+            if (!any)
+            {
+                journalContent.Add(CreateHint("Улик пока нет. Осмотрите дом."));
+            }
+        }
+
+        private VisualElement CreateClueCard(ClueDefinition clue)
+        {
+            var card = new VisualElement();
+            card.AddToClassList("journal-card");
+
+            Sprite icon = assets != null ? assets.GetClueIcon(clue.Id) : null;
+            if (icon != null)
+            {
+                var image = new Image { sprite = icon };
+                image.AddToClassList("clue-icon");
+                card.Add(image);
+            }
+            else
+            {
+                var placeholder = new Label(clue.Id);
+                placeholder.AddToClassList("clue-icon-placeholder");
+                card.Add(placeholder);
+            }
+
+            var text = new VisualElement();
+            text.AddToClassList("journal-card-text");
+
+            var title = new Label(clue.Title);
+            title.AddToClassList("journal-card-title");
+            text.Add(title);
+
+            var description = new Label(clue.Description);
+            description.AddToClassList("journal-card-description");
+            text.Add(description);
+
+            LocationDefinition location = GameContent.GetLocation(clue.LocationId);
+            var place = new Label(location != null ? "Место: " + location.Title : "Место: неизвестно");
+            place.AddToClassList("journal-card-place");
+            text.Add(place);
+
+            card.Add(text);
+            return card;
+        }
+
+        private void BuildTestimony()
+        {
+            for (int i = 0; i < GameContent.Characters.Length; i++)
+            {
+                CharacterDefinition character = GameContent.Characters[i];
+                bool interviewed = state.IsInterviewed(character.Id);
+
+                var card = new VisualElement();
+                card.AddToClassList("journal-card");
+
+                var text = new VisualElement();
+                text.AddToClassList("journal-card-text");
+                card.Add(text);
+
+                var title = new Label(character.Name);
+                title.AddToClassList("journal-card-title");
+                text.Add(title);
+
+                var status = new Label(interviewed ? "ДОПРОШЕН" : "НЕ ДОПРОШЕН");
+                status.AddToClassList("journal-card-status");
+                status.EnableInClassList("journal-card-status--done", interviewed);
+                text.Add(status);
+
+                var testimony = new Label(interviewed ? character.Testimony : "Показаний пока нет.");
+                testimony.AddToClassList("journal-card-description");
+                text.Add(testimony);
+
+                var alibi = new Label("Алиби: " + character.Alibi);
+                alibi.AddToClassList("journal-card-place");
+                text.Add(alibi);
+
+                journalContent.Add(card);
+            }
+        }
+
+        private void BuildContradictions()
+        {
+            for (int i = 0; i < GameContent.Contradictions.Length; i++)
+            {
+                ContradictionDefinition contradiction = GameContent.Contradictions[i];
+                bool available = CanShowContradiction(contradiction);
+                bool marked = state.HasContradiction(contradiction.Id);
+
+                var card = new VisualElement();
+                card.AddToClassList("journal-card");
+
+                var text = new VisualElement();
+                text.AddToClassList("journal-card-text");
+                card.Add(text);
+
+                var title = new Label(available ? contradiction.Title : "???");
+                title.AddToClassList("journal-card-title");
+                text.Add(title);
+
+                if (available)
+                {
+                    var claim = new Label(contradiction.Claim);
+                    claim.AddToClassList("journal-card-description");
+                    text.Add(claim);
+
+                    var fact = new Label(contradiction.Fact);
+                    fact.AddToClassList("journal-card-description");
+                    text.Add(fact);
+
+                    var toggle = new Button(() => ContradictionToggled?.Invoke(contradiction.Id))
+                    {
+                        text = marked ? "СНЯТЬ ОТМЕТКУ" : "ОТМЕТИТЬ"
+                    };
+                    toggle.AddToClassList("pixel-button");
+                    toggle.AddToClassList("journal-card-button");
+                    text.Add(toggle);
+                }
+                else
+                {
+                    var hint = new Label("Недостаточно фактов.");
+                    hint.AddToClassList("journal-card-place");
+                    text.Add(hint);
+                }
+
+                journalContent.Add(card);
+            }
+        }
+
+        private List<ClueDefinition> GetFoundClues()
+        {
+            var found = new List<ClueDefinition>();
+
+            for (int i = 0; i < GameContent.Clues.Length; i++)
+            {
+                ClueDefinition clue = GameContent.Clues[i];
+                if (state != null && state.HasClue(clue.Id))
+                {
+                    found.Add(clue);
+                }
+            }
+
+            return found;
+        }
+
+        private void BuildSuspects()
+        {
+            var boardHint = new Label("Ваша версия. Связывайте улики с подозреваемыми — игра не подскажет, правы ли вы.");
+            boardHint.AddToClassList("journal-board-hint");
+            journalContent.Add(boardHint);
+
+            List<ClueDefinition> foundClues = GetFoundClues();
+
+            for (int i = 0; i < GameContent.Characters.Length; i++)
+            {
+                CharacterDefinition character = GameContent.Characters[i];
+
+                var card = new VisualElement();
+                card.AddToClassList("journal-card");
+
+                var text = new VisualElement();
+                text.AddToClassList("journal-card-text");
+                card.Add(text);
+
+                var title = new Label(character.Name);
+                title.AddToClassList("journal-card-title");
+                text.Add(title);
+
+                var role = new Label(character.Role);
+                role.AddToClassList("journal-card-place");
+                text.Add(role);
+
+                bool interviewed = state.IsInterviewed(character.Id);
+                var status = new Label(interviewed ? "ДОПРОШЕН" : "НЕ ДОПРОШЕН");
+                status.AddToClassList("journal-card-status");
+                status.EnableInClassList("journal-card-status--done", interviewed);
+                text.Add(status);
+
+                var linkedTitle = new Label("Связанные улики:");
+                linkedTitle.AddToClassList("journal-card-place");
+                text.Add(linkedTitle);
+
+                bool anyLinked = false;
+                for (int j = 0; j < foundClues.Count; j++)
+                {
+                    ClueDefinition linkedClue = foundClues[j];
+                    if (!state.HasSuspectClue(character.Id, linkedClue.Id))
+                    {
+                        continue;
+                    }
+
+                    anyLinked = true;
+                    var row = new VisualElement();
+                    row.AddToClassList("suspect-clue-row");
+
+                    var clueLabel = new Label(linkedClue.Title);
+                    clueLabel.AddToClassList("suspect-clue-label");
+                    row.Add(clueLabel);
+
+                    string clueId = linkedClue.Id;
+                    string suspectId = character.Id;
+                    var remove = new Button(() =>
+                    {
+                        state.UnlinkClueFromSuspect(suspectId, clueId);
+                        RebuildJournalContent();
+                    })
+                    {
+                        text = "УБРАТЬ"
+                    };
+                    remove.AddToClassList("pixel-button");
+                    remove.AddToClassList("suspect-clue-remove");
+                    row.Add(remove);
+
+                    text.Add(row);
+                }
+
+                if (!anyLinked)
+                {
+                    var none = new Label("Пока ничего не связано.");
+                    none.AddToClassList("journal-card-place");
+                    text.Add(none);
+                }
+
+                if (foundClues.Count > 0)
+                {
+                    string suspectId = character.Id;
+                    var link = new Button(() => ShowClueLinker(
+                        character.Name,
+                        foundClues,
+                        clueId => state.HasSuspectClue(suspectId, clueId),
+                        clueId =>
+                        {
+                            if (state.HasSuspectClue(suspectId, clueId))
+                            {
+                                state.UnlinkClueFromSuspect(suspectId, clueId);
+                            }
+                            else
+                            {
+                                state.LinkClueToSuspect(suspectId, clueId);
+                            }
+                        }))
+                    {
+                        text = "СВЯЗАТЬ УЛИКУ"
+                    };
+                    link.AddToClassList("pixel-button");
+                    link.AddToClassList("journal-card-button");
+                    text.Add(link);
+                }
+
+                journalContent.Add(card);
+            }
+        }
+
+        private static Label CreateHint(string text)
+        {
+            var label = new Label(text);
+            label.AddToClassList("journal-card-place");
+            return label;
+        }
+
+        private bool CanShowContradiction(ContradictionDefinition contradiction)
+        {
+            if (state == null) return false;
+            if (!state.HasClue(contradiction.RequiresClueId)) return false;
+            if (!string.IsNullOrEmpty(contradiction.RequiresSecondClueId) && !state.HasClue(contradiction.RequiresSecondClueId)) return false;
+            if (!string.IsNullOrEmpty(contradiction.RequiresCharacterId) && !state.IsInterviewed(contradiction.RequiresCharacterId)) return false;
+            if (!string.IsNullOrEmpty(contradiction.RequiresTopicId) &&
+                !state.HasTopic(contradiction.RequiresCharacterId, contradiction.RequiresTopicId)) return false;
+            return true;
+        }
+
+        public static bool CanAccuse(GameState state)
+        {
+            return state != null &&
+                   state.BodyFound &&
+                   state.InterviewedCount >= 4 &&
+                   state.FoundMandatoryClues() >= 4;
+        }
+
+        private static string JoinLines(DialogueLine[] lines)
+        {
+            var builder = new System.Text.StringBuilder();
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (i > 0) builder.Append("\n\n");
+                if (!string.IsNullOrEmpty(lines[i].Speaker))
+                {
+                    builder.Append(lines[i].Speaker);
+                    builder.Append(": ");
+                }
+                builder.Append(lines[i].Text);
+            }
+            return builder.ToString();
+        }
+
+        private static string PortraitPlaceholder(string characterId, string expression)
+        {
+            string code;
+            string name;
+            switch (characterId)
+            {
+                case "gleb": code = "CH_01"; name = "ГЛЕБ"; break;
+                case "elena": code = "CH_02"; name = "ЕЛЕНА"; break;
+                case "pavel": code = "CH_03"; name = "ПАВЕЛ"; break;
+                case "nina": code = "CH_04"; name = "НИНА"; break;
+                case "detective": code = "CH_05"; name = "ДЕТЕКТИВ"; break;
+                case "director": code = "CH_07"; name = "РЕЖИССЁР"; break;
+                default: code = characterId; name = characterId; break;
+            }
+
+            return code + "\n" + name + "\n" + expression;
+        }
+        public bool IsCaseIntroVisible => tutorialOverlay != null &&
+                                           tutorialOverlay.style.display.value == DisplayStyle.Flex &&
+                                           tutorialStepIndex < 0;
+
+        public bool IsTutorialVisible => tutorialOverlay != null &&
+                                         tutorialOverlay.style.display.value == DisplayStyle.Flex &&
+                                         tutorialStepIndex >= 0;
+
+        public bool IsClueRevealVisible => clueRevealOverlay != null &&
+                                           clueRevealOverlay.style.display.value == DisplayStyle.Flex;
+
+        public bool IsVerdictButtonVisible => accuseButton != null &&
+                                              accuseButton.style.display.value == DisplayStyle.Flex;
+
+        public void ShowCaseIntro(string caseNumber, string title, string text, Action onContinue)
+        {
+            tutorialStepIndex = -1;
+            tutorialActive = true;
+            tutorialFinished = onContinue;
+
+            if (tutorialStepLabel != null) tutorialStepLabel.text = caseNumber;
+            if (tutorialTitleLabel != null) tutorialTitleLabel.text = title;
+            if (tutorialTextLabel != null) tutorialTextLabel.text = text;
+            if (tutorialNextButton != null) tutorialNextButton.text = "ОТКРЫТЬ ДЕЛО";
+            if (tutorialSkipButton != null) tutorialSkipButton.style.display = DisplayStyle.None;
+            if (tutorialImportant != null) tutorialImportant.style.display = DisplayStyle.None;
+
+            if (tutorialOverlay != null) tutorialOverlay.style.display = DisplayStyle.Flex;
+            if (tutorialSpotlight != null) tutorialSpotlight.style.display = DisplayStyle.None;
+            HideMasks();
+            ShowFullMask();
+
+            if (tutorialCard != null)
+            {
+                tutorialCard.style.left = Length.Percent(20);
+                tutorialCard.style.top = Length.Percent(16);
+                tutorialCard.style.width = Length.Percent(60);
+            }
+
+            FadeIn(tutorialOverlay, 0.25f);
+            tutorialNextButton?.Focus();
+        }
+
+        public void ShowTutorial(Action onFinished)
+        {
+            tutorialStepIndex = 0;
+            tutorialActive = true;
+            tutorialFinished = onFinished;
+
+            if (tutorialNextButton != null) tutorialNextButton.text = "ДАЛЕЕ";
+            if (tutorialSkipButton != null) tutorialSkipButton.style.display = DisplayStyle.Flex;
+            if (tutorialOverlay != null) tutorialOverlay.style.display = DisplayStyle.Flex;
+
+            ApplyTutorialStep();
+            FadeIn(tutorialOverlay, 0.25f);
+            tutorialNextButton?.Focus();
+        }
+
+        private void ApplyTutorialStep()
+        {
+            if (!tutorialActive || tutorialStepIndex < 0)
+            {
+                return;
+            }
+
+            VisualElement target = null;
+            string title = string.Empty;
+            string text = string.Empty;
+
+            switch (tutorialStepIndex)
+            {
+                case 0:
+                    target = locationTabs;
+                    title = "ЛОКАЦИИ";
+                    text = "Сверху — комнаты дома. Переходите между ними, чтобы искать улики и людей.";
+                    break;
+                case 1:
+                    target = hotspotPanel;
+                    title = "ОСМОТР";
+                    text = "Слева — предметы. Нажмите, чтобы осмотреть. Найденное попадёт в журнал.";
+                    break;
+                case 2:
+                    target = characterPanel;
+                    title = "ПЕРСОНАЖИ";
+                    text = "Справа — люди в комнате. Нажмите на имя, чтобы начать допрос.";
+                    characterPanelWasHidden = characterPanel != null && characterPanel.style.display.value == DisplayStyle.None;
+                    if (characterPanel != null) characterPanel.style.display = DisplayStyle.Flex;
+                    break;
+                case 3:
+                    target = journalButton;
+                    title = "ЖУРНАЛ";
+                    text = "Здесь хранятся улики, показания и противоречия. Главное — вынести вердикт, когда будете готовы. Журнал всегда под рукой.";
+                    if (journalButton != null) journalButton.style.display = DisplayStyle.Flex;
+                    break;
+            }
+
+            if (tutorialStepLabel != null) tutorialStepLabel.text = "ОБУЧЕНИЕ  " + (tutorialStepIndex + 1) + " / 4";
+            if (tutorialTitleLabel != null) tutorialTitleLabel.text = title;
+            if (tutorialTextLabel != null) tutorialTextLabel.text = text;
+
+            if (tutorialImportant != null)
+            {
+                tutorialImportant.style.display = tutorialStepIndex == 3 ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            if (tutorialCard != null)
+            {
+                tutorialCard.style.left = 24f;
+                tutorialCard.style.top = 100f;
+                tutorialCard.style.width = 500f;
+            }
+
+            if (target != null)
+            {
+                Rect rect = target.worldBound;
+
+                if (tutorialStepIndex == 2 && (rect.width < 2f || rect.height < 2f))
+                {
+                    const float panelWidth = 340f;
+                    const float panelHeight = 320f;
+                    rect = new Rect(
+                        Root.worldBound.width - 18f - panelWidth,
+                        Root.worldBound.height - 18f - panelHeight,
+                        panelWidth,
+                        panelHeight);
+                }
+
+                if (rect.width > 2f && rect.height > 2f)
+                {
+                    PlaceTutorialCard(rect);
+                    ApplyMasks(rect);
+                    if (tutorialSpotlight != null)
+                    {
+                        tutorialSpotlight.style.display = DisplayStyle.Flex;
+                        tutorialSpotlight.style.left = rect.x - 4f;
+                        tutorialSpotlight.style.top = rect.y - 4f;
+                        tutorialSpotlight.style.width = rect.width + 8f;
+                        tutorialSpotlight.style.height = rect.height + 8f;
+                    }
+                }
+                else
+                {
+                    HideMasks();
+                    ShowFullMask();
+                }
+            }
+            else
+            {
+                HideMasks();
+                ShowFullMask();
+            }
+        }
+
+        private void PlaceTutorialCard(Rect target)
+        {
+            if (tutorialCard == null)
+            {
+                return;
+            }
+
+            const float width = 500f;
+            const float estimatedHeight = 310f;
+            const float gap = 16f;
+
+            float x;
+            float y;
+
+            switch (tutorialStepIndex)
+            {
+                case 1:
+                    x = target.xMax + gap;
+                    y = target.y;
+                    break;
+                case 2:
+                    x = target.x - width - gap;
+                    y = target.y;
+                    break;
+                case 3:
+                    x = target.x - width - gap;
+                    y = target.yMax + gap;
+                    break;
+                default:
+                    x = target.x;
+                    y = target.yMax + gap;
+                    break;
+            }
+
+            float screenWidth = Root.worldBound.width;
+            float screenHeight = Root.worldBound.height;
+            x = Mathf.Clamp(x, 12f, Mathf.Max(12f, screenWidth - width - 12f));
+            y = Mathf.Clamp(y, 12f, Mathf.Max(12f, screenHeight - estimatedHeight - 12f));
+
+            tutorialCard.style.left = x;
+            tutorialCard.style.top = y;
+            tutorialCard.style.width = width;
+        }
+
+        private void AdvanceTutorial()
+        {
+            if (!tutorialActive)
+            {
+                return;
+            }
+
+            if (tutorialStepIndex < 0 || tutorialStepIndex >= 3)
+            {
+                FinishTutorial();
+                return;
+            }
+
+            tutorialStepIndex++;
+            ApplyTutorialStep();
+        }
+
+        private void FinishTutorial()
+        {
+            if (!tutorialActive)
+            {
+                return;
+            }
+
+            tutorialActive = false;
+            HideTutorial();
+
+            Action finished = tutorialFinished;
+            tutorialFinished = null;
+
+            if (characterPanelWasHidden && characterPanel != null)
+            {
+                characterPanel.style.display = DisplayStyle.None;
+            }
+            characterPanelWasHidden = false;
+
+            SetJournalEnabled(state != null && state.JournalUnlocked);
+            finished?.Invoke();
+        }
+
+        private void HideTutorial()
+        {
+            if (tutorialOverlay != null) tutorialOverlay.style.display = DisplayStyle.None;
+            if (tutorialSpotlight != null) tutorialSpotlight.style.display = DisplayStyle.None;
+            HideMasks();
+        }
+
+        private void ShowFullMask()
+        {
+            if (tutorialMaskTop == null) return;
+            tutorialMaskTop.style.display = DisplayStyle.Flex;
+            tutorialMaskTop.style.left = 0;
+            tutorialMaskTop.style.top = 0;
+            tutorialMaskTop.style.width = Length.Percent(100);
+            tutorialMaskTop.style.height = Length.Percent(100);
+        }
+
+        private void HideMasks()
+        {
+            if (tutorialMaskTop != null) tutorialMaskTop.style.display = DisplayStyle.None;
+            if (tutorialMaskLeft != null) tutorialMaskLeft.style.display = DisplayStyle.None;
+            if (tutorialMaskRight != null) tutorialMaskRight.style.display = DisplayStyle.None;
+            if (tutorialMaskBottom != null) tutorialMaskBottom.style.display = DisplayStyle.None;
+        }
+
+        private void ApplyMasks(Rect rect)
+        {
+            float width = Root.worldBound.width;
+            float height = Root.worldBound.height;
+
+            SetMask(tutorialMaskTop, 0f, 0f, width, rect.y);
+            SetMask(tutorialMaskBottom, 0f, rect.yMax, width, height - rect.yMax);
+            SetMask(tutorialMaskLeft, 0f, rect.y, rect.x, rect.height);
+            SetMask(tutorialMaskRight, rect.xMax, rect.y, width - rect.xMax, rect.height);
+        }
+
+        private static void SetMask(VisualElement mask, float left, float top, float width, float height)
+        {
+            if (mask == null) return;
+
+            if (width <= 0f || height <= 0f)
+            {
+                mask.style.display = DisplayStyle.None;
+                return;
+            }
+
+            mask.style.display = DisplayStyle.Flex;
+            mask.style.left = left;
+            mask.style.top = top;
+            mask.style.width = width;
+            mask.style.height = height;
+        }
+
+        public void ShowClueReveal(ClueDefinition clue, Action onClose)
+        {
+            if (clue == null || clueRevealOverlay == null)
+            {
+                onClose?.Invoke();
+                return;
+            }
+
+            clueRevealFinished = onClose;
+
+            Sprite sprite = assets != null ? assets.GetClueIcon(clue.Id) : null;
+            if (clueRevealImage != null)
+            {
+                clueRevealImage.sprite = sprite;
+                clueRevealImage.scaleMode = UnityEngine.ScaleMode.ScaleAndCrop;
+                clueRevealImage.style.display = sprite != null ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            if (clueRevealTitle != null) clueRevealTitle.text = clue.Title;
+            if (clueRevealDescription != null) clueRevealDescription.text = clue.Description;
+
+            LocationDefinition location = GameContent.GetLocation(clue.LocationId);
+            if (clueRevealPlace != null)
+            {
+                clueRevealPlace.text = location != null ? "МЕСТО: " + location.Title : string.Empty;
+            }
+
+            clueRevealOverlay.style.display = DisplayStyle.Flex;
+            FadeIn(clueRevealOverlay, 0.2f);
+            clueRevealNext?.Focus();
+        }
+
+        private void CloseClueReveal()
+        {
+            HideClueReveal();
+            Action finished = clueRevealFinished;
+            clueRevealFinished = null;
+            finished?.Invoke();
+        }
+
+        private void HideClueReveal()
+        {
+            if (clueRevealOverlay != null) clueRevealOverlay.style.display = DisplayStyle.None;
+        }
+
+        public void ShowEvidenceBoard(
+            IReadOnlyList<ClueDefinition> clues,
+            Action<ClueDefinition> onSelected,
+            Action onBack)
+        {
+            if (evidenceOverlay == null || evidenceList == null)
+            {
+                return;
+            }
+
+            evidenceSelected = onSelected;
+            evidenceBackAction = onBack;
+            evidenceList.Clear();
+            HideDialogue();
+
+            if (evidenceTitle != null)
+            {
+                evidenceTitle.text = "ЧТО ПРЕДЪЯВИТЬ?";
+            }
+
+            if (evidenceHint != null)
+            {
+                evidenceHint.style.display = DisplayStyle.None;
+            }
+
+            int rows = Mathf.Max(1, Mathf.CeilToInt(clues.Count / 2f));
+            evidenceList.style.height = Mathf.Min(420f, rows * 106f + 8f);
+
+            for (int i = 0; i < clues.Count; i++)
+            {
+                ClueDefinition clue = clues[i];
+                ClueDefinition captured = clue;
+                var card = new Button(() =>
+                {
+                    HideEvidence();
+                    evidenceSelected?.Invoke(captured);
+                });
+                card.AddToClassList("evidence-card");
+
+                Sprite icon = assets != null ? assets.GetClueIcon(clue.Id) : null;
+                if (icon != null)
+                {
+                    var image = new Image { sprite = icon };
+                    image.AddToClassList("evidence-card-image");
+                    image.scaleMode = UnityEngine.ScaleMode.ScaleAndCrop;
+                    card.Add(image);
+                }
+                else
+                {
+                    var placeholder = new Label(clue.Id);
+                    placeholder.AddToClassList("evidence-card-placeholder");
+                    card.Add(placeholder);
+                }
+
+                var label = new Label(clue.Title);
+                label.AddToClassList("evidence-card-label");
+                card.Add(label);
+                evidenceList.Add(card);
+            }
+
+            evidenceOverlay.style.display = DisplayStyle.Flex;
+            FadeIn(evidenceOverlay, 0.2f);
+        }
+
+        public void ShowClueLinker(
+            string suspectName,
+            IReadOnlyList<ClueDefinition> clues,
+            Func<string, bool> isLinked,
+            Action<string> toggleLink)
+        {
+            if (evidenceOverlay == null || evidenceList == null)
+            {
+                return;
+            }
+
+            evidenceSelected = null;
+            evidenceBackAction = RebuildJournalContent;
+            evidenceList.Clear();
+
+            if (evidenceTitle != null)
+            {
+                evidenceTitle.text = "УЛИКИ: " + (suspectName ?? string.Empty).ToUpperInvariant();
+            }
+
+            if (evidenceHint != null)
+            {
+                evidenceHint.text = "Нажмите на улику, чтобы привязать её к подозреваемому или убрать.";
+                evidenceHint.style.display = DisplayStyle.Flex;
+            }
+
+            int rows = Mathf.Max(1, Mathf.CeilToInt(clues.Count / 2f));
+            evidenceList.style.height = Mathf.Min(420f, rows * 106f + 8f);
+
+            for (int i = 0; i < clues.Count; i++)
+            {
+                ClueDefinition clue = clues[i];
+                ClueDefinition captured = clue;
+
+                var card = new Button();
+                card.AddToClassList("evidence-card");
+
+                Sprite icon = assets != null ? assets.GetClueIcon(clue.Id) : null;
+                if (icon != null)
+                {
+                    var image = new Image { sprite = icon };
+                    image.AddToClassList("evidence-card-image");
+                    image.scaleMode = UnityEngine.ScaleMode.ScaleAndCrop;
+                    card.Add(image);
+                }
+                else
+                {
+                    var placeholder = new Label(clue.Id);
+                    placeholder.AddToClassList("evidence-card-placeholder");
+                    card.Add(placeholder);
+                }
+
+                var label = new Label(clue.Title);
+                label.AddToClassList("evidence-card-label");
+                card.Add(label);
+
+                var linkState = new Label();
+                linkState.AddToClassList("evidence-card-state");
+                card.Add(linkState);
+
+                Action refreshState = () =>
+                {
+                    bool linked = isLinked != null && isLinked(captured.Id);
+                    card.EnableInClassList("evidence-card--linked", linked);
+                    linkState.text = linked ? "СВЯЗАНО" : string.Empty;
+                };
+
+                card.clicked += () =>
+                {
+                    toggleLink?.Invoke(captured.Id);
+                    refreshState();
+                };
+
+                refreshState();
+                evidenceList.Add(card);
+            }
+
+            evidenceOverlay.style.display = DisplayStyle.Flex;
+            FadeIn(evidenceOverlay, 0.2f);
+        }
+
+        private void BackFromEvidence()
+        {
+            HideEvidence();
+            Action back = evidenceBackAction;
+            evidenceBackAction = null;
+            evidenceSelected = null;
+            back?.Invoke();
+        }
+
+        private void HideEvidence()
+        {
+            if (evidenceOverlay != null) evidenceOverlay.style.display = DisplayStyle.None;
+        }
+
+        public void ShowThought(string text)
+        {
+            if (thoughtLabel == null || string.IsNullOrEmpty(text))
+            {
+                return;
+            }
+
+            thoughtLabel.text = text;
+            thoughtLabel.style.display = DisplayStyle.Flex;
+            FadeIn(thoughtLabel, 0.25f);
+            Root.schedule.Execute(() => FadeOut(thoughtLabel, 0.35f, () => thoughtLabel.style.display = DisplayStyle.None))
+                .StartingIn(2600);
+        }
+
+        private static void FadeIn(VisualElement element, float duration)
+        {
+            if (element == null) return;
+
+            element.style.opacity = 0f;
+            float startedAt = Time.realtimeSinceStartup;
+            IVisualElementScheduledItem item = null;
+            item = element.schedule.Execute(() =>
+            {
+                float t = Mathf.Clamp01((Time.realtimeSinceStartup - startedAt) / duration);
+                element.style.opacity = t;
+                if (t >= 1f) item?.Pause();
+            }).Every(16);
+        }
+
+        private static void FadeOut(VisualElement element, float duration, Action onComplete)
+        {
+            if (element == null) return;
+
+            float startedAt = Time.realtimeSinceStartup;
+            IVisualElementScheduledItem item = null;
+            item = element.schedule.Execute(() =>
+            {
+                float t = Mathf.Clamp01((Time.realtimeSinceStartup - startedAt) / duration);
+                element.style.opacity = 1f - t;
+                if (t >= 1f)
+                {
+                    item?.Pause();
+                    onComplete?.Invoke();
+                }
+            }).Every(16);
+        }
+
+        public void CloseModalsForTests()
+        {
+            tutorialActive = false;
+            tutorialFinished = null;
+            clueRevealFinished = null;
+            evidenceSelected = null;
+            evidenceBackAction = null;
+            HideTutorial();
+            HideClueReveal();
+            HideEvidence();
+            if (thoughtLabel != null) thoughtLabel.style.display = DisplayStyle.None;
+        }
+
+        private static void StyleScrollbar(ScrollView scroll)
+        {
+            if (scroll == null) return;
+
+            scroll.verticalScrollerVisibility = ScrollerVisibility.Auto;
+            Scroller scroller = scroll.verticalScroller;
+            if (scroller == null) return;
+
+            scroller.style.width = 10f;
+            scroller.style.backgroundColor = new Color(0.08f, 0.06f, 0.04f, 0.9f);
+
+            VisualElement dragger = scroller.Q<VisualElement>("unity-dragger");
+            if (dragger == null) dragger = scroller.Q<VisualElement>(className: "unity-scroller__dragger");
+            if (dragger != null) dragger.style.backgroundColor = new Color(0.79f, 0.64f, 0.36f, 1f);
+
+            VisualElement low = scroller.Q<VisualElement>("unity-low-button");
+            if (low != null) low.style.display = DisplayStyle.None;
+            VisualElement high = scroller.Q<VisualElement>("unity-high-button");
+            if (high != null) high.style.display = DisplayStyle.None;
+        }
+
+
+    }
+}
