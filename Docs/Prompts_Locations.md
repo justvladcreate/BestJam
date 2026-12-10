@@ -1,117 +1,46 @@
-# Промпты: локации v2
+# Промпты локаций
 
-Общий стиль:
-
-> Cinematic noir interior, 35mm film still, 16:9, 1920×1080, muted warm brown,
-> brass and deep green palette, practical light sources, rain-dark windows,
-> realistic textures, quiet tension, no people, no text, no logos, no watermark.
-
-Важно:
-
-- Один и тот же дом во всех локациях: тёмное дерево, латунные ручки, тёплые
-  лампы, тяжёлые шторы, старая лепнина.
-- В жилых комнатах — следы съёмочной площадки: цветной скотч на полу,
-  штативы, кабели, световые стойки, хлопушка на столе.
-- Никаких современных логотипов, постеров, надписей.
-- Освещение: тёплый ключевой свет + холодный контровой из окон.
-- Перспектива: человеческий рост, 35–50 мм, лёгкая глубина резкости.
+Каждый промпт — отдельная картинка. В каждом промпте уже указаны формат, свет,
+стиль и содержимое; объединять промпты не нужно.
 
 ---
 
-## BG_01 — Дом снаружи / приезд
+## BG_01 — дом снаружи / приезд
 
-**Назначение:** главное меню, пролог, финал.
+Кинематографичный нуарный кадр старого загородного дома в России ночью после дождя, тёмный деревянный фасад, тёплый свет в окнах, мокрый гравий на дорожке, голые деревья, низкий туман, тёмно-синее небо, латунный фонарь у крыльца, плёночная фактура 35 мм, широкий кадр 16:9 1920×1080, без людей, без текста и логотипов.
 
-**Prompt:**
+## BG_02 — прихожая
 
-`Cinematic noir establishing shot of an old Russian country house at night after rain, dark wooden facade, warm lit windows, wet gravel driveway, bare trees, a single car with headlights off, low fog, deep blue night sky, warm brass porch light, 35mm film still, 16:9, no people, no text`
+Кинематографичный нуарный интерьер прихожей старого загородного дома, тёмные деревянные панели, латунные крючки, доска с ключами, маленький монитор видеонаблюдения, консольный стол, тёплые настенные бра, мокрые следы на паркете, полоса цветного скотча на полу, плёночная фактура 35 мм, широкий кадр 16:9 1920×1080, без людей, без текста.
 
----
+## BG_03 — кабинет
 
-## BG_02 — Прихожая
+Кинематографичный нуарный кабинет богатого пожилого мужчины, тяжёлый тёмный деревянный стол, зелёная настольная лампа, разбросанные бумаги, фарфоровая чашка чая, чистое прямоугольное пятно на пыльной столешнице там, где стояла бронзовая статуэтка, служебная дверь в задней стене, книжные полки, тёплый свет лампы, холодный синий свет из окна, плёночная фактура 35 мм, широкий кадр 16:9 1920×1080, без людей, без текста.
 
-**Назначение:** вход, журнал ключей, камеры, переходы.
+## BG_04 — гостиная
 
-**Prompt:**
+Кинематографичный нуарный интерьер гостиной старого загородного дома, подготовленной к съёмке, тёмный бархатный диван, два кресла, низкий деревянный столик с телефоном и бумагами, тёплый торшер, тяжёлые шторы, световая стойка и микрофон-петличка в углу, цветные метки скотча на паркете, хлопушка на столике, плёночная фактура 35 мм, широкий кадр 16:9 1920×1080, без людей, без текста.
 
-`Cinematic noir hallway of an old country house, dark wood paneling, brass coat hooks, a key board with labeled keys, a small security monitor, a console table, warm wall sconces, wet footprints on parquet, a strip of colored camera tape on the floor, 35mm film still, 16:9, no people, no text`
+## BG_05 — кухня и хозяйственный коридор
 
----
+Кинематографичный нуарный интерьер старой кухни и хозяйственного коридора, тёмные деревянные шкафы, медные кастрюли, фарфоровый чайник, узкая служебная дверь, высокий шкаф с бельём, тёплый подвесной свет, холодное окно, потёртая плитка на полу, плёночная фактура 35 мм, широкий кадр 16:9 1920×1080, без людей, без текста.
 
-## BG_03 — Кабинет
+## BG_06_A — подсобка до тела
 
-**Назначение:** стол, чашка, документы, статуэтка, кровь, служебная дверь.
+Кинематографичный нуарный интерьер подсобки старого загородного дома, две передвижные вешалки с плотными пыльными чехлами, стопки картонных коробок, скатанный красный ковёр, пластиковые контейнеры, одна голая лампочка, пыльный кафельный пол, теснота, плёночная фактура 35 мм, широкий кадр 16:9 1920×1080, без людей, без текста.
 
-**Prompt:**
+## BG_06_B — подсобка после тела
 
-`Cinematic noir study of a wealthy older man, heavy dark wooden desk, green banker lamp, scattered papers, a porcelain teacup, a clean rectangular mark in the dust where a bronze statue stood, a service door in the back wall, bookshelves, warm lamp light, cold blue window light, 35mm film still, 16:9, no people, no text`
+Кинематографичный нуарный интерьер подсобки после обнаружения тела, одна вешалка отодвинута, плотный чехол упал на пол, за вешалкой на полу лежит тёмный силуэт мужчины, одна голая лампочка качается, длинные тени, пыльный пол, деликатно, без графической крови и без видимого лица, плёночная фактура 35 мм, широкий кадр 16:9 1920×1080, без текста.
 
----
+## BG_03_R — съёмочная площадка / финал
 
-## BG_04 — Гостиная
+Кинематографичный кадр съёмочной площадки внутри старого загородного дома ночью, профессиональные кинопрожекторы, камеры на штативах, кабели, хлопушка, мониторы, размытые силуэты группы на заднем плане, тёплый вольфрамовый свет вперемешку с холодным синим, гостиная, оформленная как место преступления, плёночная фактура 35 мм, широкий кадр 16:9 1920×1080, без текста.
 
-**Назначение:** стартовая комната, репетиция, три персонажа.
+## BG_07 — библиотека
 
-**Prompt:**
+Кинематографичный нуарный интерьер частной библиотеки старого загородного дома, стеллажи от пола до потолка, кожаное кресло, тёмное окно, стакан виски на столике, зелёная настольная лампа, пыль в воздухе, плёночная фактура 35 мм, широкий кадр 16:9 1920×1080, без людей, без текста.
 
-`Cinematic noir living room of an old country house prepared for a film rehearsal, dark velvet sofa, two armchairs, low wooden table with a phone and papers, warm floor lamp, heavy curtains, a film light stand and a boom mic in the corner, colored tape marks on the parquet, a clapperboard on the table, 35mm film still, 16:9, no people, no text`
+## BG_08 — зимний сад
 
----
-
-## BG_05 — Кухня и хозяйственный коридор
-
-**Назначение:** Нина, хозяйственный шкаф, статуэтка, чай.
-
-**Prompt:**
-
-`Cinematic noir old kitchen and service corridor, dark wooden cabinets, copper pots, a porcelain teapot, a narrow service door, a tall linen cupboard, warm pendant light, cold blue window, worn tile floor, 35mm film still, 16:9, no people, no text`
-
----
-
-## BG_06_A — Подсобка (до тела)
-
-**Назначение:** вешала, чехлы, манекен, закрытая комната.
-
-**Prompt:**
-
-`Cinematic noir storage room in an old country house, two rolling clothes racks with heavy dust covers, stacked cardboard boxes, a rolled red carpet, plastic containers, a single bare bulb, dusty tile floor, claustrophobic, 35mm film still, 16:9, no people, no text`
-
----
-
-## BG_06_B — Подсобка (после тела)
-
-**Назначение:** тело найдено, вешала раздвинуты, свет.
-
-**Prompt:**
-
-`Cinematic noir storage room after a body was found, one rolling rack pushed aside, a heavy dust cover fallen on the floor, a dark shape of a man lying behind the rack, a single bare bulb swinging, long shadows, dusty floor, tasteful, no graphic gore, no visible face, 35mm film still, 16:9, no text`
-
----
-
-## BG_03_R — Съёмочная площадка / финал
-
-**Назначение:** разоблачение, свет, камеры, группа.
-
-**Prompt:**
-
-`Cinematic film set inside an old country house at night, professional film lights, cameras on tripods, cables, a clapperboard, monitors, crew silhouettes out of focus, warm tungsten light mixed with cold blue, the living room dressed as a crime scene, 35mm film still, 16:9, no text`
-
----
-
-## BG_07 — Библиотека (опционально)
-
-**Назначение:** алиби Глеба, ссора, тёмная комната.
-
-**Prompt:**
-
-`Cinematic noir private library in an old country house, floor-to-ceiling bookshelves, a leather armchair, a dark window, a glass of whiskey on a side table, a single green desk lamp, dust in the air, 35mm film still, 16:9, no people, no text`
-
----
-
-## BG_08 — Зимний сад (опционально)
-
-**Назначение:** алиби Елены, встреча с Павлом, холодный стеклянный павильон.
-
-**Prompt:**
-
-`Cinematic noir winter garden attached to an old country house, glass walls, dark green plants, a wrought-iron bench, cold moonlight, condensation on the glass, a cigarette butt on the stone floor, 35mm film still, 16:9, no people, no text`
+Кинематографичный нуарный интерьер зимнего сада при старом загородном доме, стеклянные стены, тёмно-зелёные растения, кованая скамья, холодный лунный свет, конденсат на стекле, окурок на каменном полу, плёночная фактура 35 мм, широкий кадр 16:9 1920×1080, без людей, без текста.

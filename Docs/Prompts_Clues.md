@@ -1,109 +1,68 @@
-# Промпты: улики v2
+# Промпты улик
 
-Общий стиль:
-
-> Cinematic evidence close-up, square 1024×1024, macro or medium close-up,
-> dark wooden surface or dark background, warm practical light, shallow depth
-> of field, realistic textures, muted noir palette, no people (except CL_02),
-> no logos, no watermarks. Documents may contain handwritten Cyrillic notes;
-> text can be partially illegible — the game shows the exact text separately.
-
-Требования:
-
-- Объект занимает 60–80% кадра, чёткий фокус.
-- Фон тёмный, без лишних деталей.
-- Для документов — бумага, чернила, штампы, пометки на полях.
-- Для телефона/планшета — экран с размытыми сообщениями, без читаемого текста.
-- Все изображения должны выглядеть как кадры из одного фильма.
+Каждый промпт — отдельная картинка. В каждом промпте уже указаны формат, свет,
+фон и стиль; объединять промпты не нужно.
 
 ---
 
-## CL_01 — След крови у служебной двери
+## CL_01 — след крови у служебной двери
 
-`Cinematic macro shot of a thin dark red blood trace on a wooden floor near a service door, old parquet, brass threshold, warm lamp light, shallow depth of field, evidence photo style, dark background, no text`
+Кинематографичный макрокадр тонкого тёмно-красного следа крови на старом деревянном паркете у служебной двери, латунный порог, тёплый свет лампы, малая глубина резкости, тёмный фон, квадратный кадр 1024×1024, стиль криминальной фотографии, без текста.
 
----
+## CL_02 — тело в подсобке
 
-## CL_02 — Тело в подсобке
+Кинематографичный кадр места преступления, мужчина средних лет лежит на пыльном полу за передвижной вешалкой, тёмное пальто, лицо отвернуто, упавший плотный чехол, одна голая лампочка, длинные тени, деликатно, без графической крови и без видимого лица, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-`Cinematic crime scene photo, a middle-aged man lying on a dusty floor behind a rolling clothes rack, dark coat, face turned away, a fallen dust cover, single bare bulb, long shadows, tasteful, no graphic gore, no visible face, 35mm film still, square, no text`
+## CL_03 — чашка чая
 
----
+Кинематографичный крупный план фарфоровой чашки с тёмным чаем на тяжёлом деревянном столе, чай остыл, слабый след от губ на краю, размытые бумаги и зелёная настольная лампа на фоне, тёплый нуарный свет, квадратный кадр 1024×1024, стиль криминальной фотографии, без текста.
 
-## CL_03 — Чашка чая
+## CL_04 — пустое место на столе
 
-`Cinematic close-up of a porcelain teacup with dark tea on a heavy wooden desk, cold tea, faint lip print on the rim, papers and a green banker lamp blurred in the background, warm noir light, evidence photo style, square, no text`
+Кинематографичный крупный план чистого прямоугольного пятна на пыльной столешнице тёмного деревянного стола там, где стояла бронзовая статуэтка, вокруг бумаги и пыль, тёплый боковой свет, квадратный кадр 1024×1024, стиль криминальной фотографии, без текста.
 
----
+## CL_05 — записка Нине
 
-## CL_04 — Пустое место на столе
+Кинематографичный крупный план рукописной записки на кремовой бумаге среди документов на тёмном столе, кириллический почерк, рядом перьевая ручка, край бронзового подноса, тёплый свет лампы, малая глубина резкости, квадратный кадр 1024×1024, без читаемого текста.
 
-`Cinematic close-up of a clean rectangular mark in the dust on a dark wooden desk where a bronze statue stood, surrounding papers and dust, warm side light, mystery, evidence photo, square, no text`
+## CL_06 — финансовые документы
 
----
+Кинематографичный крупный план финансовых документов и банковских выписок на тёмном столе, колонки цифр, красные пометки ручкой, размытый калькулятор на фоне, тёплый свет настольной лампы, нуар, квадратный кадр 1024×1024, стиль криминальной фотографии, без читаемого текста.
 
-## CL_05 — Записка Нине
+## CL_07 — журнал видеонаблюдения
 
-`Cinematic close-up of a handwritten note on cream paper lying among documents on a dark desk, Cyrillic handwriting, a fountain pen nearby, a corner of a bronze tray, warm lamp light, shallow depth of field, square, no readable text needed`
+Кинематографичный крупный план планшета или монитора с таймлайном камеры видеонаблюдения и чёрным провалом в записи, размытый интерфейс, холодный синий свет экрана вперемешку с тёплой лампой, тёмная комната, квадратный кадр 1024×1024, стиль криминальной фотографии, без читаемого текста.
 
----
+## CL_08 — журнал ключей
 
-## CL_06 — Финансовые документы
+Кинематографичный крупный план старого журнала выдачи ключей на консоли в прихожей, рукописные записи и время, рядом латунный мастер-ключ с кожаным брелком, тёплый свет бра, тёмное дерево, квадратный кадр 1024×1024, стиль криминальной фотографии, без читаемого текста.
 
-`Cinematic close-up of financial documents and bank statements on a dark desk, columns of numbers, red pen marks, a calculating machine blurred in the background, warm desk lamp, noir, evidence photo, square, no readable text needed`
+## CL_09 — бронзовая статуэтка
 
----
+Кинематографичный крупный план тяжёлой бронзовой статуэтки лошади на тёмной деревянной поверхности, очищенное основание, слабое тёмное пятно в углублении, тёплый боковой свет, драматичная тень, квадратный кадр 1024×1024, стиль криминальной фотографии, без текста.
 
-## CL_07 — Журнал видеонаблюдения
+## CL_10 — телефон Елены
 
-`Cinematic close-up of a tablet or monitor showing a security camera timeline with a black gap, blurred interface, a hand not visible, cold blue screen light mixed with warm lamp, dark room, evidence photo, square, no readable text`
+Кинематографичный крупный план современного смартфона на тёмном бархатном диване, на экране размытые пузыри сообщений, отражение женского кольца в стекле, тёплый свет лампы, малая глубина резкости, нуар, квадратный кадр 1024×1024, без читаемого текста.
 
----
+## CL_11 — долговая расписка Павла
 
-## CL_08 — Журнал ключей
+Кинематографичный крупный план рукописной долговой расписки с крупной суммой и подписью, сложенная бумага, размытый стакан виски на фоне, тёплый свет настольной лампы, нуар, квадратный кадр 1024×1024, стиль криминальной фотографии, без читаемого текста.
 
-`Cinematic close-up of an old key logbook on a hallway console, handwritten entries and times, a brass master key with a leather fob lying beside it, warm sconce light, dark wood, evidence photo, square, no readable text needed`
+## CL_12 — чехол и манекен
 
----
+Кинематографичный крупный план тяжёлого тканевого чехла на манекене человеческого роста в тёмной подсобке, передвижная вешалка, пыль в воздухе, одна голая лампочка, тревожно, без лица, квадратный кадр 1024×1024, без текста.
 
-## CL_09 — Бронзовая статуэтка
+## CL_13 — страница сценария
 
-`Cinematic close-up of a heavy bronze horse statue on a dark wooden surface, cleaned base, a faint dark stain in a crevice, warm side light, dramatic shadow, evidence photo, square, no text`
+Кинематографичный крупный план страницы киносценария на тёмном столе, заголовок сцены и ремарки, рукописные пометки синими чернилами на полях, рядом хлопушка и ручка, тёплый свет лампы, нуар, квадратный кадр 1024×1024, стиль криминальной фотографии, текст частично нечитаемый.
 
----
+## CL_14 — журнал вызовов
 
-## CL_10 — Телефон Елены
-
-`Cinematic close-up of a modern smartphone on a dark velvet sofa, screen showing blurred messaging app bubbles, a woman's ring reflected in the glass, warm lamp light, shallow depth of field, noir, square, no readable text`
+Кинематографичный крупный план журнала вызовов на смартфоне на консоли в тёмной прихожей, размытый список звонков и времени, латунная доска с ключами и монитор охраны на фоне, холодный свет экрана, тёплое бра, квадратный кадр 1024×1024, стиль криминальной фотографии, без читаемого текста.
 
 ---
 
-## CL_11 — Долговая расписка Павла
+## CL_15 — хлопушка (дополнительно)
 
-`Cinematic close-up of a handwritten debt receipt with a large sum and a signature, folded paper, a glass of whiskey blurred in the background, warm desk light, noir, evidence photo, square, no readable text needed`
-
----
-
-## CL_12 — Чехол и манекен
-
-`Cinematic close-up of a heavy canvas dust cover over a human-shaped mannequin in a dark storage room, rolling rack, dust in the air, single bare bulb, unsettling, no face, square, no text`
-
----
-
-## CL_13 — Страница сценария
-
-`Cinematic close-up of a film script page on a dark desk, scene heading and stage directions, handwritten notes in the margins in blue ink, a clapperboard and a pen nearby, warm lamp light, noir, evidence photo, square, text partially legible`
-
----
-
-## CL_14 — Журнал вызовов
-
-`Cinematic close-up of a smartphone call log on a dark hallway console, blurred list of calls and times, a brass key board and a security monitor in the background, cold screen light, warm sconce, evidence photo, square, no readable text`
-
----
-
-## Дополнительно: хлопушка
-
-Если понадобится отдельная картинка для UI/финала:
-
-`Cinematic close-up of a film clapperboard with Cyrillic film title and scene number, dark wood, brass hinges, warm set light, shallow depth of field, square, no logos`
+Кинематографичный крупный план кинохлопушки с кириллическим названием фильма и номером сцены, тёмное дерево и латунные петли, тёплый свет площадки, малая глубина резкости, квадратный кадр 1024×1024, без логотипов. Если генератор не выдаёт кириллицу — сделать без текста, надпись наложить в интерфейсе.

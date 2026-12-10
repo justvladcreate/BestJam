@@ -1,232 +1,128 @@
-# Промпты: персонажи v2
+# Промпты персонажей
 
-Общий стиль для всех портретов:
-
-> Cinematic noir character portrait, 35mm film still, muted warm brown and brass palette,
-> deep soft shadows, practical lamp light, shallow depth of field, realistic skin texture,
-> quiet psychological tension, head-and-shoulders, centered, looking slightly off-camera,
-> plain dark brown background, no text, no logo, no watermark, no props in frame.
-
-Технически:
-
-- Формат: квадрат 1024×1024 (или 1536×1536), лицо в верхней трети.
-- Фон: тёмно-коричневый/графитовый, без интерьера, чтобы портрет работал в UI.
-- Свет: тёплый ключевой сбоку, холодный контровой.
-- Одежда: тёмная, без ярких логотипов и мелких принтов.
-- Один и тот же персонаж во всех эмоциях: сохранять лицо, причёску, одежду,
-  возраст, освещение. Использовать референс первого портрета.
-- Эмоции менять только мимикой и посадкой головы, не менять внешность.
-
-Минимум: 2 эмоции на персонажа. Желательно: 3–4.
+Каждый промпт — отдельная картинка. Формат, свет, фон и стиль указаны внутри
+каждого промпта, объединять их не нужно.
 
 ---
 
-## CH_01 — Глеб Князев / «Глеб Рудин»
+## CH_01 / gleb.neutral
 
-**Реальность:** 41 год, младший брат Андрея. Разорённый музыкант, должник,
-человек с обаянием и слабостью. Носит мятый тёмный пиджак, рубашку без
-галстука, на пальце — старое кольцо. Усталые глаза, трёхдневная щетина.
+Кинематографичный нуарный портрет мужчины 41 года, младший брат, уставшее красивое лицо, тёмные растрёпанные волосы, трёхдневная щетина, мятый тёмно-серый пиджак поверх тёмной рубашки, старое серебряное кольцо, сдержанная обида, взгляд чуть в сторону, тёплый боковой свет лампы, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, реалистичная кожа, без текста и логотипов.
 
-**Роль в фильме:** обиженный брат, который требует наследство. Играет
-театрально, громко, с пафосом.
+## CH_01 / gleb.angry
 
-**Эмоции:**
+Кинематографичный нуарный портрет мужчины 41 года, младший брат, тёмные растрёпанные волосы, трёхдневная щетина, мятый тёмно-серый пиджак поверх тёмной рубашки, старое серебряное кольцо, вспышка гнева, сжатые челюсти, опущенные брови, подбородок вперёд, напряжённые плечи, тёплый боковой свет лампы, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-1. `gleb.neutral` — сдержанная обида, взгляд в сторону.
-2. `gleb.angry` — вспышка, сжатые челюсти, подбородок вперёд.
-3. `gleb.scared` — страх, глаза расширены, губы сжаты.
-4. `gleb.broken` — сломленность, взгляд в пол, руки у лица.
+## CH_01 / gleb.scared
 
-**English prompts:**
+Кинематографичный нуарный портрет мужчины 41 года, тёмные растрёпанные волосы, трёхдневная щетина, мятый тёмно-серый пиджак, старое серебряное кольцо, страх, широко раскрытые глаза, приоткрытые губы, испарина на виске, поднятые плечи, взгляд мимо камеры, тёплый боковой свет, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-- neutral:
-  `Cinematic noir portrait of a 41-year-old Eastern European man, disgraced younger brother, tired handsome face, three-day stubble, dark messy hair, rumpled charcoal blazer over a dark shirt, old silver ring, guarded resentful expression, looking slightly away from camera, warm side lamp light, dark brown background, 35mm film still, realistic skin, no text`
-- angry:
-  `Same man, same wardrobe and lighting, sudden anger, clenched jaw, nostrils flared, eyebrows lowered, chin forward, eyes fixed on camera, tense shoulders, cinematic noir portrait, realistic, no text`
-- scared:
-  `Same man, same wardrobe, fear, wide eyes, parted lips, sweat on temple, shoulders raised, looking past camera as if hearing something, warm side light, dark background, cinematic, no text`
-- broken:
-  `Same man, same wardrobe, broken expression, eyes down, hand covering mouth, slumped posture, exhausted, warm lamp light, deep shadow, cinematic noir, no text`
+## CH_01 / gleb.broken
+
+Кинематографичный нуарный портрет мужчины 41 года, тёмные растрёпанные волосы, трёхдневная щетина, мятый тёмно-серый пиджак, старое серебряное кольцо, сломленный взгляд, глаза опущены, рука у рта, ссутуленная поза, тёплый свет лампы, глубокие тени, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
 ---
 
-## CH_02 — Елена Князева / «Елена Рудина»
+## CH_02 / elena.neutral
 
-**Реальность:** 38 лет, вторая жена Андрея, бывшая актриса. Красивая,
-собранная, усталая. Тёмные волосы убраны, тёмно-зелёное платье, тонкие
-украшения. Улыбка — инструмент, а не эмоция.
+Кинематографичный нуарный портрет женщины 38 лет, бывшая актриса, тёмные волосы убраны назад, тёмно-зелёное шёлковое платье, маленькие золотые серьги, вежливая светская маска, лёгкая улыбка, которая не доходит до глаз, взгляд чуть мимо камеры, тёплый свет настольной лампы, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, реалистичная кожа, без текста.
 
-**Роль в фильме:** холодная жена, которая не любит мужа и ждёт развода.
-Играет сдержанно, почти без эмоций, чтобы её не заподозрили.
+## CH_02 / elena.cold
 
-**Эмоции:**
+Кинематографичный нуарный портрет женщины 38 лет, тёмные волосы убраны назад, тёмно-зелёное шёлковое платье, маленькие золотые серьги, маска слетела, холодный прямой взгляд, плотно сжатые губы, едва поднятые брови, сдержанная ярость, тёплый боковой свет, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-1. `elena.neutral` — вежливая маска, лёгкая улыбка, глаза холодные.
-2. `elena.cold` — маска слетает, тяжёлый прямой взгляд, плотно сжатые губы.
-3. `elena.shaken` — страх/ярость, слёзы в глазах, но подбородок поднят.
-4. `elena.triumphant` — тихое торжество, полуулыбка, взгляд сверху вниз.
+## CH_02 / elena.shaken
 
-**English prompts:**
+Кинематографичный нуарный портрет женщины 38 лет, тёмные волосы убраны назад, тёмно-зелёное шёлковое платье, маленькие золотые серьги, самообладание трещит, стеклянные глаза, одна слеза, поднятый подбородок, дрожащая челюсть, страх пополам с вызовом, тёплый боковой свет, глубокие тени, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-- neutral:
-  `Cinematic noir portrait of a 38-year-old elegant Eastern European woman, former actress, dark hair pulled back, dark green silk dress, small gold earrings, polite social mask, faint smile that does not reach her eyes, looking slightly off-camera, warm practical lamp light, dark brown background, 35mm film still, realistic skin, no text`
-- cold:
-  `Same woman, same wardrobe and lighting, mask gone, cold direct stare, lips pressed thin, eyebrows slightly raised, controlled anger, cinematic noir, realistic, no text`
-- shaken:
-  `Same woman, same wardrobe, composure cracking, glassy eyes, one tear, raised chin, trembling jaw, fear mixed with defiance, warm side light, deep shadows, cinematic, no text`
-- triumphant:
-  `Same woman, same wardrobe, quiet triumph, subtle half-smile, chin lifted, eyes looking down at the viewer, unsettling calm, cinematic noir portrait, no text`
+## CH_02 / elena.triumphant
+
+Кинематографичный нуарный портрет женщины 38 лет, тёмные волосы убраны назад, тёмно-зелёное шёлковое платье, маленькие золотые серьги, тихое торжество, едва заметная полуулыбка, поднятый подбородок, взгляд сверху вниз, пугающее спокойствие, тёплый свет лампы, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
 ---
 
-## CH_03 — Павел Серов / «Павел Серов»
+## CH_03 / pavel.neutral
 
-**Реальность:** 45 лет, продюсер фильма, разорённый партнёр Андрея.
-Полноватый, уставший, в мятом костюме, галстук ослаблен. Постоянно
-проверяет телефон, потеет, шутит невпопад.
+Кинематографичный нуарный портрет мужчины 45 лет, продюсер, плотное телосложение, редеющие волосы, мятый тёмный костюм, ослабленный галстук, нервная полуулыбка, глаза косятся в сторону, испарина на лбу, тёплый свет лампы, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, реалистичная кожа, без текста.
 
-**Роль в фильме:** деловой партнёр, который должен денег. Играет нервного,
-суетливого, виноватого.
+## CH_03 / pavel.panic
 
-**Эмоции:**
+Кинематографичный нуарный портрет мужчины 45 лет, продюсер, редеющие волосы, мятый тёмный костюм, ослабленный галстук, паника, широко раскрытые глаза, платок у лба, приоткрытый рот, ссутуленные плечи, взгляд в сторону выхода, тёплый свет, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-1. `pavel.neutral` — нервная улыбка, взгляд в сторону.
-2. `pavel.panic` — паника, глаза бегают, платок у лба.
-3. `pavel.desperate` — мольба/отчаяние, руки раскрыты.
-4. `pavel.angry` — злость, впервые искренняя.
+## CH_03 / pavel.desperate
 
-**English prompts:**
+Кинематографичный нуарный портрет мужчины 45 лет, продюсер, редеющие волосы, мятый тёмный костюм, ослабленный галстук, отчаяние, раскрытые руки, поднятые брови, влажные глаза, тёплый боковой свет, глубокая тень, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-- neutral:
-  `Cinematic noir portrait of a 45-year-old Eastern European man, film producer, heavy build, thinning hair, rumpled dark suit, loosened tie, nervous half-smile, eyes darting to the side, faint sweat on forehead, warm lamp light, dark background, 35mm film still, no text`
-- panic:
-  `Same man, same wardrobe, panic, wide eyes, hand pressing a handkerchief to his forehead, mouth open, shoulders hunched, looking toward an exit, cinematic noir, realistic, no text`
-- desperate:
-  `Same man, same wardrobe, desperate pleading, hands open, eyebrows raised, eyes wet, loosened tie, warm side light, deep shadow, cinematic, no text`
-- angry:
-  `Same man, same wardrobe, genuine anger, flushed face, clenched fists, eyebrows lowered, leaning forward, cinematic noir portrait, no text`
+## CH_03 / pavel.angry
+
+Кинематографичный нуарный портрет мужчины 45 лет, продюсер, редеющие волосы, мятый тёмный костюм, ослабленный галстук, настоящий гнев, покрасневшее лицо, сжатые кулаки, опущенные брови, наклон вперёд, тёплый свет, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
 ---
 
-## CH_04 — Нина Белова / «Нина Белова»
+## CH_04 / nina.neutral
 
-**Реальность:** 34 года, внебрачная дочь Андрея, домработница. Сдержанная,
-аккуратная, с сильными руками и усталыми глазами. Тёмная униформа, фартук,
-волосы собраны. Взгляд внимательный, оценивающий.
+Кинематографичный нуарный портрет женщины 34 лет, домработница, тёмные волосы собраны, простая тёмная униформа и фартук, сильные руки, формальная сдержанность, взгляд чуть в сторону, тёплый свет лампы, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, реалистичная кожа, без текста.
 
-**Роль в фильме:** идеальная прислуга, которая знает дом и хранит секреты.
-Играет ровно, почти без эмоций.
+## CH_04 / nina.cold
 
-**Эмоции:**
+Кинематографичный нуарный портрет женщины 34 лет, домработница, тёмные волосы собраны, тёмная униформа и фартук, холодная ярость, прямой взгляд, плотно сжатые губы, опущенный подбородок, тихая угроза, тёплый свет, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-1. `nina.neutral` — формальная вежливость, глаза чуть в сторону.
-2. `nina.cold` — холодная ярость, прямой взгляд.
-3. `nina.tearful` — слёзы, но лицо остаётся собранным.
-4. `nina.scared` — страх, взгляд в сторону двери.
+## CH_04 / nina.tearful
 
-**English prompts:**
+Кинематографичный нуарный портрет женщины 34 лет, домработница, тёмные волосы собраны, тёмная униформа и фартук, слёзы на щеках, лицо остаётся собранным, напряжённая челюсть, взгляд в камеру, тёплый боковой свет, глубокая тень, тёмно-коричневый фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-- neutral:
-  `Cinematic noir portrait of a 34-year-old Eastern European woman, housekeeper, dark hair pulled back, plain dark uniform and apron, strong hands, formal restrained expression, eyes slightly averted, warm lamp light, dark brown background, 35mm film still, realistic skin, no text`
-- cold:
-  `Same woman, same wardrobe, cold fury, direct stare, lips pressed, chin lowered, quiet threat, cinematic noir portrait, no text`
-- tearful:
-  `Same woman, same wardrobe, tears on cheeks, face still composed, jaw tight, eyes looking at camera, warm side light, deep shadow, cinematic, no text`
-- scared:
-  `Same woman, same uniform, fear, eyes fixed on a door off-camera, hand gripping the apron, shoulders tense, dark hallway light, cinematic noir, no text`
+## CH_04 / nina.scared
+
+Кинематографичный нуарный портрет женщины 34 лет, домработница, тёмные волосы собраны, тёмная униформа и фартук, страх, взгляд на дверь мимо камеры, рука сжимает фартук, напряжённые плечи, холодный свет коридора, тёмный фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
 ---
 
-## CH_05 — Андрей Князев / «Виктор Рудин»
+## CH_05 / andrei.neutral
 
-**Реальность:** 64 года, актёр и продюсер, хозяин дома. Харизматичный тиран.
-Седые волосы, дорогой тёмный костюм, перстень, трость. Улыбка человека,
-который привык, что ему аплодируют.
+Кинематографичный нуарный портрет мужчины 64 лет, известный актёр и продюсер, седые волосы, дорогой тёмный костюм, золотой перстень, трость, вежливая хищная улыбка, оценивающий взгляд, тёплый свет лампы, тёмный кабинет на фоне, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-**Роль в фильме:** Виктор Рудин, хозяин дома. В кадре — властный, усталый,
-опасный.
+## CH_05 / andrei.angry
 
-**Эмоции:**
+Кинематографичный нуарный портрет мужчины 64 лет, седые волосы, дорогой тёмный костюм, золотой перстень, трость, холодная ярость, прищуренные глаза, рука сжимает трость, напряжённая челюсть, тёплый свет, тёмный фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-1. `andrei.neutral` — светская улыбка, оценивающий взгляд.
-2. `andrei.angry` — холодная ярость, трость в руке.
-3. `andrei.smiling` — обаятельный хищник, улыбка.
+## CH_05 / andrei.smiling
 
-**English prompts:**
-
-- neutral:
-  `Cinematic noir portrait of a 64-year-old Eastern European man, famous actor and patriarch, silver hair, expensive dark suit, gold signet ring, walking cane, polite predatory smile, assessing eyes, warm lamp light, dark study background, 35mm film still, no text`
-- angry:
-  `Same man, same wardrobe, cold fury, eyes narrowed, hand gripping the cane, jaw set, cinematic noir, no text`
-- smiling:
-  `Same man, same wardrobe, charming predator smile, relaxed posture, eyes calculating, warm side light, deep shadow, cinematic, no text`
+Кинематографичный нуарный портрет мужчины 64 лет, седые волосы, дорогой тёмный костюм, золотой перстень, трость, обаятельная улыбка хищника, расслабленная поза, расчётливые глаза, тёплый боковой свет, глубокая тень, тёмный фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
 ---
 
-## CH_06 — Марк, режиссёр
+## CH_06 / mark.neutral
 
-**Реальность:** 50 лет, режиссёр фильма, автор сценария. Худой, нервный,
-в чёрном свитере и с наушниками на шее. Умный, манипулятивный, усталый.
+Кинематографичный нуарный портрет мужчины 50 лет, режиссёр, худой, интенсивный взгляд, чёрная водолазка, наушники на шее, усталое раздражение, смотрит на выключенный монитор, тёплый свет площадки, тёмный фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-**Эмоции:**
+## CH_06 / mark.angry
 
-1. `mark.neutral` — раздражение, взгляд на монитор.
-2. `mark.angry` — крик, вены на шее.
-3. `mark.scared` — страх, бледность, наушники в руке.
+Кинематографичный нуарный портрет мужчины 50 лет, режиссёр, худой, чёрная водолазка, наушники на шее, крик, вздутые вены на шее, поднятая рука, ярость, тёплый свет площадки, тёмный фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-**English prompts:**
+## CH_06 / mark.scared
 
-- neutral:
-  `Cinematic noir portrait of a 50-year-old film director, thin, intense, black turtleneck, headphones around his neck, tired irritated expression, looking at an off-screen monitor, warm practical light, dark set background, 35mm film still, no text`
-- angry:
-  `Same man, same wardrobe, shouting, veins in neck, hand raised, furious, cinematic noir, no text`
-- scared:
-  `Same man, same wardrobe, pale and frightened, headphones clenched in hand, eyes wide, dark set light, cinematic, no text`
+Кинематографичный нуарный портрет мужчины 50 лет, режиссёр, худой, чёрная водолазка, наушники сжаты в руке, бледность, широко раскрытые глаза, страх, холодный свет площадки, тёмный фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
 ---
 
-## CH_07 — Ассистент
+## CH_07 / assistant.neutral
 
-**Реальность:** 28 лет, 1-й ассистент режиссёра. Энергичный, вежливый,
-немного комичный. В тёмной одежде, с планшетом и рацией.
+Кинематографичный нуарный портрет ассистента режиссёра 28 лет, короткие волосы, тёмная практичная одежда, пропуск на шнурке, рация в руке, планшет, дежурная профессиональная улыбка, тёплый свет площадки, тёмный фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-**Эмоции:**
+## CH_07 / assistant.worried
 
-1. `assistant.neutral` — дежурная улыбка.
-2. `assistant.worried` — тревога, рация в руке.
-
-**English prompts:**
-
-- neutral:
-  `Cinematic noir portrait of a 28-year-old film assistant, short hair, dark practical clothes, lanyard and walkie-talkie, polite professional smile, tablet in hand, warm set light, dark background, 35mm film still, no text`
-- worried:
-  `Same person, same wardrobe, worried expression, walkie-talkie raised, eyes wide, dark set light, cinematic, no text`
+Кинематографичный нуарный портрет ассистента режиссёра 28 лет, короткие волосы, тёмная одежда, пропуск, рация поднята к лицу, тревога, широко раскрытые глаза, холодный свет площадки, тёмный фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
 ---
 
-## CH_08 — Детектив
+## CH_08 / detective.neutral
 
-**Реальность:** 43 года, бывший актёр, теперь детектив. Усталый, внимательный,
-в тёмном пальто. Не любит сцены и людей, которые играют.
+Кинематографичный нуарный портрет детектива 43 лет, бывший актёр, усталое умное лицо, тёмное пальто, лёгкая щетина, спокойный тяжёлый взгляд, тёмный коридор на фоне, тёплый свет лампы, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-**Эмоции:**
+## CH_08 / detective.thoughtful
 
-1. `detective.neutral` — спокойный, тяжёлый взгляд.
-2. `detective.thoughtful` — задумчивость, взгляд в сторону.
-3. `detective.surprised` — сдержанное удивление.
+Кинематографичный нуарный портрет детектива 43 лет, усталое лицо, тёмное пальто, задумчивость, прищуренные глаза, взгляд в сторону, рука у подбородка, тёплый свет лампы, тёмный фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
 
-**English prompts:**
+## CH_08 / detective.surprised
 
-- neutral:
-  `Cinematic noir portrait of a 43-year-old detective, former actor, tired intelligent face, dark coat, faint stubble, calm heavy gaze, standing in a dark hallway, warm lamp light, 35mm film still, no text`
-- thoughtful:
-  `Same man, same wardrobe, thoughtful expression, eyes narrowed, looking off-camera, hand near chin, cinematic noir, no text`
-- surprised:
-  `Same man, same wardrobe, restrained surprise, eyebrows slightly raised, lips parted, dark set light, cinematic, no text`
-
----
-
-## Тело / жертва
-
-Отдельный портрет не нужен. Для улики CL_02 использовать кадр тела в подсобке
-(см. `Prompts_Clues.md`), без графической крови и без лица крупным планом.
+Кинематографичный нуарный портрет детектива 43 лет, усталое лицо, тёмное пальто, сдержанное удивление, чуть поднятые брови, приоткрытые губы, холодный свет площадки, тёмный фон, квадратный кадр 1024×1024, плёночная фактура 35 мм, без текста.
