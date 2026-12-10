@@ -257,6 +257,22 @@ namespace BestJam.Tests
 
             yield return Capture("10_Ending_Reveal");
 
+            for (int i = 0; i < 4 && session.HasDialogueForTests; i++)
+            {
+                session.AdvanceForTests();
+                yield return null;
+            }
+
+            yield return Capture("10c_Ending_Name");
+
+            if (session.HasDialogueForTests)
+            {
+                session.AdvanceForTests();
+                yield return null;
+            }
+
+            yield return Capture("10d_Ending_Realization");
+
             guard = 0;
             while (session.HasDialogueForTests && guard < 40)
             {
@@ -690,6 +706,8 @@ namespace BestJam.Tests
             Assert.IsTrue(session.State.HasClue("CL_12"), "Mannequin clue should be recorded.");
             Assert.IsTrue(session.State.HasInspected("storage", "storage_mannequin"),
                 "Mannequin hotspot should be marked as inspected.");
+            Assert.IsTrue(session.IsTopicAvailableForTests("gleb", "storage"),
+                "The cufflink on the mannequin should unlock Gleb's storage question.");
             yield return Capture("33_Mannequin_Clue");
             root.UI.Game.CloseClueRevealForTests();
             yield return null;
@@ -729,6 +747,90 @@ namespace BestJam.Tests
             Assert.IsTrue(session.State.HasInspected("garden", "garden_butt"),
                 "Atmospheric hotspot should be marked as inspected.");
             yield return Capture("36_Garden_Inspected");
+        }
+
+        [UnityTest]
+        public IEnumerator Game_JournalCanOpenDuringInterrogation()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            session.SkipIntroForTests();
+            session.TravelForTests("living");
+            yield return null;
+
+            session.TalkForTests("elena");
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+
+            Assert.IsTrue(session.HasChoicesForTests, "Interrogation choices should be open.");
+            session.OpenJournalForTests();
+            yield return null;
+
+            Assert.IsTrue(root.UI.Game.JournalVisibleForTests, "Journal should open during an interrogation.");
+            Assert.IsTrue(session.HasChoicesForTests, "Interrogation choices should survive opening the journal.");
+            yield return Capture("37_Journal_During_Interrogation");
+
+            session.CloseJournalForTests();
+            yield return null;
+
+            Assert.IsFalse(root.UI.Game.JournalVisibleForTests, "Journal should close.");
+            Assert.IsTrue(session.HasChoicesForTests, "Interrogation choices should survive closing the journal.");
+        }
+
+        [UnityTest]
+        public IEnumerator Game_RestartAfterEnding_RestoresTopbar()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            session.SkipIntroForTests();
+            session.AddAllCluesForTests();
+            session.CompleteInterviewsForTests();
+            yield return null;
+
+            session.AccuseForTests("gleb");
+            yield return null;
+
+            int guard = 0;
+            while (session.HasDialogueForTests && guard < 40)
+            {
+                session.AdvanceForTests();
+                guard++;
+                yield return null;
+            }
+
+            root.RequestMainMenu();
+            yield return WaitFor(
+                () => !root.IsLoading && SceneManager.GetActiveScene().name == "MainMenu",
+                LoadTimeout,
+                "Main menu did not load after the ending.");
+
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load on the second run.");
+
+            GameSession secondSession = GameSession.Instance;
+            secondSession.SkipIntroForTests();
+            yield return null;
+
+            Assert.IsTrue(root.UI.Game.TopbarVisibleForTests,
+                "Topbar must be visible again after starting a new game.");
+            Assert.GreaterOrEqual(root.UI.Game.LocationTabCountForTests, 6,
+                "Location tabs must be available again after starting a new game.");
+            yield return Capture("38_Second_Run_Topbar");
         }
 
         [Test]

@@ -106,6 +106,9 @@ namespace BestJam.Game
         private int notificationVersion;
         private bool notificationActive;
         private bool notificationVisible;
+        private bool interrogationMode;
+        private bool journalVisible;
+        private bool journalHidDialogue;
         private readonly Queue<NotificationItem> notificationQueue = new Queue<NotificationItem>();
 
         private sealed class NotificationItem
@@ -304,8 +307,15 @@ namespace BestJam.Game
             HideClueReveal();
             HideEvidence();
             dialogueOpen = false;
+            interrogationMode = false;
+            journalVisible = false;
+            journalHidDialogue = false;
             SelectedSuspect = null;
             currentJournalTab = "clues";
+
+            if (gameTopbar != null) gameTopbar.style.display = DisplayStyle.Flex;
+            if (gameHeader != null) gameHeader.style.display = DisplayStyle.Flex;
+            if (endingBody != null) endingBody.style.display = DisplayStyle.Flex;
 
             if (locationTabs != null) locationTabs.Clear();
             if (hotspotList != null) hotspotList.Clear();
@@ -331,9 +341,19 @@ namespace BestJam.Game
                 return;
             }
 
-            bool show = enabled && !dialogueOpen;
+            bool show = enabled && (!dialogueOpen || interrogationMode);
             journalButton.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
             journalButton.SetEnabled(show);
+        }
+
+        public void SetInterrogationMode(bool enabled)
+        {
+            interrogationMode = enabled;
+
+            if (dialogueOpen)
+            {
+                SetJournalEnabled(state != null && state.JournalUnlocked);
+            }
         }
 
         public void SetLocation(LocationDefinition location, GameState gameState)
@@ -464,6 +484,15 @@ namespace BestJam.Game
             }
 
             journalOverlay.style.display = DisplayStyle.Flex;
+            journalVisible = true;
+
+            if (interrogationMode && dialogueOpen)
+            {
+                journalHidDialogue = true;
+                if (dialoguePanel != null) dialoguePanel.style.display = DisplayStyle.None;
+                if (actorStage != null) actorStage.style.display = DisplayStyle.None;
+            }
+
             FadeIn(journalOverlay, 0.18f);
             RebuildJournalTabs();
             RebuildJournalContent();
@@ -504,8 +533,26 @@ namespace BestJam.Game
 
         public void HideJournal()
         {
+            journalVisible = false;
             if (journalOverlay != null) journalOverlay.style.display = DisplayStyle.None;
+
+            if (journalHidDialogue)
+            {
+                journalHidDialogue = false;
+                if (dialogueOpen)
+                {
+                    if (dialoguePanel != null) dialoguePanel.style.display = DisplayStyle.Flex;
+                    if (actorStage != null) actorStage.style.display = DisplayStyle.Flex;
+                }
+            }
         }
+
+        public bool JournalVisibleForTests => journalVisible;
+
+        public bool TopbarVisibleForTests =>
+            gameTopbar != null && gameTopbar.resolvedStyle.display == DisplayStyle.Flex;
+
+        public int LocationTabCountForTests => locationTabs != null ? locationTabs.childCount : 0;
 
         public void ShowJournalTabForTests(string tabId)
         {
@@ -654,8 +701,9 @@ namespace BestJam.Game
             if (characterPanel != null) characterPanel.style.display = DisplayStyle.None;
             if (journalButton != null)
             {
-                journalButton.style.display = DisplayStyle.None;
-                journalButton.SetEnabled(false);
+                bool show = interrogationMode && state != null && state.JournalUnlocked;
+                journalButton.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+                journalButton.SetEnabled(show);
             }
         }
 
@@ -1105,7 +1153,7 @@ namespace BestJam.Game
 
         private void BuildSuspects()
         {
-            var boardHint = new Label("Досье: мотив, алиби и найденные улики. Противоречия — в отдельной вкладке.");
+            var boardHint = new Label("Досье: роль, мотив и заявленное алиби. Показания и противоречия — в отдельных вкладках.");
             boardHint.AddToClassList("journal-board-hint");
             journalContent.Add(boardHint);
 
@@ -1141,61 +1189,6 @@ namespace BestJam.Game
                 var alibi = new Label("Алиби по словам: " + character.Alibi);
                 alibi.AddToClassList("journal-card-place");
                 text.Add(alibi);
-
-                int contradictions = 0;
-                for (int c = 0; c < GameContent.Contradictions.Length; c++)
-                {
-                    ContradictionDefinition contradiction = GameContent.Contradictions[c];
-                    if (!GameContent.IsContradictionAvailable(state, contradiction))
-                    {
-                        continue;
-                    }
-
-                    if (contradiction.RequiresCharacterId == character.Id ||
-                        contradiction.RequiresSecondCharacterId == character.Id)
-                    {
-                        contradictions++;
-                    }
-                }
-
-                if (contradictions > 0)
-                {
-                    var issues = new Label("Противоречий в показаниях: " + contradictions);
-                    issues.AddToClassList("journal-card-description");
-                    text.Add(issues);
-                }
-
-                var cluesTitle = new Label("Связанные улики:");
-                cluesTitle.AddToClassList("journal-card-place");
-                text.Add(cluesTitle);
-
-                bool anyClue = false;
-                for (int c = 0; c < character.RelatedClueIds.Length; c++)
-                {
-                    string clueId = character.RelatedClueIds[c];
-                    if (!state.HasClue(clueId))
-                    {
-                        continue;
-                    }
-
-                    ClueDefinition clue = GameContent.GetClue(clueId);
-                    if (clue == null)
-                    {
-                        continue;
-                    }
-
-                    anyClue = true;
-                    var clueLabel = new Label("— " + clue.Title);
-                    clueLabel.AddToClassList("journal-card-description");
-                    text.Add(clueLabel);
-                }
-
-                if (!anyClue)
-                {
-                    var none = new Label("Пока ничего не найдено.");
-                    none.AddToClassList("journal-card-place");
-                    text.Add(none);
-                }
 
                 journalContent.Add(card);
             }

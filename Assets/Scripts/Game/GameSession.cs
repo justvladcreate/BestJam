@@ -241,6 +241,7 @@ namespace BestJam.Game
             endingSequence = false;
             endingRevealPlayed = false;
             currentCharacter = null;
+            if (screen != null) screen.SetInterrogationMode(false);
             lines = null;
             choices = null;
             onDialogueComplete = null;
@@ -264,6 +265,7 @@ namespace BestJam.Game
             choices = null;
             onDialogueComplete = null;
             currentCharacter = null;
+            if (screen != null) screen.SetInterrogationMode(false);
 
             if (screen != null)
             {
@@ -450,6 +452,7 @@ namespace BestJam.Game
 
             bool addedClue = false;
             HashSet<string> contradictionsBefore = CollectAvailableContradictions();
+            HashSet<string> topicsBefore = CollectAvailableTopics();
             if (!string.IsNullOrEmpty(hotspot.ClueId) && !state.HasClue(hotspot.ClueId))
             {
                 state.AddClue(hotspot.ClueId);
@@ -468,6 +471,7 @@ namespace BestJam.Game
                     {
                         screen.SetLocation(location, state);
                         NotifyNewContradictions(contradictionsBefore);
+                        NotifyNewTopicsFromClue(topicsBefore);
                     });
                 }
                 else
@@ -492,6 +496,7 @@ namespace BestJam.Game
             }
 
             state.MarkTalkedTo(characterId);
+            screen.SetInterrogationMode(true);
 
             int stage = state.InvestigationStage;
             string[] initialLines = currentCharacter.InitialLines;
@@ -712,6 +717,7 @@ namespace BestJam.Game
             lines = null;
             choices = null;
             onDialogueComplete = null;
+            screen.SetInterrogationMode(false);
             screen.HideDialogue();
 
             LocationDefinition location = GameContent.GetLocation(state.CurrentLocationId);
@@ -726,7 +732,13 @@ namespace BestJam.Game
 
         private void OpenJournal()
         {
-            if (!running || state.GameEnded || lines != null || choices != null)
+            if (!running || state.GameEnded)
+            {
+                return;
+            }
+
+            bool inInterrogation = currentCharacter != null && (lines != null || choices != null);
+            if (!inInterrogation && (lines != null || choices != null))
             {
                 return;
             }
@@ -769,6 +781,7 @@ namespace BestJam.Game
             state.AccusedSuspectId = accusedId;
             state.GameEnded = true;
             running = false;
+            screen.SetInterrogationMode(false);
             PlaySfx("SFX_18");
 
             CharacterDefinition accused = GameContent.GetCharacter(accusedId);
@@ -1094,6 +1107,18 @@ namespace BestJam.Game
         private void NotifyNewContradictions(HashSet<string> before)
         {
             NotifyNewContradictions(before, CollectAvailableContradictions());
+        }
+
+        private void NotifyNewTopicsFromClue(HashSet<string> before)
+        {
+            List<NewTopicHint> newTopics = CollectNewTopicHints(before, CollectAvailableTopics());
+            if (newTopics.Count == 0)
+            {
+                return;
+            }
+
+            PlaySfx("SFX_16");
+            screen.ShowNotification("НОВЫЙ ВОПРОС", BuildNewTopicText(newTopics), "people");
         }
 
         private void NotifyNewContradictions(HashSet<string> before, HashSet<string> after)

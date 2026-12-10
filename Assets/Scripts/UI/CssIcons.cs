@@ -61,6 +61,10 @@ namespace BestJam.UI
                     Add(root, "part-tooth-bottom");
                     Add(root, "part-tooth-left");
                     Add(root, "part-tooth-right");
+                    Add(root, "part-tooth-diag-a");
+                    Add(root, "part-tooth-diag-b");
+                    Add(root, "part-tooth-diag-c");
+                    Add(root, "part-tooth-diag-d");
                     break;
                 case "script":
                     Add(root, "part-page");

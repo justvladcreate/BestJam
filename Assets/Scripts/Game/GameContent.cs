@@ -91,7 +91,8 @@ namespace BestJam.Game
                     "Он всегда считал, что может распоряжаться моей жизнью.",
                     "Деньги, наследство, советы — всё должно было быть по его правилам.",
                     "Я годами ждал, когда он наконец перестанет решать за меня.",
-                    "Но я хотел не его смерти. Я хотел, чтобы он просто замолчал."
+                    "Но я хотел не его смерти. Я хотел, чтобы он просто замолчал.",
+                    "Павел крутился вокруг Виктора. Спросите его, кто кому должен."
                 },
                 CodaStage1 = "Не смотрите на меня так. Я не вру.",
                 CodaStage2 = "Я слышал, как она сказала: «Ты сам меня довёл». Потом была тишина."
@@ -161,7 +162,8 @@ namespace BestJam.Game
                 Id = "storage",
                 Label = "Что вы делали в подсобке?",
                 Speaker = "Глеб",
-                HiddenUntilUnlocked = true,
+                RequiresClueId = "CL_12",
+                UnlockHint = "На манекене нашли запонку с его монограммой.",
                 Summary = "Признаёт, что днём был в подсобке. Запонку потерял там. Вечером, по его словам, не выходил из библиотеки.",
                 Lines = new[]
                 {
@@ -230,7 +232,8 @@ namespace BestJam.Game
                     "Мы поженились, потому что так было удобно. Его бизнес, мой статус...",
                     "Последние два года мы спали в разных комнатах. Это не секрет для прислуги.",
                     "Я не ревновала. Я просто устала быть частью его дома.",
-                    "Глеб ждал, что Виктор перепишет завещание. Он говорил об этом слишком часто."
+                    "Глеб ждал, что Виктор перепишет завещание. Он говорил об этом слишком часто.",
+                    "Нина прожила в этом доме дольше меня. Спросите, что она видела."
                 }
             },
             new CharacterTopic
@@ -253,7 +256,8 @@ namespace BestJam.Game
                 Id = "note",
                 Label = "Записка Нине",
                 Speaker = "Елена",
-                HiddenUntilUnlocked = true,
+                RequiresClueId = "CL_05",
+                UnlockHint = "Записка Нине написана не Виктором.",
                 Summary = "Отрицает, что писала записку Нине.",
                 Lines = new[]
                 {
@@ -292,6 +296,7 @@ namespace BestJam.Game
                     "Я ушёл до половины девятого. После этого в кабинет не возвращался.",
                     "Вышел через прихожую, попрощался с Ниной. Она может подтвердить.",
                     "Домой ехал медленно. Голова была занята совсем другим.",
+                    "Елена мне не звонила. Мы не созванивались.",
                     "Когда я уходил, Нина шла к кабинету с ключом. Я не придал этому значения."
                 },
                 CodaStage1 = "Я ушёл в 20:10. Я не хочу в это лезть.",
@@ -322,7 +327,8 @@ namespace BestJam.Game
                 {
                     "Да, я должен. Но почти всё вернул. Осталась мелочь.",
                     "Виктор знал. Он любил напоминать об этом при людях.",
-                    "Я приносил деньги. Он брал. Но не говорил, сколько осталось."
+                    "Я приносил деньги. Он брал. Но не говорил, сколько осталось.",
+                    "Глеб ждал, что Виктор умрёт. Спросите, где он был в тот вечер."
                 }
             },
             new CharacterTopic
@@ -370,7 +376,8 @@ namespace BestJam.Game
                     "Я работала в доме не первый год. Старалась не мешать хозяину.",
                     "Моя мать работала здесь до меня. Виктор обещал ей, что позаботится обо мне. Он не сдержал слово.",
                     "Я носила его чай и называла «господин». А он делал вид, что мы чужие.",
-                    "Госпожа Елена в последнее время ночевала в зимнем саду."
+                    "Госпожа Елена в последнее время ночевала в зимнем саду.",
+                    "Она хотела развод. Спросите, зачем ей было оставаться здесь."
                 },
                 CodaStage1 = "Я не хочу в этом участвовать.",
                 CodaStage2 = "Он знал, кто я. И всё равно заставлял меня называть его «господин»."
@@ -440,7 +447,8 @@ namespace BestJam.Game
                 Id = "note",
                 Label = "Записка под дверью",
                 Speaker = "Нина",
-                HiddenUntilUnlocked = true,
+                RequiresClueId = "CL_05",
+                UnlockHint = "Записка вызвала Нину в кабинет на 21:00.",
                 Summary = "Нашла записку под дверью. Поднялась в кабинет в 21:00. Дверь была приоткрыта, внутри никого.",
                 Lines = new[]
                 {
@@ -466,7 +474,7 @@ namespace BestJam.Game
             Response("gleb", "CL_09", "Глеб", "Это его лошадь. Он никому не давал её трогать."),
             Response("gleb", "CL_10", "Глеб", "Телефон Елены? Я не читаю чужие сообщения."),
             Response("gleb", "CL_11", "Глеб", "Долг Павла. Он вечно путался в деньгах."),
-            UnlockResponse("gleb", "CL_12", "Глеб", "storage", "Манекен? В этом доме?.. Я не заглядывал в подсобку."),
+            Response("gleb", "CL_12", "Глеб", "Запонка? Я потерял её днём. Я был в подсобке."),
             Response("gleb", "CL_13", "Глеб", "Домовая книга. Елена ведёт её с тех пор, как пришла в дом."),
             Response("gleb", "CL_14", "Глеб", "Звонки? Я не звонил. Я вообще не знал, что он мёртв."),
 
@@ -475,7 +483,7 @@ namespace BestJam.Game
             Response("elena", "CL_02", "Елена", "Не показывайте мне это. Пожалуйста."),
             Response("elena", "CL_03", "Елена", "Виктор пил чай вечерами. Павел тоже."),
             Response("elena", "CL_04", "Елена", "На этом месте стояла лошадь. Он её любил."),
-            UnlockResponse("elena", "CL_05", "Елена", "note", "Записка Нине? Он писал ей чаще, чем мне."),
+            Response("elena", "CL_05", "Елена", "Записка? Это не мой почерк."),
             Response("elena", "CL_06", "Елена", "Финансы? Я не занималась его счетами."),
             StagedResponse("elena", "CL_07", 2, "Елена", "Камеры. Вы опять про камеры. Я не обязана объяснять, кто и что отключал."),
             Response("elena", "CL_07", "Елена", "Камеры? В доме есть камеры? Я не знала."),
@@ -508,7 +516,7 @@ namespace BestJam.Game
             Response("nina", "CL_02", "Нина", "Он... он не должен был здесь оказаться."),
             Response("nina", "CL_03", "Нина", "Чашка Павла. Он пил чай с хозяином."),
             Response("nina", "CL_04", "Нина", "Здесь стояла статуэтка. Хозяин любил её."),
-            UnlockResponse("nina", "CL_05", "Нина", "note", "Записка? Я нашла её под дверью кухни."),
+            Response("nina", "CL_05", "Нина", "Записка? Я нашла её под дверью кухни."),
             Response("nina", "CL_06", "Нина", "Счета? Я не понимаю, что вы ищете."),
             Response("nina", "CL_07", "Нина", "Перебои с электричеством. Я же говорила."),
             Response("nina", "CL_08", "Нина", "Ключ... Я брала его. Вернула в 21:08."),
@@ -662,6 +670,78 @@ namespace BestJam.Game
         {
             new ContradictionDefinition
             {
+                Id = "gleb_alibi",
+                Title = "Алиби Глеба",
+                Claim = "Глеб: «Я не выходил из библиотеки».",
+                Fact = "На манекене в подсобке — запонка с его монограммой «Г. Р.».",
+                RequiresClueId = "CL_12",
+                RequiresCharacterId = "gleb",
+                RequiresTopicId = "alibi"
+            },
+            new ContradictionDefinition
+            {
+                Id = "gleb_corridor",
+                Title = "Глеб у служебного коридора",
+                Claim = "Глеб: «Я не выходил из библиотеки».",
+                Fact = "Нина: «В 21:00 я встретила его у служебного коридора».",
+                RequiresCharacterId = "gleb",
+                RequiresTopicId = "alibi",
+                RequiresSecondCharacterId = "nina",
+                RequiresSecondTopicId = "note"
+            },
+            new ContradictionDefinition
+            {
+                Id = "nina_key",
+                Title = "Ключ Нины",
+                Claim = "Нина: «Ключ от кабинета весь вечер был у хозяина».",
+                Fact = "Журнал ключей: ключ выдан Нине в 20:47 и возвращён в 21:08.",
+                RequiresClueId = "CL_08",
+                RequiresCharacterId = "nina",
+                RequiresTopicId = "keys"
+            },
+            new ContradictionDefinition
+            {
+                Id = "nina_statue",
+                Title = "Статуэтка в кухне",
+                Claim = "Нина: «Я не поднималась наверх».",
+                Fact = "Статуэтка со следами крови — в её хозяйственном шкафу.",
+                RequiresClueId = "CL_09",
+                RequiresCharacterId = "nina",
+                RequiresTopicId = "alibi"
+            },
+            new ContradictionDefinition
+            {
+                Id = "nina_note",
+                Title = "Нина поднималась наверх",
+                Claim = "Нина: «Я не поднималась наверх».",
+                Fact = "Нина сама сказала, что поднялась в кабинет в 21:00.",
+                RequiresCharacterId = "nina",
+                RequiresTopicId = "alibi",
+                RequiresSecondCharacterId = "nina",
+                RequiresSecondTopicId = "note"
+            },
+            new ContradictionDefinition
+            {
+                Id = "pavel_debt",
+                Title = "Долг Павла",
+                Claim = "Павел: «Почти всё вернул. Осталась мелочь».",
+                Fact = "Расписка на крупную сумму. Срок — этот месяц.",
+                RequiresClueId = "CL_11",
+                RequiresCharacterId = "pavel",
+                RequiresTopicId = "debt"
+            },
+            new ContradictionDefinition
+            {
+                Id = "pavel_call",
+                Title = "Звонок Павлу",
+                Claim = "Павел: «Елена мне не звонила».",
+                Fact = "Журнал вызовов: 21:02 — звонок Павлу.",
+                RequiresClueId = "CL_14",
+                RequiresCharacterId = "pavel",
+                RequiresTopicId = "alibi"
+            },
+            new ContradictionDefinition
+            {
                 Id = "alibi",
                 Title = "Алиби Елены",
                 Claim = "Елена: «Я была в зимнем саду до 21:10».",
@@ -689,36 +769,6 @@ namespace BestJam.Game
                 Fact = "Почерк совпадает с записями Елены в домовой книге.",
                 RequiresClueId = "CL_05",
                 RequiresSecondClueId = "CL_13"
-            },
-            new ContradictionDefinition
-            {
-                Id = "statue_nina",
-                Title = "Статуэтка в кухне",
-                Claim = "Нина: «Я не поднималась наверх».",
-                Fact = "Статуэтка со следами крови — в её хозяйственном шкафу.",
-                RequiresClueId = "CL_09",
-                RequiresCharacterId = "nina",
-                RequiresTopicId = "alibi"
-            },
-            new ContradictionDefinition
-            {
-                Id = "debt_pavel",
-                Title = "Долг Павла",
-                Claim = "Павел: «Почти всё вернул. Осталась мелочь».",
-                Fact = "Расписка на крупную сумму. Срок — этот месяц.",
-                RequiresClueId = "CL_11",
-                RequiresCharacterId = "pavel",
-                RequiresTopicId = "debt"
-            },
-            new ContradictionDefinition
-            {
-                Id = "gleb_alibi",
-                Title = "Алиби Глеба",
-                Claim = "Глеб: «Я не выходил из библиотеки».",
-                Fact = "На манекене в подсобке — запонка с его монограммой «Г. Р.».",
-                RequiresClueId = "CL_12",
-                RequiresCharacterId = "gleb",
-                RequiresTopicId = "alibi"
             }
         };
 
@@ -792,11 +842,15 @@ namespace BestJam.Game
             new DialogueLine("Елена", "Он хотел меня стереть. Развод, деньги, другой дом. Я должна была просто исчезнуть.", "elena", "shaken"),
             new DialogueLine("Детектив", "Поэтому вы решили, что он исчезнет первым.", "detective", "neutral"),
             new DialogueLine("Марк", "СТОП! СНЯТО! Всем оставаться на местах!", "director", "serious"),
-            new DialogueLine("Детектив", "Не двигайтесь. Это не кино.", "detective", "neutral"),
-            new DialogueLine("Елена", "Вы всё ещё играете, детектив. А я — нет. Я играла жену. Он играл мужа. Кто-то должен был доиграть до конца.", "elena", "triumphant"),
+            new DialogueLine("Детектив", "Не двигайтесь. Что здесь происходит?", "detective", "surprised"),
+            new DialogueLine("Марк", "Андрей! Андрей, вставай! Это уже не смешно!", "director", "scared"),
+            new DialogueLine("Детектив", "Он не встанет.", "detective", "thoughtful"),
+            new DialogueLine("Елена", "Его зовут Андрей Князев. Виктор — это роль. А я играла его жену.", "elena", "cold"),
+            new DialogueLine("Детектив", "Камеры. Свет. Люди за кадром. Весь дом — площадка.", "detective", "surprised"),
+            new DialogueLine("Елена", "Вы всё ещё играете, детектив. А я — нет. Кто-то должен был доиграть до конца.", "elena", "triumphant"),
             new DialogueLine("Марк", "Свет! Не снимайте это. Выключите камеру!", "director", "angry"),
             new DialogueLine("Детектив", "Слишком поздно. Это уже не сценарий.", "detective", "neutral"),
-            new DialogueLine("Детектив", "Андрей Князев мёртв. Это не манекен. И это не роль.", "detective", "neutral"),
+            new DialogueLine("Детектив", "Андрей Князев мёртв. По-настоящему.", "detective", "neutral"),
             new DialogueLine("РАЦИЯ", "Единица, вызов был с Заречной, 71. Повторяю: 71."),
             new DialogueLine("Детектив", "Я на Заречной, 17. Я приехал не в тот дом.", "detective", "thoughtful"),
             new DialogueLine("Марк", "Вы не консультант?", "director", "scared"),
@@ -948,6 +1002,11 @@ namespace BestJam.Game
             }
 
             if (topic.HiddenUntilUnlocked)
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(topic.RequiresClueId) && !state.HasClue(topic.RequiresClueId))
             {
                 return false;
             }

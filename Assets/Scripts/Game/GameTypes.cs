@@ -28,6 +28,7 @@ namespace BestJam.Game
         public string[] UnlockFrom;
         public string UnlockHint;
         public string Summary;
+        public string RequiresClueId;
         public bool HiddenUntilUnlocked;
     }
 
