@@ -26,6 +26,9 @@ namespace BestJam.Game
         public string CodaStage1;
         public string CodaStage2;
         public string[] UnlockFrom;
+        public string UnlockHint;
+        public string Summary;
+        public bool HiddenUntilUnlocked;
     }
 
     [Serializable]
@@ -36,6 +39,7 @@ namespace BestJam.Game
         public string Speaker;
         public string[] Lines;
         public int Stage;
+        public string UnlocksTopicId;
     }
 
     [Serializable]
@@ -60,6 +64,7 @@ namespace BestJam.Game
         public string SfxId;
         public bool RequiresBodyFound;
         public bool RevealsBody;
+        public string RequiresClueId;
 
         public HotspotDefinition WithSfx(string sfxId)
         {
@@ -76,6 +81,12 @@ namespace BestJam.Game
         public HotspotDefinition WithBodyReveal()
         {
             RevealsBody = true;
+            return this;
+        }
+
+        public HotspotDefinition WithClueRequired(string clueId)
+        {
+            RequiresClueId = clueId;
             return this;
         }
     }
@@ -103,6 +114,8 @@ namespace BestJam.Game
         public string RequiresSecondClueId;
         public string RequiresCharacterId;
         public string RequiresTopicId;
+        public string RequiresSecondCharacterId;
+        public string RequiresSecondTopicId;
     }
 
     public readonly struct DialogueLine
@@ -172,6 +185,9 @@ namespace BestJam.Game
         private readonly HashSet<string> topics = new HashSet<string>();
         private readonly HashSet<string> interviewed = new HashSet<string>();
         private readonly HashSet<string> contradictions = new HashSet<string>();
+        private readonly HashSet<string> inspectedHotspots = new HashSet<string>();
+        private readonly HashSet<string> talkedTo = new HashSet<string>();
+        private readonly HashSet<string> unlockedTopics = new HashSet<string>();
         private readonly Dictionary<string, HashSet<string>> suspectClues = new Dictionary<string, HashSet<string>>();
 
         public bool BodyFound { get; set; }
@@ -217,6 +233,59 @@ namespace BestJam.Game
         public void MarkTopic(string characterId, string topicId)
         {
             topics.Add(CharacterTopicKey(characterId, topicId));
+        }
+
+        public int CountAskedTopics(string characterId)
+        {
+            int count = 0;
+            for (int i = 0; i < GameContent.GetTopics(characterId).Length; i++)
+            {
+                if (HasTopic(characterId, GameContent.GetTopics(characterId)[i].Id))
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        public bool HasInspected(string locationId, string hotspotId)
+        {
+            return inspectedHotspots.Contains(locationId + ":" + hotspotId);
+        }
+
+        public void MarkInspected(string locationId, string hotspotId)
+        {
+            if (!string.IsNullOrEmpty(locationId) && !string.IsNullOrEmpty(hotspotId))
+            {
+                inspectedHotspots.Add(locationId + ":" + hotspotId);
+            }
+        }
+
+        public bool HasTalkedTo(string characterId)
+        {
+            return !string.IsNullOrEmpty(characterId) && talkedTo.Contains(characterId);
+        }
+
+        public void MarkTalkedTo(string characterId)
+        {
+            if (!string.IsNullOrEmpty(characterId))
+            {
+                talkedTo.Add(characterId);
+            }
+        }
+
+        public bool HasUnlockedTopic(string characterId, string topicId)
+        {
+            return unlockedTopics.Contains(CharacterTopicKey(characterId, topicId));
+        }
+
+        public void UnlockTopic(string characterId, string topicId)
+        {
+            if (!string.IsNullOrEmpty(characterId) && !string.IsNullOrEmpty(topicId))
+            {
+                unlockedTopics.Add(CharacterTopicKey(characterId, topicId));
+            }
         }
 
         public bool IsInterviewed(string characterId)
@@ -306,6 +375,9 @@ namespace BestJam.Game
             topics.Clear();
             interviewed.Clear();
             contradictions.Clear();
+            inspectedHotspots.Clear();
+            talkedTo.Clear();
+            unlockedTopics.Clear();
             suspectClues.Clear();
             BodyFound = false;
             IntroCompleted = false;

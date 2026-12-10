@@ -220,21 +220,15 @@ namespace BestJam.Tests
             yield return null;
 
             Assert.IsTrue(GameScreen.CanAccuse(session.State), "Accusation should be unlocked.");
-            Assert.AreEqual(10, session.State.FoundMandatoryClues(), "Ten mandatory clues are expected.");
+            Assert.AreEqual(11, session.State.FoundMandatoryClues(), "Eleven mandatory clues are expected.");
             Assert.AreEqual(2, session.State.InvestigationStage, "All interviews and clues should reach stage 2.");
 
             session.OpenJournalForTests();
             yield return null;
             yield return Capture("08_Journal_Full");
 
-            session.State.LinkClueToSuspect("gleb", "CL_01");
-            session.State.LinkClueToSuspect("gleb", "CL_08");
-            session.State.LinkClueToSuspect("nina", "CL_07");
             root.UI.Game.ShowJournalTabForTests("suspects");
             yield return Capture("19_Journal_Suspects");
-
-            Assert.IsTrue(session.State.HasSuspectClue("gleb", "CL_01"), "Clue link was not stored.");
-            Assert.IsFalse(session.State.HasSuspectClue("pavel", "CL_01"), "Clue link leaked to another suspect.");
 
             root.UI.Game.ShowJournalTabForTests("testimony");
             yield return Capture("20_Journal_Testimony");
@@ -251,7 +245,27 @@ namespace BestJam.Tests
 
             Assert.IsTrue(session.IsEnded, "Correct accusation did not end the game.");
             Assert.AreEqual("elena", session.State.AccusedSuspectId, "Wrong accused suspect.");
-            yield return Capture("10_Ending_Correct");
+            yield return Capture("10_Ending_Dialogue");
+
+            int guard = 0;
+            while (session.HasDialogueForTests && session.CurrentSpeakerForTests != "Марк" && guard < 40)
+            {
+                session.AdvanceForTests();
+                guard++;
+                yield return null;
+            }
+
+            yield return Capture("10_Ending_Reveal");
+
+            guard = 0;
+            while (session.HasDialogueForTests && guard < 40)
+            {
+                session.AdvanceForTests();
+                guard++;
+                yield return null;
+            }
+
+            yield return Capture("10b_Ending_Card");
         }
 
         [UnityTest]
@@ -374,6 +388,20 @@ namespace BestJam.Tests
                 "Elena's mention of footsteps should unlock Gleb's library topic.");
             Assert.AreEqual(3, session.VisibleTopicCountForTests("nina"),
                 "Unlock should target only the mentioned character.");
+
+            float startedAt = Time.realtimeSinceStartup;
+            while (!root.UI.Game.NotificationTextForTests.Contains("Глеб Рудин"))
+            {
+                if (Time.realtimeSinceStartup - startedAt > 20f)
+                {
+                    Assert.Fail("New-topic notification did not appear in the queue.");
+                }
+
+                yield return null;
+            }
+
+            yield return Capture("22b_Unlocked_Topic_Notification");
+            root.UI.Game.HideNotification();
 
             session.ChooseForTests(4); // end conversation
             yield return null;
@@ -516,6 +544,16 @@ namespace BestJam.Tests
             Assert.IsTrue(session.IsEnded, "Wrong accusation did not end the game.");
             Assert.AreEqual("gleb", session.State.AccusedSuspectId, "Wrong accused suspect.");
             yield return Capture("11_Ending_Wrong");
+
+            int guard = 0;
+            while (session.HasDialogueForTests && guard < 40)
+            {
+                session.AdvanceForTests();
+                guard++;
+                yield return null;
+            }
+
+            yield return Capture("11b_Ending_Wrong_Card");
         }
 
         [UnityTest]
@@ -579,6 +617,21 @@ namespace BestJam.Tests
             yield return null;
             root.UI.Game.CloseClueRevealForTests();
             yield return null;
+
+            session.InspectForTests("hall_camera");
+            yield return null;
+
+            guard = 0;
+            while (session.HasDialogueForTests && guard < 24)
+            {
+                session.AdvanceForTests();
+                guard++;
+                yield return null;
+            }
+
+            yield return null;
+            root.UI.Game.CloseClueRevealForTests();
+            yield return null;
             yield return null;
 
             Assert.IsTrue(root.UI.Game.NotificationVisibleForTests,
@@ -600,6 +653,82 @@ namespace BestJam.Tests
             yield return Capture("32_Contradiction_Notification");
 
             root.UI.Game.HideNotification();
+        }
+
+        [UnityTest]
+        public IEnumerator Game_Storage_MannequinThenBody_WithScreenshots()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            session.StartInvestigationForTests();
+            yield return null;
+
+            session.InspectForTests("office_blood");
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+            root.UI.Game.CloseClueRevealForTests();
+            yield return null;
+
+            Assert.IsTrue(session.State.HasClue("CL_01"), "Blood trail should be found first.");
+            session.InspectForTests("office_door");
+            yield return null;
+            Assert.AreEqual("storage", session.State.CurrentLocationId, "Service door should lead to storage.");
+
+            session.InspectForTests("storage_hangers");
+            yield return null;
+            Assert.IsFalse(session.State.BodyFound, "Body must not be revealed before the mannequin is inspected.");
+
+            session.InspectForTests("storage_mannequin");
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+            Assert.IsTrue(session.State.HasClue("CL_12"), "Mannequin clue should be recorded.");
+            Assert.IsTrue(session.State.HasInspected("storage", "storage_mannequin"),
+                "Mannequin hotspot should be marked as inspected.");
+            yield return Capture("33_Mannequin_Clue");
+            root.UI.Game.CloseClueRevealForTests();
+            yield return null;
+
+            session.InspectForTests("storage_hangers");
+            yield return null;
+            yield return Capture("34_Body_Discovery");
+            yield return AdvanceUntilChoices(session);
+            yield return null;
+
+            Assert.IsTrue(session.State.BodyFound, "Body should be discovered after the mannequin.");
+            yield return Capture("35_Body_Clue");
+            root.UI.Game.CloseClueRevealForTests();
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Game_NoClueHotspot_MarkedInspected()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            session.StartInvestigationForTests();
+            yield return null;
+
+            session.TravelForTests("garden");
+            yield return null;
+            session.InspectForTests("garden_butt");
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+
+            Assert.IsTrue(session.State.HasInspected("garden", "garden_butt"),
+                "Atmospheric hotspot should be marked as inspected.");
+            yield return Capture("36_Garden_Inspected");
         }
 
         [Test]

@@ -71,6 +71,8 @@ namespace BestJam.Game
         private readonly Button endingClose;
 
         private readonly VisualElement screenFade;
+        private readonly VisualElement gameTopbar;
+        private readonly VisualElement gameHeader;
         private readonly Label thoughtLabel;
         private readonly VisualElement tutorialOverlay;
         private readonly VisualElement tutorialCard;
@@ -176,6 +178,8 @@ namespace BestJam.Game
             endingClose = Root.Q<Button>("ending-close");
 
             screenFade = Root.Q<VisualElement>("screen-fade");
+            gameTopbar = Root.Q<VisualElement>(className: "game-topbar");
+            gameHeader = Root.Q<VisualElement>(className: "game-header");
             thoughtLabel = Root.Q<Label>("thought-label");
             tutorialOverlay = Root.Q<VisualElement>("tutorial-overlay");
             tutorialCard = Root.Q<VisualElement>("tutorial-card");
@@ -467,7 +471,21 @@ namespace BestJam.Game
             if (journalStatus != null)
             {
                 bool ready = CanAccuse(state);
-                journalStatus.text = ready ? "ДОСТАТОЧНО ДЛЯ ОБВИНЕНИЯ" : "ДЕЛО ПРОДОЛЖАЕТСЯ";
+                int clueCount = 0;
+                for (int i = 0; i < GameContent.Clues.Length; i++)
+                {
+                    if (state != null && state.HasClue(GameContent.Clues[i].Id))
+                    {
+                        clueCount++;
+                    }
+                }
+
+                int contradictionCount = GameContent.CountAvailableContradictions(state);
+                int interviewed = state != null ? state.InterviewedCount : 0;
+                string stateText = ready ? "ДОСТАТОЧНО ДЛЯ ОБВИНЕНИЯ" : "ДЕЛО ПРОДОЛЖАЕТСЯ";
+                journalStatus.text = stateText + "   УЛИКИ: " + clueCount +
+                    " · ПРОТИВОРЕЧИЯ: " + contradictionCount +
+                    " · ДОПРОШЕНО: " + interviewed + "/" + GameContent.Characters.Length;
             }
 
             if (accuseButton != null)
@@ -563,11 +581,12 @@ namespace BestJam.Game
             if (accusationError != null) accusationError.text = message;
         }
 
-        public void ShowEnding(bool correct, CharacterDefinition accused)
+        public void ShowEndingCard(bool correct, CharacterDefinition accused)
         {
             HideDialogue();
             HideJournal();
             HideAccusation();
+            EnterEndingPresentation();
 
             if (endingOverlay == null)
             {
@@ -593,13 +612,15 @@ namespace BestJam.Game
                 endingPortrait.style.display = director != null ? DisplayStyle.Flex : DisplayStyle.None;
             }
 
-            DialogueLine[] lines = correct
-                ? GameContent.EndingCorrectLines
-                : GameContent.BuildWrongEnding(accused);
-
             if (endingStop != null) endingStop.text = correct ? "СТОП!" : "ДЕЛО ЗАКРЫТО";
             if (endingTitle != null) endingTitle.text = correct ? "ИДЕАЛЬНАЯ ИМПРОВИЗАЦИЯ" : "НЕ ТОТ УБИЙЦА";
-            if (endingBody != null) endingBody.text = JoinLines(lines);
+
+            if (endingBody != null)
+            {
+                endingBody.text = string.Empty;
+                endingBody.style.display = DisplayStyle.None;
+            }
+
             if (endingPostscript != null)
             {
                 endingPostscript.text = correct
@@ -608,6 +629,16 @@ namespace BestJam.Game
             }
 
             if (endingClose != null) endingClose.Focus();
+        }
+
+        public void EnterEndingPresentation()
+        {
+            if (gameTopbar != null) gameTopbar.style.display = DisplayStyle.None;
+            if (gameHeader != null) gameHeader.style.display = DisplayStyle.None;
+            if (hotspotPanel != null) hotspotPanel.style.display = DisplayStyle.None;
+            if (characterPanel != null) characterPanel.style.display = DisplayStyle.None;
+            HideNotification();
+            SetJournalEnabled(false);
         }
 
         public void HideEnding()
@@ -769,7 +800,15 @@ namespace BestJam.Game
                     continue;
                 }
 
-                bool found = state != null && !string.IsNullOrEmpty(hotspot.ClueId) && state.HasClue(hotspot.ClueId);
+                if (!string.IsNullOrEmpty(hotspot.RequiresClueId) &&
+                    (state == null || !state.HasClue(hotspot.RequiresClueId)))
+                {
+                    continue;
+                }
+
+                bool found = state != null &&
+                    (state.HasInspected(location.Id, hotspot.Id) ||
+                     (!string.IsNullOrEmpty(hotspot.ClueId) && state.HasClue(hotspot.ClueId)));
                 var button = new Button(() => HotspotRequested?.Invoke(hotspot.Id));
                 button.AddToClassList("pixel-button");
                 button.AddToClassList("hotspot-button");
@@ -955,6 +994,7 @@ namespace BestJam.Game
             {
                 CharacterDefinition character = GameContent.Characters[i];
                 bool interviewed = state.IsInterviewed(character.Id);
+                bool any = false;
 
                 var card = new VisualElement();
                 card.AddToClassList("journal-card");
@@ -967,18 +1007,50 @@ namespace BestJam.Game
                 title.AddToClassList("journal-card-title");
                 text.Add(title);
 
+                var role = new Label(character.Role);
+                role.AddToClassList("journal-card-place");
+                text.Add(role);
+
                 var status = new Label(interviewed ? "ДОПРОШЕН" : "НЕ ДОПРОШЕН");
                 status.AddToClassList("journal-card-status");
                 status.EnableInClassList("journal-card-status--done", interviewed);
                 text.Add(status);
 
-                var testimony = new Label(interviewed ? character.Testimony : "Показаний пока нет.");
-                testimony.AddToClassList("journal-card-description");
-                text.Add(testimony);
+                CharacterTopic[] topics = GameContent.GetTopics(character.Id);
+                for (int t = 0; t < topics.Length; t++)
+                {
+                    CharacterTopic topic = topics[t];
+                    if (!state.HasTopic(character.Id, topic.Id))
+                    {
+                        continue;
+                    }
 
-                var alibi = new Label("Алиби: " + character.Alibi);
-                alibi.AddToClassList("journal-card-place");
-                text.Add(alibi);
+                    any = true;
+
+                    var topicLabel = new Label(topic.Label);
+                    topicLabel.AddToClassList("journal-card-place");
+                    text.Add(topicLabel);
+
+                    if (!string.IsNullOrEmpty(topic.Summary))
+                    {
+                        var summary = new Label(topic.Summary);
+                        summary.AddToClassList("journal-card-description");
+                        text.Add(summary);
+                    }
+                }
+
+                if (!any)
+                {
+                    var none = new Label("Показаний пока нет.");
+                    none.AddToClassList("journal-card-description");
+                    text.Add(none);
+                }
+                else
+                {
+                    var alibi = new Label("Заявленное алиби: " + character.Alibi);
+                    alibi.AddToClassList("journal-card-place");
+                    text.Add(alibi);
+                }
 
                 journalContent.Add(card);
             }
@@ -986,11 +1058,17 @@ namespace BestJam.Game
 
         private void BuildContradictions()
         {
+            int shown = 0;
+
             for (int i = 0; i < GameContent.Contradictions.Length; i++)
             {
                 ContradictionDefinition contradiction = GameContent.Contradictions[i];
-                bool available = CanShowContradiction(contradiction);
-                bool marked = state.HasContradiction(contradiction.Id);
+                if (!GameContent.IsContradictionAvailable(state, contradiction))
+                {
+                    continue;
+                }
+
+                shown++;
 
                 var card = new VisualElement();
                 card.AddToClassList("journal-card");
@@ -999,62 +1077,37 @@ namespace BestJam.Game
                 text.AddToClassList("journal-card-text");
                 card.Add(text);
 
-                var title = new Label(available ? contradiction.Title : "???");
+                var title = new Label(contradiction.Title);
                 title.AddToClassList("journal-card-title");
                 text.Add(title);
 
-                if (available)
-                {
-                    var claim = new Label(contradiction.Claim);
-                    claim.AddToClassList("journal-card-description");
-                    text.Add(claim);
+                var status = new Label("УСТАНОВЛЕНО");
+                status.AddToClassList("journal-card-status");
+                status.AddToClassList("journal-card-status--done");
+                text.Add(status);
 
-                    var fact = new Label(contradiction.Fact);
-                    fact.AddToClassList("journal-card-description");
-                    text.Add(fact);
+                var claim = new Label(contradiction.Claim);
+                claim.AddToClassList("journal-card-description");
+                text.Add(claim);
 
-                    var toggle = new Button(() => ContradictionToggled?.Invoke(contradiction.Id))
-                    {
-                        text = marked ? "СНЯТЬ ОТМЕТКУ" : "ОТМЕТИТЬ"
-                    };
-                    toggle.AddToClassList("pixel-button");
-                    toggle.AddToClassList("journal-card-button");
-                    text.Add(toggle);
-                }
-                else
-                {
-                    var hint = new Label("Недостаточно фактов.");
-                    hint.AddToClassList("journal-card-place");
-                    text.Add(hint);
-                }
+                var fact = new Label(contradiction.Fact);
+                fact.AddToClassList("journal-card-description");
+                text.Add(fact);
 
                 journalContent.Add(card);
             }
-        }
 
-        private List<ClueDefinition> GetFoundClues()
-        {
-            var found = new List<ClueDefinition>();
-
-            for (int i = 0; i < GameContent.Clues.Length; i++)
+            if (shown == 0)
             {
-                ClueDefinition clue = GameContent.Clues[i];
-                if (state != null && state.HasClue(clue.Id))
-                {
-                    found.Add(clue);
-                }
+                journalContent.Add(CreateHint("Противоречий пока нет. Сопоставляйте показания с найденными уликами."));
             }
-
-            return found;
         }
 
         private void BuildSuspects()
         {
-            var boardHint = new Label("Ваша версия. Связывайте улики с подозреваемыми — игра не подскажет, правы ли вы.");
+            var boardHint = new Label("Досье: мотив, алиби и найденные улики. Противоречия — в отдельной вкладке.");
             boardHint.AddToClassList("journal-board-hint");
             journalContent.Add(boardHint);
-
-            List<ClueDefinition> foundClues = GetFoundClues();
 
             for (int i = 0; i < GameContent.Characters.Length; i++)
             {
@@ -1081,75 +1134,67 @@ namespace BestJam.Game
                 status.EnableInClassList("journal-card-status--done", interviewed);
                 text.Add(status);
 
-                var linkedTitle = new Label("Связанные улики:");
-                linkedTitle.AddToClassList("journal-card-place");
-                text.Add(linkedTitle);
+                var motive = new Label("Мотив: " + character.Motive);
+                motive.AddToClassList("journal-card-description");
+                text.Add(motive);
 
-                bool anyLinked = false;
-                for (int j = 0; j < foundClues.Count; j++)
+                var alibi = new Label("Алиби по словам: " + character.Alibi);
+                alibi.AddToClassList("journal-card-place");
+                text.Add(alibi);
+
+                int contradictions = 0;
+                for (int c = 0; c < GameContent.Contradictions.Length; c++)
                 {
-                    ClueDefinition linkedClue = foundClues[j];
-                    if (!state.HasSuspectClue(character.Id, linkedClue.Id))
+                    ContradictionDefinition contradiction = GameContent.Contradictions[c];
+                    if (!GameContent.IsContradictionAvailable(state, contradiction))
                     {
                         continue;
                     }
 
-                    anyLinked = true;
-                    var row = new VisualElement();
-                    row.AddToClassList("suspect-clue-row");
-
-                    var clueLabel = new Label(linkedClue.Title);
-                    clueLabel.AddToClassList("suspect-clue-label");
-                    row.Add(clueLabel);
-
-                    string clueId = linkedClue.Id;
-                    string suspectId = character.Id;
-                    var remove = new Button(() =>
+                    if (contradiction.RequiresCharacterId == character.Id ||
+                        contradiction.RequiresSecondCharacterId == character.Id)
                     {
-                        state.UnlinkClueFromSuspect(suspectId, clueId);
-                        RebuildJournalContent();
-                    })
-                    {
-                        text = "УБРАТЬ"
-                    };
-                    remove.AddToClassList("pixel-button");
-                    remove.AddToClassList("suspect-clue-remove");
-                    row.Add(remove);
-
-                    text.Add(row);
+                        contradictions++;
+                    }
                 }
 
-                if (!anyLinked)
+                if (contradictions > 0)
                 {
-                    var none = new Label("Пока ничего не связано.");
+                    var issues = new Label("Противоречий в показаниях: " + contradictions);
+                    issues.AddToClassList("journal-card-description");
+                    text.Add(issues);
+                }
+
+                var cluesTitle = new Label("Связанные улики:");
+                cluesTitle.AddToClassList("journal-card-place");
+                text.Add(cluesTitle);
+
+                bool anyClue = false;
+                for (int c = 0; c < character.RelatedClueIds.Length; c++)
+                {
+                    string clueId = character.RelatedClueIds[c];
+                    if (!state.HasClue(clueId))
+                    {
+                        continue;
+                    }
+
+                    ClueDefinition clue = GameContent.GetClue(clueId);
+                    if (clue == null)
+                    {
+                        continue;
+                    }
+
+                    anyClue = true;
+                    var clueLabel = new Label("— " + clue.Title);
+                    clueLabel.AddToClassList("journal-card-description");
+                    text.Add(clueLabel);
+                }
+
+                if (!anyClue)
+                {
+                    var none = new Label("Пока ничего не найдено.");
                     none.AddToClassList("journal-card-place");
                     text.Add(none);
-                }
-
-                if (foundClues.Count > 0)
-                {
-                    string suspectId = character.Id;
-                    var link = new Button(() => ShowClueLinker(
-                        character.Name,
-                        foundClues,
-                        clueId => state.HasSuspectClue(suspectId, clueId),
-                        clueId =>
-                        {
-                            if (state.HasSuspectClue(suspectId, clueId))
-                            {
-                                state.UnlinkClueFromSuspect(suspectId, clueId);
-                            }
-                            else
-                            {
-                                state.LinkClueToSuspect(suspectId, clueId);
-                            }
-                        }))
-                    {
-                        text = "СВЯЗАТЬ УЛИКУ"
-                    };
-                    link.AddToClassList("pixel-button");
-                    link.AddToClassList("journal-card-button");
-                    text.Add(link);
                 }
 
                 journalContent.Add(card);
@@ -1163,40 +1208,15 @@ namespace BestJam.Game
             return label;
         }
 
-        private bool CanShowContradiction(ContradictionDefinition contradiction)
-        {
-            if (state == null) return false;
-            if (!state.HasClue(contradiction.RequiresClueId)) return false;
-            if (!string.IsNullOrEmpty(contradiction.RequiresSecondClueId) && !state.HasClue(contradiction.RequiresSecondClueId)) return false;
-            if (!string.IsNullOrEmpty(contradiction.RequiresCharacterId) && !state.IsInterviewed(contradiction.RequiresCharacterId)) return false;
-            if (!string.IsNullOrEmpty(contradiction.RequiresTopicId) &&
-                !state.HasTopic(contradiction.RequiresCharacterId, contradiction.RequiresTopicId)) return false;
-            return true;
-        }
-
         public static bool CanAccuse(GameState state)
         {
             return state != null &&
                    state.BodyFound &&
-                   state.InterviewedCount >= 4 &&
-                   state.FoundMandatoryClues() >= 4;
+                   state.InterviewedCount >= 3 &&
+                   state.FoundMandatoryClues() >= 6 &&
+                   GameContent.CountAvailableContradictions(state) >= 2;
         }
 
-        private static string JoinLines(DialogueLine[] lines)
-        {
-            var builder = new System.Text.StringBuilder();
-            for (int i = 0; i < lines.Length; i++)
-            {
-                if (i > 0) builder.Append("\n\n");
-                if (!string.IsNullOrEmpty(lines[i].Speaker))
-                {
-                    builder.Append(lines[i].Speaker);
-                    builder.Append(": ");
-                }
-                builder.Append(lines[i].Text);
-            }
-            return builder.ToString();
-        }
 
         private static string PortraitPlaceholder(string characterId, string expression)
         {

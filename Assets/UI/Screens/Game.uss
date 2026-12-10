@@ -1596,3 +1596,50 @@
     color: rgb(232, 220, 200);
     white-space: normal;
 }
+
+/* ===== Journal readability pass ===== */
+.journal-panel {
+    width: 1300px;
+    max-width: 94%;
+    height: 780px;
+    max-height: 92%;
+    padding: 20px 24px;
+}
+
+.journal-title {
+    font-size: 42px;
+}
+
+.journal-content {
+    height: auto;
+    flex-grow: 1;
+    min-height: 0;
+}
+
+/* ===== Journal layout fix: title, tabs, scroll area, footer ===== */
+.journal-header {
+    height: 56px;
+    flex-shrink: 0;
+}
+
+.journal-title {
+    font-size: 36px;
+}
+
+.journal-tabs {
+    height: 46px;
+    flex-shrink: 0;
+    margin: 4px 0 8px 0;
+}
+
+.journal-content {
+    height: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.journal-footer {
+    height: 44px;
+    flex-shrink: 0;
+}
