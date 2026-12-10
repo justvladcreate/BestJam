@@ -478,7 +478,7 @@ namespace BestJam.Game
                 Hotspots = new[]
                 {
                     Hotspot("hall_keys", "Журнал ключей", "CL_08", null, "Вы", "Мастер-ключ выдан Е. Р. в 20:39 и не возвращён. Ключ Нины — 20:47–21:08.").WithSfx("SFX_12"),
-                    Hotspot("hall_camera", "Журнал видеонаблюдения", "CL_07", null, "Вы", "Камера коридора отключена вручную с планшета Елены с 20:49 до 21:06.").WithSfx("SFX_13"),
+                    Hotspot("hall_camera", "Журнал видеонаблюдения", "CL_07", null, "Вы", "Камера коридора отключена вручную с планшета Елены с 20:49 до 21:06.").WithSfx("SFX_27"),
                     Hotspot("hall_calls", "Журнал вызовов", "CL_14", null, "Вы", "20:58 — звонок адвокату. 21:02 — Павлу. Елена готовила версию до «обнаружения» тела.").WithSfx("SFX_14")
                 }
             },
@@ -497,7 +497,7 @@ namespace BestJam.Game
                     Hotspot("office_finances", "Шкаф с документами", "CL_06", null, "Вы", "Переводы с бюджета фильма на счёт «Е. Р.». Инициалы не «Н. Б.», а «Е. Р.».").WithSfx("SFX_11"),
                     Hotspot("office_script", "Страница сценария", "CL_13", null, "Вы", "«Сцена 12. Подсобка. 20:49 — камера off. 20:50 — ключ у жены. Не играть. Сделать». Пометки сделаны рукой Елены.").WithSfx("SFX_08"),
                     Hotspot("office_blood", "След крови у двери", "CL_01", null, "Вы", "Тонкий след крови тянется к служебной двери.").WithSfx("SFX_17"),
-                    Hotspot("office_door", "Служебная дверь", null, "storage", "Вы", "Вы открываете дверь в подсобку.")
+                    Hotspot("office_door", "Служебная дверь", null, "storage", "Вы", "Вы открываете дверь в подсобку.").WithSfx("SFX_31")
                 }
             },
             new LocationDefinition
@@ -509,7 +509,7 @@ namespace BestJam.Game
                 CharacterIds = new[] { "gleb", "elena", "pavel" },
                 Hotspots = new[]
                 {
-                    Hotspot("living_phone", "Телефон Елены", "CL_10", null, "Вы", "Сообщение: «Ты обещал всё исправить. Я больше не собираюсь ждать».").WithSfx("SFX_14"),
+                    Hotspot("living_phone", "Телефон Елены", "CL_10", null, "Вы", "Сообщение: «Ты обещал всё исправить. Я больше не собираюсь ждать».").WithSfx("SFX_32"),
                     Hotspot("living_debt", "Бумаги на столике", "CL_11", null, "Вы", "Долговая расписка Павла на крупную сумму.").WithSfx("SFX_08")
                 }
             },
@@ -523,6 +523,30 @@ namespace BestJam.Game
                 Hotspots = new[]
                 {
                     Hotspot("kitchen_cupboard", "Хозяйственный шкаф", "CL_09", null, "Вы", "Под бельём — бронзовая статуэтка в форме лошади. На основании следы очистки и кровь.").WithSfx("SFX_15")
+                }
+            },
+            new LocationDefinition
+            {
+                Id = "library",
+                Title = "Библиотека",
+                Subtitle = "Кресло, книги, стакан виски",
+                BackgroundId = "BG_07",
+                CharacterIds = new string[0],
+                Hotspots = new[]
+                {
+                    Hotspot("library_glass", "Стакан на столике", null, null, "Вы", "На дне стакана — виски. Пахнет дымом и старой бумагой.").WithSfx("SFX_30")
+                }
+            },
+            new LocationDefinition
+            {
+                Id = "garden",
+                Title = "Зимний сад",
+                Subtitle = "Стекло, растения, холод",
+                BackgroundId = "BG_08",
+                CharacterIds = new string[0],
+                Hotspots = new[]
+                {
+                    Hotspot("garden_butt", "Окурок на полу", null, null, "Вы", "Свежий окурок. Кто-то был здесь совсем недавно.").WithSfx("SFX_08")
                 }
             },
             new LocationDefinition
@@ -685,6 +709,8 @@ namespace BestJam.Game
                 case "office": return "Кабинет хозяина. Слишком много бумаг и слишком мало ответов.";
                 case "living": return "Трое людей, которые слишком старательно делают вид, что ничего не случилось.";
                 case "kitchen": return "Кухня. Здесь всегда пахнет чужими тайнами.";
+                case "library": return "Библиотека. Здесь Глеб прятался от всего дома.";
+                case "garden": return "Зимний сад. Холодно, тихо и слишком удобно для чужих разговоров.";
                 case "storage": return "Подсобка. Место, куда не ходят гости.";
                 default: return null;
             }
@@ -725,18 +751,19 @@ namespace BestJam.Game
 
         public static readonly string[] AllBackgroundIds =
         {
-            "BG_01", "BG_02", "BG_03", "BG_03_R", "BG_04", "BG_05", "BG_06_A", "BG_06_B"
+            "BG_01", "BG_02", "BG_03", "BG_03_R", "BG_04", "BG_05", "BG_06_A", "BG_06_B", "BG_07", "BG_08"
         };
 
         public static readonly string[] AllPortraitIds =
         {
-            "gleb.neutral", "gleb.angry",
-            "elena.neutral", "elena.worried",
-            "pavel.neutral", "pavel.nervous",
-            "nina.neutral", "nina.confused", "nina.scared",
-            "detective.neutral", "detective.surprised",
-            "body.covered",
-            "director.smiling", "director.serious"
+            "gleb.neutral", "gleb.angry", "gleb.scared", "gleb.broken",
+            "elena.neutral", "elena.angry", "elena.cold", "elena.shaken", "elena.triumphant",
+            "pavel.neutral", "pavel.panic", "pavel.desperate", "pavel.angry",
+            "nina.neutral", "nina.cold", "nina.tearful", "nina.scared",
+            "andrei.neutral", "andrei.angry", "andrei.smiling",
+            "director.neutral", "director.serious", "director.angry", "director.scared",
+            "assistant.neutral", "assistant.worried",
+            "detective.neutral", "detective.thoughtful", "detective.surprised"
         };
 
         public static readonly string[] AllUiIds =
@@ -752,7 +779,7 @@ namespace BestJam.Game
 
         public static readonly string[] AllAmbienceIds =
         {
-            "AMB_01", "AMB_02", "AMB_03", "AMB_04", "AMB_05", "AMB_06", "AMB_07"
+            "AMB_01", "AMB_02", "AMB_03", "AMB_04", "AMB_05", "AMB_06", "AMB_07", "AMB_08", "AMB_09"
         };
 
         public static readonly string[] AllSfxIds =
@@ -760,7 +787,8 @@ namespace BestJam.Game
             "SFX_01", "SFX_02", "SFX_03", "SFX_04", "SFX_05", "SFX_06",
             "SFX_07", "SFX_08", "SFX_09", "SFX_10", "SFX_11", "SFX_12",
             "SFX_13", "SFX_14", "SFX_15", "SFX_16", "SFX_17", "SFX_18",
-            "SFX_21", "SFX_22", "SFX_23"
+            "SFX_21", "SFX_22", "SFX_23", "SFX_25", "SFX_26", "SFX_27",
+            "SFX_29", "SFX_30", "SFX_31", "SFX_32", "SFX_33", "SFX_34", "SFX_35"
         };
 
         public static readonly string[] AllVoiceIds =

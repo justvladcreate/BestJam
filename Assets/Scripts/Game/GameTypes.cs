@@ -116,8 +116,39 @@ namespace BestJam.Game
         {
             Speaker = speaker;
             Text = text;
-            CharacterId = characterId;
+            CharacterId = string.IsNullOrEmpty(characterId) ? InferCharacterId(speaker) : characterId;
             Expression = expression;
+        }
+
+        private static string InferCharacterId(string speaker)
+        {
+            switch (speaker)
+            {
+                case "Вы":
+                case "Детектив":
+                    return "detective";
+                case "Глеб":
+                case "Глеб Рудин":
+                    return "gleb";
+                case "Елена":
+                case "Елена Рудина":
+                    return "elena";
+                case "Павел":
+                case "Павел Серов":
+                    return "pavel";
+                case "Нина":
+                case "Нина Белова":
+                    return "nina";
+                case "Марк":
+                case "Режиссёр":
+                    return "director";
+                case "Ассистент":
+                    return "assistant";
+                case "Андрей":
+                    return "andrei";
+                default:
+                    return null;
+            }
         }
     }
 

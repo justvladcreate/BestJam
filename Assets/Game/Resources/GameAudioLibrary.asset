@@ -40,6 +40,10 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: aacd8c02969099143bdf460191403184, type: 3}
   - Id: AMB_07
     Clip: {fileID: 8300000, guid: 363ee01ce0aaf164585367ccf98b543c, type: 3}
+  - Id: AMB_08
+    Clip: {fileID: 8300000, guid: 583ff48f0b1b2934f8922ea443151adb, type: 3}
+  - Id: AMB_09
+    Clip: {fileID: 8300000, guid: 4f6d21f8e1ee6c446b5218b7da469ee0, type: 3}
   sfx:
   - Id: SFX_01
     Clip: {fileID: 8300000, guid: fdbc5e7509467f5488fd6a1275c9cc74, type: 3}
@@ -83,6 +87,26 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: 230bd1b853d0e0a4c8782254593763da, type: 3}
   - Id: SFX_23
     Clip: {fileID: 8300000, guid: 68b2e24e1d526c34eaedce7107ffa483, type: 3}
+  - Id: SFX_25
+    Clip: {fileID: 8300000, guid: 0c92a89668784044891fee714dc62ca6, type: 3}
+  - Id: SFX_26
+    Clip: {fileID: 8300000, guid: 48c919ddedb038440a42f2ffb4cb3bbf, type: 3}
+  - Id: SFX_27
+    Clip: {fileID: 8300000, guid: dcf3f2dce49a46c4397da3a111742baa, type: 3}
+  - Id: SFX_29
+    Clip: {fileID: 8300000, guid: 4b6d1a4aa34af414ba779da91cdf983c, type: 3}
+  - Id: SFX_30
+    Clip: {fileID: 8300000, guid: aa2c899f9949aa8458513a9146fa5658, type: 3}
+  - Id: SFX_31
+    Clip: {fileID: 8300000, guid: 7c887da4f042651488fefe87fea12eec, type: 3}
+  - Id: SFX_32
+    Clip: {fileID: 8300000, guid: 75a7c178d709d5c48ba85e9132b04103, type: 3}
+  - Id: SFX_33
+    Clip: {fileID: 8300000, guid: 2e1b0b582bc2e734d99c2fabaa9249d1, type: 3}
+  - Id: SFX_34
+    Clip: {fileID: 8300000, guid: 232aa6a38a6f66d42875edbfeadee53a, type: 3}
+  - Id: SFX_35
+    Clip: {fileID: 8300000, guid: 8c184d02f372b194f8872ca17e5824d6, type: 3}
   voice:
   - Id: VO_01
     Clip: {fileID: 8300000, guid: afba66db13e15134e992b1a5c2397876, type: 3}

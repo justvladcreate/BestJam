@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Game.uss" />
+    <Style src="../Styles/Icons.uss" />
 
     <ui:VisualElement name="game-screen" class="screen game-screen">
         <ui:Image name="game-background" class="game-background" />
@@ -54,6 +55,12 @@
                 <ui:Label text="ПЕРСОНАЖИ" class="panel-caption" />
             </ui:VisualElement>
             <ui:VisualElement name="character-list" class="game-list" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="actor-stage" class="actor-stage" picking-mode="Ignore">
+            <ui:Image name="actor-shadow-back" class="actor-shadow actor-shadow--back" />
+            <ui:Image name="actor-shadow" class="actor-shadow" />
+            <ui:Image name="actor-image" class="actor-image" />
         </ui:VisualElement>
 
         <ui:Label name="thought-label" class="thought-label" picking-mode="Ignore" />

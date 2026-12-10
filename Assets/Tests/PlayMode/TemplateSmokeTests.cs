@@ -279,6 +279,18 @@ namespace BestJam.Tests
 
             session.TravelForTests("living");
             yield return null;
+            yield return Capture("28_Character_Panel");
+
+            session.TravelForTests("library");
+            yield return null;
+            yield return Capture("29_Library");
+
+            session.TravelForTests("garden");
+            yield return null;
+            yield return Capture("30_Garden");
+
+            session.TravelForTests("living");
+            yield return null;
 
             session.TalkForTests("gleb");
             yield return null;

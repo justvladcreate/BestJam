@@ -116,12 +116,69 @@ namespace BestJam.EditorTools
             AssignBackground(assets, "BG_05", "BG_05_kitchen.jpeg");
             AssignBackground(assets, "BG_06_A", "BG_06_A_storage.jpeg");
             AssignBackground(assets, "BG_06_B", "BG_06_B_storage_body.jpeg");
+            AssignBackground(assets, "BG_07", "BG_07_library.jpeg");
+            AssignBackground(assets, "BG_08", "BG_08_winter_garden.jpeg");
 
-            AssignPortraits(assets, "gleb", "CH_01_gleb_neutral.png");
-            AssignPortraits(assets, "elena", "CH_02_elena_neutral.png");
-            AssignPortraits(assets, "pavel", "CH_03_pavel_neutral.png");
-            AssignPortraits(assets, "nina", "CH_04_nina_neutral.png");
-            AssignPortraits(assets, "director", "CH_07_director_neutral.png");
+            AssignPortrait(assets, "gleb", "neutral", "CH_01_gleb_neutral.png");
+            AssignPortrait(assets, "gleb", "angry", "CH_01_gleb_angry.png");
+            AssignPortrait(assets, "gleb", "scared", "CH_01_gleb_scared.png");
+            AssignPortrait(assets, "gleb", "broken", "CH_01_gleb_broken.png");
+            AssignPortrait(assets, "gleb", "worried", "CH_01_gleb_scared.png");
+            AssignPortrait(assets, "gleb", "nervous", "CH_01_gleb_scared.png");
+            AssignPortrait(assets, "gleb", "confused", "CH_01_gleb_broken.png");
+            AssignPortrait(assets, "gleb", "smiling", "CH_01_gleb_neutral.png");
+            AssignPortrait(assets, "gleb", "serious", "CH_01_gleb_angry.png");
+
+            AssignPortrait(assets, "elena", "neutral", "CH_02_elena_neutral.png");
+            AssignPortrait(assets, "elena", "angry", "CH_02_elena_angry.png");
+            AssignPortrait(assets, "elena", "cold", "CH_02_elena_angry.png");
+            AssignPortrait(assets, "elena", "shaken", "CH_02_elena_sad.png");
+            AssignPortrait(assets, "elena", "sad", "CH_02_elena_sad.png");
+            AssignPortrait(assets, "elena", "triumphant", "CH_02_elena_triumphant.png");
+            AssignPortrait(assets, "elena", "worried", "CH_02_elena_sad.png");
+            AssignPortrait(assets, "elena", "scared", "CH_02_elena_sad.png");
+            AssignPortrait(assets, "elena", "smiling", "CH_02_elena_triumphant.png");
+            AssignPortrait(assets, "elena", "serious", "CH_02_elena_angry.png");
+
+            AssignPortrait(assets, "pavel", "neutral", "CH_03_pavel_neutral.png");
+            AssignPortrait(assets, "pavel", "panic", "CH_03_pavel_panic.png");
+            AssignPortrait(assets, "pavel", "desperate", "CH_03_pavel_desperate.png");
+            AssignPortrait(assets, "pavel", "angry", "CH_03_pavel_angry.png");
+            AssignPortrait(assets, "pavel", "worried", "CH_03_pavel_panic.png");
+            AssignPortrait(assets, "pavel", "nervous", "CH_03_pavel_panic.png");
+            AssignPortrait(assets, "pavel", "confused", "CH_03_pavel_desperate.png");
+            AssignPortrait(assets, "pavel", "scared", "CH_03_pavel_panic.png");
+            AssignPortrait(assets, "pavel", "smiling", "CH_03_pavel_neutral.png");
+            AssignPortrait(assets, "pavel", "serious", "CH_03_pavel_angry.png");
+
+            AssignPortrait(assets, "nina", "neutral", "CH_04_nina_neutral.png");
+            AssignPortrait(assets, "nina", "cold", "CH_04_nina_cold.png");
+            AssignPortrait(assets, "nina", "tearful", "CH_04_nina_tearful.png");
+            AssignPortrait(assets, "nina", "scared", "CH_04_nina_scared.png");
+            AssignPortrait(assets, "nina", "worried", "CH_04_nina_tearful.png");
+            AssignPortrait(assets, "nina", "nervous", "CH_04_nina_cold.png");
+            AssignPortrait(assets, "nina", "confused", "CH_04_nina_cold.png");
+            AssignPortrait(assets, "nina", "angry", "CH_04_nina_cold.png");
+            AssignPortrait(assets, "nina", "smiling", "CH_04_nina_neutral.png");
+            AssignPortrait(assets, "nina", "serious", "CH_04_nina_cold.png");
+
+            AssignPortrait(assets, "andrei", "neutral", "CH_05_andrei_neutral.png");
+            AssignPortrait(assets, "andrei", "angry", "CH_05_andrei_angry.png");
+            AssignPortrait(assets, "andrei", "smiling", "CH_05_andrei_smiling.png");
+            AssignPortrait(assets, "andrei", "serious", "CH_05_andrei_neutral.png");
+
+            AssignPortrait(assets, "director", "neutral", "CH_06_mark_neutral.png");
+            AssignPortrait(assets, "director", "serious", "CH_06_mark_neutral.png");
+            AssignPortrait(assets, "director", "smiling", "CH_06_mark_neutral.png");
+            AssignPortrait(assets, "director", "angry", "CH_06_mark_angry.png");
+            AssignPortrait(assets, "director", "scared", "CH_06_mark_scared.png");
+
+            AssignPortrait(assets, "assistant", "neutral", "CH_07_assistant_neutral.png");
+            AssignPortrait(assets, "assistant", "worried", "CH_07_assistant_worried.png");
+
+            AssignPortrait(assets, "detective", "neutral", "CH_08_detective_neutral.png");
+            AssignPortrait(assets, "detective", "thoughtful", "CH_08_detective_thoughtful.png");
+            AssignPortrait(assets, "detective", "surprised", "CH_08_detective_surprised.png");
 
             AssignClue(assets, "CL_01", "CL_01_blood_trace.png");
             AssignClue(assets, "CL_02", "CL_02_body.jpeg");
@@ -134,9 +191,9 @@ namespace BestJam.EditorTools
             AssignClue(assets, "CL_09", "CL_09_statue.jpeg");
             AssignClue(assets, "CL_10", "CL_10_phone.jpeg");
             AssignClue(assets, "CL_11", "CL_11_debt.jpeg");
-            AssignClue(assets, "CL_12", "CL_12_mannequin.png");
-            AssignClue(assets, "CL_13", "CL_05_note.png");
-            AssignClue(assets, "CL_14", "CL_07_camera_log.png");
+            AssignClue(assets, "CL_12", "CL_12_mannequin.jpeg");
+            AssignClue(assets, "CL_13", "CL_13_script.jpeg");
+            AssignClue(assets, "CL_14", "CL_14_call_log.jpeg");
         }
 
         private static void AssignBackground(GameAssets assets, string id, string fileName)
@@ -144,17 +201,10 @@ namespace BestJam.EditorTools
             assets.SetBackground(id, LoadSprite("Assets/Game/Art/Backgrounds/" + fileName));
         }
 
-        private static void AssignPortraits(GameAssets assets, string characterId, string fileName)
+        private static void AssignPortrait(GameAssets assets, string characterId, string expression, string fileName)
         {
             Sprite sprite = LoadSprite("Assets/Game/Art/Characters/" + fileName);
-            assets.SetPortrait(characterId + ".neutral", sprite);
-            assets.SetPortrait(characterId + ".angry", sprite);
-            assets.SetPortrait(characterId + ".worried", sprite);
-            assets.SetPortrait(characterId + ".nervous", sprite);
-            assets.SetPortrait(characterId + ".confused", sprite);
-            assets.SetPortrait(characterId + ".scared", sprite);
-            assets.SetPortrait(characterId + ".smiling", sprite);
-            assets.SetPortrait(characterId + ".serious", sprite);
+            assets.SetPortrait(characterId + "." + expression, sprite);
         }
 
         private static void AssignClue(GameAssets assets, string id, string fileName)

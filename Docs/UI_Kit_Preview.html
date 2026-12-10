@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Последний гость — UI kit</title>
+<style>
+  :root {
+    --bg: #0c0907;
+    --panel: #14100c;
+    --panel2: #211a13;
+    --line: #5c4a37;
+    --brass: #c9a45c;
+    --brass-bright: #e3c07a;
+    --text: #e8dcc8;
+    --muted: #a2927c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Consolas, "Courier New", monospace;
+    letter-spacing: 0.4px;
+  }
+  h1 { margin: 0 0 6px; font-size: 30px; font-weight: 700; color: #f0e7d7; }
+  h2 { margin: 34px 0 12px; font-size: 16px; color: var(--brass); font-weight: 400; letter-spacing: 2px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+
+  /* ===== CSS icons (same shapes as Unity / Icons.uss) ===== */
+  .css-icon { width: 18px; height: 18px; flex-shrink: 0; position: relative; margin-right: 8px; }
+  .css-icon--small { width: 14px; height: 14px; margin-right: 6px; }
+  .css-icon .part { position: absolute; }
+  .css-icon i { display: block; }
+
+  .css-icon--journal .part-book { left:1px; top:2px; right:1px; bottom:1px; border:1px solid var(--brass); background:rgba(201,164,92,.06); }
+  .css-icon--journal .part-spine { left:4px; top:2px; bottom:1px; width:1px; background:var(--brass); }
+  .css-icon--inspect .part-lens { left:1px; top:1px; width:10px; height:10px; border:1px solid var(--brass); border-radius:6px; }
+  .css-icon--inspect .part-handle { left:10px; top:11px; width:7px; height:1px; background:var(--brass); transform:rotate(45deg); }
+  .css-icon--people .part-head { left:6px; top:1px; width:6px; height:6px; border:1px solid var(--brass); border-radius:4px; }
+  .css-icon--people .part-body { left:2px; top:10px; width:14px; height:7px; border:1px solid var(--brass); border-bottom:0; border-radius:7px 7px 0 0; }
+  .css-icon--pause { display:flex; align-items:center; justify-content:center; }
+  .css-icon--pause .part-bar { position:relative; width:4px; height:14px; margin:0 2px; background:var(--text); }
+  .css-icon--verdict .part-head { left:1px; top:7px; width:13px; height:5px; border:1px solid var(--brass); background:rgba(201,164,92,.16); transform:rotate(-45deg); }
+  .css-icon--verdict .part-handle { left:8px; top:9px; width:2px; height:10px; background:var(--brass); transform:rotate(-45deg); }
+  .css-icon--clue .part-page { left:4px; top:1px; width:10px; height:14px; border:1px solid var(--brass); background:rgba(201,164,92,.05); }
+  .css-icon--clue .part-lens { left:1px; top:6px; width:8px; height:8px; border:1px solid var(--brass); border-radius:5px; background:var(--bg); }
+  .css-icon--clue .part-handle { left:8px; top:13px; width:5px; height:1px; background:var(--brass); transform:rotate(45deg); }
+  .css-icon--close .part-line-a { left:2px; top:8px; width:14px; height:1px; background:var(--brass); transform:rotate(45deg); }
+  .css-icon--close .part-line-b { left:2px; top:8px; width:14px; height:1px; background:var(--brass); transform:rotate(-45deg); }
+  .css-icon--sound .part-box { left:1px; top:6px; width:5px; height:6px; border:1px solid var(--brass); background:rgba(201,164,92,.08); }
+  .css-icon--sound .part-wave1 { left:8px; top:6px; width:1px; height:6px; background:var(--brass); }
+  .css-icon--sound .part-wave2 { left:11px; top:4px; width:1px; height:10px; background:var(--brass); }
+  .css-icon--settings .part-ring { left:4px; top:4px; width:10px; height:10px; border:1px solid var(--brass); border-radius:5px; }
+  .css-icon--settings .part-tooth-top { left:8px; top:0; width:2px; height:3px; background:var(--brass); }
+  .css-icon--settings .part-tooth-bottom { left:8px; top:15px; width:2px; height:3px; background:var(--brass); }
+  .css-icon--settings .part-tooth-left { left:0; top:8px; width:3px; height:2px; background:var(--brass); }
+  .css-icon--settings .part-tooth-right { left:15px; top:8px; width:3px; height:2px; background:var(--brass); }
+  .css-icon--script .part-page { left:3px; top:1px; width:11px; height:15px; border:1px solid var(--brass); background:rgba(201,164,92,.05); }
+  .css-icon--script .part-fold { left:10px; top:1px; width:4px; height:4px; border-left:1px solid var(--brass); border-bottom:1px solid var(--brass); background:var(--bg); }
+  .css-icon--check .part-check-a { left:2px; top:9px; width:6px; height:1px; background:var(--brass); transform:rotate(45deg); }
+  .css-icon--check .part-check-b { left:6px; top:10px; width:11px; height:1px; background:var(--brass); transform:rotate(-45deg); }
+  .css-icon--back .part-chevron-a { left:8px; top:4px; width:7px; height:1px; background:var(--brass); transform:rotate(-45deg); }
+  .css-icon--back .part-chevron-b { left:8px; top:12px; width:7px; height:1px; background:var(--brass); transform:rotate(45deg); }
+
+  /* ===== components ===== */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:10px; }
+  .cell { display:flex; align-items:center; gap:10px; padding:12px; background:var(--panel); border:1px solid var(--line); }
+  .cell span { font-size:12px; color:var(--muted); }
+
+  .row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  .btn {
+    display:inline-flex; align-items:center; justify-content:center;
+    height:42px; padding:0 16px; background:var(--panel2); border:1px solid var(--line);
+    color:var(--text); font-family:inherit; font-size:13px; letter-spacing:1px; cursor:pointer;
+  }
+  .btn:hover { border-color:var(--brass); color:#fff7e9; }
+  .btn.primary { background:var(--brass); border-color:var(--brass-bright); color:#18120d; }
+  .btn.primary .css-icon .part { border-color:#18120d; background-color:#18120d; }
+  .btn.primary .css-icon--pause .part-bar { background:#18120d; }
+  .btn.disabled { opacity:.38; }
+
+  .tabs { display:flex; gap:4px; }
+  .tab { height:34px; padding:0 12px; display:flex; align-items:center; background:var(--panel2); border:1px solid var(--line); color:var(--text); font-size:12px; }
+  .tab.active { background:var(--brass); border-color:var(--brass-bright); color:#18120d; }
+  .tab.active .css-icon .part { border-color:#18120d; background-color:#18120d; }
+
+  .dots { display:flex; gap:14px; align-items:center; }
+  .dot { width:12px; height:12px; border:1px solid var(--muted); }
+  .dot.done { background:var(--brass); border-color:var(--brass-bright); }
+
+  .panel { width:330px; padding:14px; background:rgba(20,15,11,.94); border:1px solid var(--line); }
+  .panel-caption { display:flex; align-items:center; font-size:13px; color:var(--brass); margin-bottom:10px; }
+  .panel-row { height:32px; display:flex; align-items:center; border:1px solid #2c2218; padding:0 8px; margin-bottom:4px; font-size:12px; }
+  .panel-row.found { color:var(--muted); opacity:.7; }
+
+  .badge { display:inline-flex; align-items:center; padding:5px 10px; background:rgba(201,164,92,.14); border-left:2px solid var(--brass); color:var(--brass-bright); font-size:12px; letter-spacing:1px; }
+  .badge .mark { width:9px; height:9px; background:var(--brass); transform:rotate(45deg); margin-right:10px; }
+
+  .clue-card { width:420px; display:flex; gap:14px; padding:14px; background:var(--panel); border:1px solid var(--line); }
+  .clue-thumb { width:84px; height:84px; flex-shrink:0; border:1px solid var(--line); background:linear-gradient(135deg,#3a2a1c,#1a120c); }
+  .clue-title { color:var(--brass); font-size:14px; margin-bottom:6px; }
+  .clue-text { color:var(--text); font-size:12px; line-height:1.5; }
+  .clue-place { color:var(--muted); font-size:11px; margin-top:6px; }
+
+  .scroll { width:220px; height:120px; border:1px solid var(--line); padding:8px; display:flex; gap:8px; }
+  .scroll-content { flex:1; font-size:11px; color:var(--muted); line-height:1.6; }
+  .scroll-track { width:10px; background:#0c0907; }
+  .scroll-thumb { width:100%; height:42px; background:var(--brass); }
+
+  .note { color:var(--muted); font-size:12px; line-height:1.6; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ПОСЛЕДНИЙ ГОСТЬ</h1>
+  <p class="hint">UI kit: иконки и базовые элементы. Иконки в игре собраны из VisualElement + USS, без PNG.</p>
+
+  <h2>ИКОНКИ</h2>
+  <div class="grid">
+    <div class="cell"><div class="css-icon css-icon--journal"><i class="part part-book"></i><i class="part part-spine"></i></div><span>Журнал</span></div>
+    <div class="cell"><div class="css-icon css-icon--inspect"><i class="part part-lens"></i><i class="part part-handle"></i></div><span>Осмотр</span></div>
+    <div class="cell"><div class="css-icon css-icon--people"><i class="part part-head"></i><i class="part part-body"></i></div><span>Персонажи</span></div>
+    <div class="cell"><div class="css-icon css-icon--pause"><i class="part-bar"></i><i class="part-bar"></i></div><span>Пауза</span></div>
+    <div class="cell"><div class="css-icon css-icon--verdict"><i class="part part-head"></i><i class="part part-handle"></i></div><span>Вердикт</span></div>
+    <div class="cell"><div class="css-icon css-icon--clue"><i class="part part-page"></i><i class="part part-lens"></i><i class="part part-handle"></i></div><span>Улика</span></div>
+    <div class="cell"><div class="css-icon css-icon--script"><i class="part part-page"></i><i class="part part-fold"></i></div><span>Сценарий</span></div>
+    <div class="cell"><div class="css-icon css-icon--close"><i class="part part-line-a"></i><i class="part part-line-b"></i></div><span>Закрыть</span></div>
+    <div class="cell"><div class="css-icon css-icon--sound"><i class="part part-box"></i><i class="part part-wave1"></i><i class="part part-wave2"></i></div><span>Звук</span></div>
+    <div class="cell"><div class="css-icon css-icon--settings"><i class="part part-ring"></i><i class="part part-tooth-top"></i><i class="part part-tooth-bottom"></i><i class="part part-tooth-left"></i><i class="part part-tooth-right"></i></div><span>Настройки</span></div>
+    <div class="cell"><div class="css-icon css-icon--check"><i class="part part-check-a"></i><i class="part part-check-b"></i></div><span>Готово</span></div>
+    <div class="cell"><div class="css-icon css-icon--back"><i class="part part-chevron-a"></i><i class="part part-chevron-b"></i></div><span>Назад</span></div>
+  </div>
+
+  <h2>КНОПКИ</h2>
+  <div class="row">
+    <button class="btn primary">ВЫНЕСТИ ВЕРДИКТ</button>
+    <button class="btn">НАЗАД</button>
+    <button class="btn disabled">НЕДОСТУПНО</button>
+  </div>
+
+  <h2>ВКЛАДКИ</h2>
+  <div class="tabs">
+    <div class="tab active"><div class="css-icon css-icon--clue"><i class="part part-page"></i><i class="part part-lens"></i><i class="part part-handle"></i></div>УЛИКИ</div>
+    <div class="tab"><div class="css-icon css-icon--people"><i class="part part-head"></i><i class="part part-body"></i></div>ПОКАЗАНИЯ</div>
+    <div class="tab"><div class="css-icon css-icon--script"><i class="part part-page"></i><i class="part part-fold"></i></div>ПРОТИВОРЕЧИЯ</div>
+    <div class="tab"><div class="css-icon css-icon--people"><i class="part part-head"></i><i class="part part-body"></i></div>ПОДОЗРЕВАЕМЫЕ</div>
+  </div>
+
+  <h2>СТАТУСЫ</h2>
+  <div class="dots">
+    <span class="dot"></span><span>не осмотрено</span>
+    <span class="dot done"></span><span>осмотрено</span>
+  </div>
+
+  <h2>ПАНЕЛЬ ОСМОТРА</h2>
+  <div class="panel">
+    <div class="panel-caption"><div class="css-icon css-icon--inspect"><i class="part part-lens"></i><i class="part part-handle"></i></div>ОСМОТРЕТЬ</div>
+    <div class="panel-row"><span class="dot" style="margin-right:10px"></span>Чашка на столе</div>
+    <div class="panel-row"><span class="dot" style="margin-right:10px"></span>Пустое место на столе</div>
+    <div class="panel-row found"><span class="dot done" style="margin-right:10px"></span>След крови у двери</div>
+  </div>
+
+  <h2>ПЛАШКА «ВАЖНО»</h2>
+  <div class="badge"><span class="mark"></span>ВАЖНО: ВЕРДИКТ</div>
+
+  <h2>КАРТОЧКА УЛИКИ</h2>
+  <div class="clue-card">
+    <div class="clue-thumb"></div>
+    <div>
+      <div class="clue-title">Страница сценария</div>
+      <div class="clue-text">Пометки на полях сделаны рукой Елены. «Не играть. Сделать».</div>
+      <div class="clue-place">МЕСТО: Кабинет</div>
+    </div>
+  </div>
+
+  <h2>СКРОЛЛБАР</h2>
+  <div class="scroll">
+    <div class="scroll-content">Улики<br>Показания<br>Противоречия<br>Подозреваемые<br>Вердикт<br>Дело<br>Сценарий<br>Финал</div>
+    <div class="scroll-track"><div class="scroll-thumb"></div></div>
+  </div>
+
+  <p class="note">Все элементы используют латунь #C9A45C, тёмное дерево #14100C и кремовый текст #E8DCC8. В игре те же формы собраны в <b>Assets/UI/Styles/Icons.uss</b> и <b>Assets/Scripts/UI/CssIcons.cs</b>.</p>
+</div>
+</body>
+</html>

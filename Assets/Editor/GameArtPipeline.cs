@@ -43,8 +43,6 @@ namespace BestJam.EditorTools
             Crop(ClueSource + "/CL_05_06_documents.jpeg", ClueOutput + "/CL_06_finances.png", 0.08f, 0.08f, 0.58f, 0.78f);
             Crop(ClueSource + "/CL_07_08_logs.jpeg", ClueOutput + "/CL_07_camera_log.png", 0.56f, 0.16f, 0.95f, 0.90f);
 
-            Crop(Backgrounds + "/BG_06_A_storage.jpeg", ClueOutput + "/CL_12_mannequin.png", 0.47f, 0.35f, 0.74f, 0.90f);
-
             AssetDatabase.Refresh();
             Debug.Log("[BestJam] Character portraits and clue close-ups processed.");
         }

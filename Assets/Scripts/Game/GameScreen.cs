@@ -42,6 +42,10 @@ namespace BestJam.Game
         private readonly Image dialoguePortrait;
         private readonly VisualElement dialoguePortraitFrame;
         private readonly Label dialoguePortraitPlaceholder;
+        private readonly VisualElement actorStage;
+        private readonly Image actorImage;
+        private readonly Image actorShadow;
+        private readonly Image actorShadowBack;
         private readonly Label dialogueSpeaker;
         private readonly Label dialogueText;
         private readonly Button dialogueNext;
@@ -127,6 +131,10 @@ namespace BestJam.Game
             dialoguePortrait = Root.Q<Image>("dialogue-portrait");
             dialoguePortraitFrame = Root.Q<VisualElement>("dialogue-portrait-frame");
             dialoguePortraitPlaceholder = Root.Q<Label>("dialogue-portrait-placeholder");
+            actorStage = Root.Q<VisualElement>("actor-stage");
+            actorImage = Root.Q<Image>("actor-image");
+            actorShadow = Root.Q<Image>("actor-shadow");
+            actorShadowBack = Root.Q<Image>("actor-shadow-back");
             dialogueSpeaker = Root.Q<Label>("dialogue-speaker");
             dialogueText = Root.Q<Label>("dialogue-text");
             dialogueNext = Root.Q<Button>("dialogue-next");
@@ -233,6 +241,17 @@ namespace BestJam.Game
             if (tutorialSkipButton != null) tutorialSkipButton.clicked += FinishTutorial;
             if (clueRevealNext != null) clueRevealNext.clicked += CloseClueReveal;
             if (evidenceBack != null) evidenceBack.clicked += BackFromEvidence;
+
+            if (journalClose != null)
+            {
+                journalClose.text = string.Empty;
+                journalClose.Add(CssIcons.Create("close"));
+            }
+
+            if (journalStatus != null && journalStatus.parent != null)
+            {
+                journalStatus.parent.Insert(0, CssIcons.Create("verdict"));
+            }
 
             HideDialogue();
             HideJournal();
@@ -393,6 +412,7 @@ namespace BestJam.Game
 
             if (dialoguePanel != null) dialoguePanel.style.display = DisplayStyle.None;
             if (dialogueChoices != null) dialogueChoices.Clear();
+            if (actorStage != null) actorStage.style.display = DisplayStyle.None;
 
             if (hotspotPanel != null && hotspotList != null)
             {
@@ -601,15 +621,40 @@ namespace BestJam.Game
             Sprite sprite = assets != null ? assets.GetPortrait(characterId, expression) : null;
             bool hasSprite = sprite != null;
 
+            if (actorStage != null)
+            {
+                actorStage.style.display = hasSprite ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            if (actorImage != null)
+            {
+                actorImage.sprite = sprite;
+                actorImage.scaleMode = UnityEngine.ScaleMode.ScaleToFit;
+            }
+
+            if (actorShadow != null)
+            {
+                actorShadow.sprite = sprite;
+                actorShadow.scaleMode = UnityEngine.ScaleMode.ScaleToFit;
+                actorShadow.tintColor = Color.black;
+            }
+
+            if (actorShadowBack != null)
+            {
+                actorShadowBack.sprite = sprite;
+                actorShadowBack.scaleMode = UnityEngine.ScaleMode.ScaleToFit;
+                actorShadowBack.tintColor = Color.black;
+            }
+
             if (dialoguePortraitFrame != null)
             {
-                dialoguePortraitFrame.style.display = hasSprite ? DisplayStyle.Flex : DisplayStyle.None;
+                dialoguePortraitFrame.style.display = DisplayStyle.None;
             }
 
             if (dialoguePortrait != null)
             {
                 dialoguePortrait.sprite = sprite;
-                dialoguePortrait.style.display = hasSprite ? DisplayStyle.Flex : DisplayStyle.None;
+                dialoguePortrait.style.display = DisplayStyle.None;
             }
 
             if (dialoguePortraitPlaceholder != null)
@@ -660,6 +705,8 @@ namespace BestJam.Game
             AddLocationTab("living", "ГОСТИНАЯ", current.Id);
             AddLocationTab("kitchen", "КУХНЯ", current.Id);
             AddLocationTab("hallway", "ПРИХОЖАЯ", current.Id);
+            AddLocationTab("library", "БИБЛИОТЕКА", current.Id);
+            AddLocationTab("garden", "САД", current.Id);
 
             if (state != null && state.BodyFound)
             {
@@ -739,18 +786,33 @@ namespace BestJam.Game
                     var photo = new Image { sprite = portrait };
                     photo.AddToClassList("character-thumb");
                     photo.scaleMode = UnityEngine.ScaleMode.ScaleAndCrop;
-                    photo.tintColor = new Color(1f, 0.94f, 0.86f, 1f);
+                    photo.tintColor = new Color(1f, 0.96f, 0.9f, 1f);
                     button.Add(photo);
                 }
+                else
+                {
+                    var placeholder = new Label(character.Name.Substring(0, 1));
+                    placeholder.AddToClassList("character-thumb");
+                    placeholder.AddToClassList("character-thumb--placeholder");
+                    button.Add(placeholder);
+                }
+
+                var text = new VisualElement();
+                text.AddToClassList("character-text");
+                button.Add(text);
 
                 var name = new Label(character.Name);
                 name.AddToClassList("character-name");
-                button.Add(name);
+                text.Add(name);
+
+                var role = new Label(character.Role);
+                role.AddToClassList("character-role");
+                text.Add(role);
 
                 var badge = new Label(interviewed ? "ДОПРОШЕН" : "НЕ ДОПРОШЕН");
                 badge.AddToClassList("character-badge");
                 badge.EnableInClassList("character-badge--done", interviewed);
-                button.Add(badge);
+                text.Add(badge);
                 characterList.Add(button);
             }
         }

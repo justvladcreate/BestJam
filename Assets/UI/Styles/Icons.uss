@@ -1,0 +1,301 @@
+/* =========================================================
+   CSS-иконки UI. Каждая иконка собрана из вложенных
+   VisualElement-ов; PNG/SVG не используются.
+   ========================================================= */
+
+.css-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    position: relative;
+    margin-right: 8px;
+}
+
+.css-icon--small {
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+}
+
+.css-icon .part {
+    position: absolute;
+}
+
+/* --- Журнал: книга с корешком --- */
+.css-icon--journal .part-book {
+    left: 1px;
+    top: 2px;
+    right: 1px;
+    bottom: 1px;
+    border-width: 1px;
+    border-color: rgb(201, 164, 92);
+    background-color: rgba(201, 164, 92, 0.06);
+}
+
+.css-icon--journal .part-spine {
+    left: 4px;
+    top: 2px;
+    bottom: 1px;
+    width: 1px;
+    background-color: rgb(201, 164, 92);
+}
+
+/* --- Осмотр: лупа --- */
+.css-icon--inspect .part-lens {
+    left: 1px;
+    top: 1px;
+    width: 10px;
+    height: 10px;
+    border-width: 1px;
+    border-color: rgb(201, 164, 92);
+    border-radius: 6px;
+}
+
+.css-icon--inspect .part-handle {
+    left: 10px;
+    top: 11px;
+    width: 7px;
+    height: 1px;
+    background-color: rgb(201, 164, 92);
+    rotate: 45deg;
+}
+
+/* --- Персонажи: силуэт --- */
+.css-icon--people .part-head {
+    left: 6px;
+    top: 1px;
+    width: 6px;
+    height: 6px;
+    border-width: 1px;
+    border-color: rgb(201, 164, 92);
+    border-radius: 4px;
+}
+
+.css-icon--people .part-body {
+    left: 2px;
+    top: 10px;
+    width: 14px;
+    height: 7px;
+    border-width: 1px;
+    border-color: rgb(201, 164, 92);
+    border-bottom-width: 0;
+    border-top-left-radius: 7px;
+    border-top-right-radius: 7px;
+}
+
+/* --- Пауза --- */
+.css-icon--pause {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.css-icon--pause .part-bar {
+    position: relative;
+    width: 4px;
+    height: 14px;
+    margin: 0 2px;
+    background-color: rgb(232, 220, 200);
+}
+
+/* --- Вердикт: молоток --- */
+.css-icon--verdict .part-head {
+    left: 1px;
+    top: 7px;
+    width: 13px;
+    height: 5px;
+    border-width: 1px;
+    border-color: rgb(201, 164, 92);
+    background-color: rgba(201, 164, 92, 0.16);
+    rotate: -45deg;
+}
+
+.css-icon--verdict .part-handle {
+    left: 8px;
+    top: 9px;
+    width: 2px;
+    height: 10px;
+    background-color: rgb(201, 164, 92);
+    rotate: -45deg;
+}
+
+/* --- Улика: страница и лупа --- */
+.css-icon--clue .part-page {
+    left: 4px;
+    top: 1px;
+    width: 10px;
+    height: 14px;
+    border-width: 1px;
+    border-color: rgb(201, 164, 92);
+    background-color: rgba(201, 164, 92, 0.05);
+}
+
+.css-icon--clue .part-lens {
+    left: 1px;
+    top: 6px;
+    width: 8px;
+    height: 8px;
+    border-width: 1px;
+    border-color: rgb(201, 164, 92);
+    border-radius: 5px;
+    background-color: rgb(12, 9, 7);
+}
+
+.css-icon--clue .part-handle {
+    left: 8px;
+    top: 13px;
+    width: 5px;
+    height: 1px;
+    background-color: rgb(201, 164, 92);
+    rotate: 45deg;
+}
+
+/* --- Закрытие: крестик --- */
+.css-icon--close .part-line-a {
+    left: 2px;
+    top: 8px;
+    width: 14px;
+    height: 1px;
+    background-color: rgb(201, 164, 92);
+    rotate: 45deg;
+}
+
+.css-icon--close .part-line-b {
+    left: 2px;
+    top: 8px;
+    width: 14px;
+    height: 1px;
+    background-color: rgb(201, 164, 92);
+    rotate: -45deg;
+}
+
+/* --- Звук: динамик и волны --- */
+.css-icon--sound .part-box {
+    left: 1px;
+    top: 6px;
+    width: 5px;
+    height: 6px;
+    border-width: 1px;
+    border-color: rgb(201, 164, 92);
+    background-color: rgba(201, 164, 92, 0.08);
+}
+
+.css-icon--sound .part-wave1 {
+    left: 8px;
+    top: 6px;
+    width: 1px;
+    height: 6px;
+    background-color: rgb(201, 164, 92);
+}
+
+.css-icon--sound .part-wave2 {
+    left: 11px;
+    top: 4px;
+    width: 1px;
+    height: 10px;
+    background-color: rgb(201, 164, 92);
+}
+
+/* --- Настройки: шестерёнка --- */
+.css-icon--settings .part-ring {
+    left: 4px;
+    top: 4px;
+    width: 10px;
+    height: 10px;
+    border-width: 1px;
+    border-color: rgb(201, 164, 92);
+    border-radius: 5px;
+}
+
+.css-icon--settings .part-tooth-top {
+    left: 8px;
+    top: 0;
+    width: 2px;
+    height: 3px;
+    background-color: rgb(201, 164, 92);
+}
+
+.css-icon--settings .part-tooth-bottom {
+    left: 8px;
+    top: 15px;
+    width: 2px;
+    height: 3px;
+    background-color: rgb(201, 164, 92);
+}
+
+.css-icon--settings .part-tooth-left {
+    left: 0;
+    top: 8px;
+    width: 3px;
+    height: 2px;
+    background-color: rgb(201, 164, 92);
+}
+
+.css-icon--settings .part-tooth-right {
+    left: 15px;
+    top: 8px;
+    width: 3px;
+    height: 2px;
+    background-color: rgb(201, 164, 92);
+}
+
+/* --- Сценарий: страница с загнутым углом --- */
+.css-icon--script .part-page {
+    left: 3px;
+    top: 1px;
+    width: 11px;
+    height: 15px;
+    border-width: 1px;
+    border-color: rgb(201, 164, 92);
+    background-color: rgba(201, 164, 92, 0.05);
+}
+
+.css-icon--script .part-fold {
+    left: 10px;
+    top: 1px;
+    width: 4px;
+    height: 4px;
+    border-left-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgb(201, 164, 92);
+    border-bottom-color: rgb(201, 164, 92);
+    background-color: rgb(12, 9, 7);
+}
+
+/* --- Галочка --- */
+.css-icon--check .part-check-a {
+    left: 2px;
+    top: 9px;
+    width: 6px;
+    height: 1px;
+    background-color: rgb(201, 164, 92);
+    rotate: 45deg;
+}
+
+.css-icon--check .part-check-b {
+    left: 6px;
+    top: 10px;
+    width: 11px;
+    height: 1px;
+    background-color: rgb(201, 164, 92);
+    rotate: -45deg;
+}
+
+/* --- Назад: шеврон --- */
+.css-icon--back .part-chevron-a {
+    left: 8px;
+    top: 4px;
+    width: 7px;
+    height: 1px;
+    background-color: rgb(201, 164, 92);
+    rotate: -45deg;
+}
+
+.css-icon--back .part-chevron-b {
+    left: 8px;
+    top: 12px;
+    width: 7px;
+    height: 1px;
+    background-color: rgb(201, 164, 92);
+    rotate: 45deg;
+}

@@ -1425,3 +1425,127 @@
     color: rgb(227, 192, 122);
     letter-spacing: 1px;
 }
+
+/* ===== Large visual-novel actor above the dialogue ===== */
+.actor-stage {
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    bottom: 215px;
+    height: 720px;
+    align-items: center;
+    justify-content: flex-end;
+    display: none;
+}
+
+.actor-image {
+    width: 100%;
+    height: 100%;
+}
+
+.actor-shadow {
+    position: absolute;
+    left: 10px;
+    top: 12px;
+    width: 100%;
+    height: 100%;
+    opacity: 0.20;
+}
+
+.actor-shadow--back {
+    left: 20px;
+    top: 24px;
+    opacity: 0.10;
+}
+
+.dialogue-portrait-frame {
+    display: none;
+}
+
+/* ===== Casting board: characters panel ===== */
+.game-characters {
+    width: 360px;
+    height: 344px;
+    border-top-width: 3px;
+    border-top-color: rgb(201, 164, 92);
+    background-color: rgba(11, 8, 6, 0.95);
+}
+
+.game-characters .panel-caption-row {
+    padding-bottom: 6px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(201, 164, 92, 0.28);
+}
+
+.character-button {
+    height: 84px;
+    margin: 3px 0;
+    padding: 4px 6px;
+    flex-direction: row;
+    align-items: center;
+    background-color: rgba(29, 22, 16, 0.68);
+    border-width: 1px;
+    border-color: rgb(55, 43, 32);
+    border-left-width: 2px;
+    border-left-color: rgba(201, 164, 92, 0.35);
+}
+
+.character-button:hover,
+.character-button:focus {
+    background-color: rgba(43, 33, 23, 0.85);
+    border-color: rgb(201, 164, 92);
+    border-left-color: rgb(227, 192, 122);
+}
+
+.character-thumb {
+    width: 58px;
+    height: 72px;
+    margin-right: 10px;
+    flex-shrink: 0;
+    border-width: 1px;
+    border-color: rgb(92, 74, 55);
+    background-color: rgb(10, 8, 6);
+}
+
+.character-thumb--placeholder {
+    font-size: 22px;
+    color: rgb(201, 164, 92);
+    -unity-text-align: middle-center;
+}
+
+.character-text {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.character-name {
+    flex-grow: 0;
+    font-size: 18px;
+    color: rgb(232, 220, 200);
+}
+
+.character-role {
+    font-size: 12px;
+    color: rgb(139, 124, 105);
+    margin: 1px 0 3px 0;
+    white-space: normal;
+}
+
+.character-badge {
+    font-size: 11px;
+    color: rgb(116, 101, 84);
+    margin: 0;
+}
+
+.character-badge--done {
+    color: rgb(201, 164, 92);
+}
+
+.game-characters {
+    max-height: 360px;
+}
+
+.game-characters {
+    height: 360px;
+    max-height: 380px;
+}

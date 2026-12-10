@@ -34,7 +34,13 @@ namespace BestJam.Game
         public Sprite GetPortrait(string characterId, string expression)
         {
             string key = string.IsNullOrEmpty(expression) ? characterId : characterId + "." + expression;
-            return Find(portraits, key);
+            Sprite sprite = Find(portraits, key);
+            if (sprite == null && !string.IsNullOrEmpty(characterId) && expression != "neutral")
+            {
+                sprite = Find(portraits, characterId + ".neutral");
+            }
+
+            return sprite;
         }
 
         public Sprite GetClueIcon(string clueId)

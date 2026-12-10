@@ -29,85 +29,89 @@ MonoBehaviour:
     Sprite: {fileID: 21300000, guid: 4c06766566b2aa145b9d7043ff8d18ed, type: 3}
   - Id: BG_06_B
     Sprite: {fileID: 21300000, guid: 9131702f959420e4da38377fe758140e, type: 3}
+  - Id: BG_07
+    Sprite: {fileID: 21300000, guid: dca177754022ffb41b7776aa837d5370, type: 3}
+  - Id: BG_08
+    Sprite: {fileID: 21300000, guid: 7e26c656d07c1134684aae1c6de79a7e, type: 3}
   portraits:
   - Id: gleb.neutral
     Sprite: {fileID: 21300000, guid: 274969543d592044f8bccc6295d26283, type: 3}
   - Id: gleb.angry
-    Sprite: {fileID: 21300000, guid: 274969543d592044f8bccc6295d26283, type: 3}
+    Sprite: {fileID: 21300000, guid: de56ca2fbed71ea4280a656d695ba31e, type: 3}
   - Id: elena.neutral
     Sprite: {fileID: 21300000, guid: 373bf87745567a4478b94063a9ac60c8, type: 3}
   - Id: elena.worried
-    Sprite: {fileID: 21300000, guid: 373bf87745567a4478b94063a9ac60c8, type: 3}
+    Sprite: {fileID: 21300000, guid: 6369eb02d7889d04fae2c9655040a502, type: 3}
   - Id: pavel.neutral
     Sprite: {fileID: 21300000, guid: a9d5841a50f93ce4995713d52bc5d322, type: 3}
   - Id: pavel.nervous
-    Sprite: {fileID: 21300000, guid: a9d5841a50f93ce4995713d52bc5d322, type: 3}
+    Sprite: {fileID: 21300000, guid: 1f5b4fd351a8780419c4176ef4ece318, type: 3}
   - Id: nina.neutral
     Sprite: {fileID: 21300000, guid: ccbe62bb87689064582c83843ef18a6b, type: 3}
   - Id: nina.confused
-    Sprite: {fileID: 21300000, guid: ccbe62bb87689064582c83843ef18a6b, type: 3}
+    Sprite: {fileID: 21300000, guid: 095f44c19c6484f40bfa318474736f20, type: 3}
   - Id: nina.scared
-    Sprite: {fileID: 21300000, guid: ccbe62bb87689064582c83843ef18a6b, type: 3}
+    Sprite: {fileID: 21300000, guid: 53a2f758a0c5797439d34ee5ba419687, type: 3}
   - Id: detective.neutral
-    Sprite: {fileID: 0}
+    Sprite: {fileID: 21300000, guid: 38260a3c109f47441aade2d86fb2e4f0, type: 3}
   - Id: detective.surprised
-    Sprite: {fileID: 0}
+    Sprite: {fileID: 21300000, guid: 86a3ea825dfb9384fba554234776168a, type: 3}
   - Id: body.covered
     Sprite: {fileID: 0}
   - Id: director.smiling
-    Sprite: {fileID: 21300000, guid: 1f91c10217becba439673ed1ac4a2e66, type: 3}
+    Sprite: {fileID: 21300000, guid: ea4ad6d072a0e3d4e91e7b756d517213, type: 3}
   - Id: director.serious
-    Sprite: {fileID: 21300000, guid: 1f91c10217becba439673ed1ac4a2e66, type: 3}
+    Sprite: {fileID: 21300000, guid: ea4ad6d072a0e3d4e91e7b756d517213, type: 3}
   - Id: gleb.worried
-    Sprite: {fileID: 21300000, guid: 274969543d592044f8bccc6295d26283, type: 3}
+    Sprite: {fileID: 21300000, guid: d15accad6d8e8074f8650f8104614945, type: 3}
   - Id: gleb.nervous
-    Sprite: {fileID: 21300000, guid: 274969543d592044f8bccc6295d26283, type: 3}
+    Sprite: {fileID: 21300000, guid: d15accad6d8e8074f8650f8104614945, type: 3}
   - Id: gleb.confused
-    Sprite: {fileID: 21300000, guid: 274969543d592044f8bccc6295d26283, type: 3}
+    Sprite: {fileID: 21300000, guid: 783cb3277072dde4287b1b659a53ac70, type: 3}
   - Id: gleb.scared
-    Sprite: {fileID: 21300000, guid: 274969543d592044f8bccc6295d26283, type: 3}
+    Sprite: {fileID: 21300000, guid: d15accad6d8e8074f8650f8104614945, type: 3}
   - Id: gleb.smiling
     Sprite: {fileID: 21300000, guid: 274969543d592044f8bccc6295d26283, type: 3}
   - Id: gleb.serious
-    Sprite: {fileID: 21300000, guid: 274969543d592044f8bccc6295d26283, type: 3}
+    Sprite: {fileID: 21300000, guid: de56ca2fbed71ea4280a656d695ba31e, type: 3}
   - Id: elena.angry
-    Sprite: {fileID: 21300000, guid: 373bf87745567a4478b94063a9ac60c8, type: 3}
+    Sprite: {fileID: 21300000, guid: 740a5e8a398953249ad90610b776a54a, type: 3}
   - Id: elena.nervous
     Sprite: {fileID: 21300000, guid: 373bf87745567a4478b94063a9ac60c8, type: 3}
   - Id: elena.confused
     Sprite: {fileID: 21300000, guid: 373bf87745567a4478b94063a9ac60c8, type: 3}
   - Id: elena.scared
-    Sprite: {fileID: 21300000, guid: 373bf87745567a4478b94063a9ac60c8, type: 3}
+    Sprite: {fileID: 21300000, guid: 6369eb02d7889d04fae2c9655040a502, type: 3}
   - Id: elena.smiling
-    Sprite: {fileID: 21300000, guid: 373bf87745567a4478b94063a9ac60c8, type: 3}
+    Sprite: {fileID: 21300000, guid: 4619058786529e2479139a11e266d027, type: 3}
   - Id: elena.serious
-    Sprite: {fileID: 21300000, guid: 373bf87745567a4478b94063a9ac60c8, type: 3}
+    Sprite: {fileID: 21300000, guid: 740a5e8a398953249ad90610b776a54a, type: 3}
   - Id: pavel.angry
-    Sprite: {fileID: 21300000, guid: a9d5841a50f93ce4995713d52bc5d322, type: 3}
+    Sprite: {fileID: 21300000, guid: 841912afee2c7cd488e8762e4648a05d, type: 3}
   - Id: pavel.worried
-    Sprite: {fileID: 21300000, guid: a9d5841a50f93ce4995713d52bc5d322, type: 3}
+    Sprite: {fileID: 21300000, guid: 1f5b4fd351a8780419c4176ef4ece318, type: 3}
   - Id: pavel.confused
-    Sprite: {fileID: 21300000, guid: a9d5841a50f93ce4995713d52bc5d322, type: 3}
+    Sprite: {fileID: 21300000, guid: 297221e51ffd56944a5cd3d473c36454, type: 3}
   - Id: pavel.scared
-    Sprite: {fileID: 21300000, guid: a9d5841a50f93ce4995713d52bc5d322, type: 3}
+    Sprite: {fileID: 21300000, guid: 1f5b4fd351a8780419c4176ef4ece318, type: 3}
   - Id: pavel.smiling
     Sprite: {fileID: 21300000, guid: a9d5841a50f93ce4995713d52bc5d322, type: 3}
   - Id: pavel.serious
-    Sprite: {fileID: 21300000, guid: a9d5841a50f93ce4995713d52bc5d322, type: 3}
+    Sprite: {fileID: 21300000, guid: 841912afee2c7cd488e8762e4648a05d, type: 3}
   - Id: nina.angry
-    Sprite: {fileID: 21300000, guid: ccbe62bb87689064582c83843ef18a6b, type: 3}
+    Sprite: {fileID: 21300000, guid: 095f44c19c6484f40bfa318474736f20, type: 3}
   - Id: nina.worried
-    Sprite: {fileID: 21300000, guid: ccbe62bb87689064582c83843ef18a6b, type: 3}
+    Sprite: {fileID: 21300000, guid: dbdabc02e9e30f94da8733ec3c683a8e, type: 3}
   - Id: nina.nervous
-    Sprite: {fileID: 21300000, guid: ccbe62bb87689064582c83843ef18a6b, type: 3}
+    Sprite: {fileID: 21300000, guid: 095f44c19c6484f40bfa318474736f20, type: 3}
   - Id: nina.smiling
     Sprite: {fileID: 21300000, guid: ccbe62bb87689064582c83843ef18a6b, type: 3}
   - Id: nina.serious
-    Sprite: {fileID: 21300000, guid: ccbe62bb87689064582c83843ef18a6b, type: 3}
+    Sprite: {fileID: 21300000, guid: 095f44c19c6484f40bfa318474736f20, type: 3}
   - Id: director.neutral
-    Sprite: {fileID: 21300000, guid: 1f91c10217becba439673ed1ac4a2e66, type: 3}
+    Sprite: {fileID: 21300000, guid: ea4ad6d072a0e3d4e91e7b756d517213, type: 3}
   - Id: director.angry
-    Sprite: {fileID: 21300000, guid: 1f91c10217becba439673ed1ac4a2e66, type: 3}
+    Sprite: {fileID: 21300000, guid: b64c5f676275002458f833d5b3a2d0c0, type: 3}
   - Id: director.worried
     Sprite: {fileID: 21300000, guid: 1f91c10217becba439673ed1ac4a2e66, type: 3}
   - Id: director.nervous
@@ -115,7 +119,39 @@ MonoBehaviour:
   - Id: director.confused
     Sprite: {fileID: 21300000, guid: 1f91c10217becba439673ed1ac4a2e66, type: 3}
   - Id: director.scared
-    Sprite: {fileID: 21300000, guid: 1f91c10217becba439673ed1ac4a2e66, type: 3}
+    Sprite: {fileID: 21300000, guid: 7f1450fe7b83e1d42844b6a95bbde3a6, type: 3}
+  - Id: gleb.broken
+    Sprite: {fileID: 21300000, guid: 783cb3277072dde4287b1b659a53ac70, type: 3}
+  - Id: elena.cold
+    Sprite: {fileID: 21300000, guid: 740a5e8a398953249ad90610b776a54a, type: 3}
+  - Id: elena.shaken
+    Sprite: {fileID: 21300000, guid: 6369eb02d7889d04fae2c9655040a502, type: 3}
+  - Id: elena.triumphant
+    Sprite: {fileID: 21300000, guid: 4619058786529e2479139a11e266d027, type: 3}
+  - Id: pavel.panic
+    Sprite: {fileID: 21300000, guid: 1f5b4fd351a8780419c4176ef4ece318, type: 3}
+  - Id: pavel.desperate
+    Sprite: {fileID: 21300000, guid: 297221e51ffd56944a5cd3d473c36454, type: 3}
+  - Id: nina.cold
+    Sprite: {fileID: 21300000, guid: 095f44c19c6484f40bfa318474736f20, type: 3}
+  - Id: nina.tearful
+    Sprite: {fileID: 21300000, guid: dbdabc02e9e30f94da8733ec3c683a8e, type: 3}
+  - Id: andrei.neutral
+    Sprite: {fileID: 21300000, guid: 78dfb9c4a8e14be41bca4197c73bbf50, type: 3}
+  - Id: andrei.angry
+    Sprite: {fileID: 21300000, guid: e7babdf8e3861b348804f43edc10cae5, type: 3}
+  - Id: andrei.smiling
+    Sprite: {fileID: 21300000, guid: a101afed3e1b94741b352c108fa27f30, type: 3}
+  - Id: assistant.neutral
+    Sprite: {fileID: 21300000, guid: 5e1dd2eef5d445a469c1bd1537bb662d, type: 3}
+  - Id: assistant.worried
+    Sprite: {fileID: 21300000, guid: eb01ebe4d27cf8047920238e69f3b2d4, type: 3}
+  - Id: detective.thoughtful
+    Sprite: {fileID: 21300000, guid: 627224b3d57400b42b445e44474ab6c2, type: 3}
+  - Id: elena.sad
+    Sprite: {fileID: 21300000, guid: 6369eb02d7889d04fae2c9655040a502, type: 3}
+  - Id: andrei.serious
+    Sprite: {fileID: 21300000, guid: 78dfb9c4a8e14be41bca4197c73bbf50, type: 3}
   clueIcons:
   - Id: CL_01
     Sprite: {fileID: 21300000, guid: b69f5b2ca4115e24ea4bf20c1bd673a3, type: 3}
@@ -140,11 +176,11 @@ MonoBehaviour:
   - Id: CL_11
     Sprite: {fileID: 21300000, guid: 101259a958f95b34d8b79ef4def86fbd, type: 3}
   - Id: CL_12
-    Sprite: {fileID: 21300000, guid: ba6e4efc4e23c1340a904abd26111e65, type: 3}
+    Sprite: {fileID: 21300000, guid: 9a4a489f5e3ed3242bab267aab8309df, type: 3}
   - Id: CL_13
-    Sprite: {fileID: 21300000, guid: d5c42149e9adab641addfe6d431295f0, type: 3}
+    Sprite: {fileID: 21300000, guid: 93717565c6dd7bd4d83385e6a19421ca, type: 3}
   - Id: CL_14
-    Sprite: {fileID: 21300000, guid: c55751ff204cfab4abc4a8409857fbde, type: 3}
+    Sprite: {fileID: 21300000, guid: a8867ed32716c114d8867c5d9064b39d, type: 3}
   uiSprites:
   - Id: UI_01
     Sprite: {fileID: 0}

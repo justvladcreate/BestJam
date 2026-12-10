@@ -252,6 +252,8 @@ namespace BestJam.Game
                 case "office": return "AMB_03";
                 case "living": return "AMB_04";
                 case "kitchen": return "AMB_05";
+                case "library": return "AMB_02";
+                case "garden": return "AMB_01";
                 case "storage": return "AMB_06";
                 case "set": return "AMB_07";
                 default: return "AMB_01";
@@ -281,18 +283,32 @@ namespace BestJam.Game
             if (audioLibrary != null) AudioService.Instance?.PlayVoice(audioLibrary.GetVoice(id));
         }
 
-        private IEnumerator PlayEndingAudio()
+        private IEnumerator PlayEndingAudio(bool correct)
         {
             AudioService.Instance?.StopMusic();
             AudioService.Instance?.StopAmbience();
-            PlayVoice("VO_02");
-            yield return new WaitForSecondsRealtime(1.3f);
-            PlayVoice("VO_03");
-            PlaySfx("SFX_22");
-            PlaySfx("SFX_21");
-            PlayMusic("MUS_06");
-            yield return new WaitForSecondsRealtime(3.5f);
-            PlaySfx("SFX_23");
+
+            if (correct)
+            {
+                PlayVoice("VO_02");
+                yield return new WaitForSecondsRealtime(1.3f);
+                PlayVoice("VO_03");
+                PlaySfx("SFX_25");
+                PlaySfx("SFX_22");
+                PlaySfx("SFX_21");
+                PlayAmbience("AMB_08");
+                PlayMusic("MUS_06");
+                yield return new WaitForSecondsRealtime(3.5f);
+                PlaySfx("SFX_35");
+                PlaySfx("SFX_23");
+                PlayAmbience("AMB_09");
+            }
+            else
+            {
+                PlayMusic("MUS_06");
+                yield return new WaitForSecondsRealtime(1.2f);
+                PlaySfx("SFX_23");
+            }
         }
 
         private void OnPauseRequested()
@@ -316,6 +332,7 @@ namespace BestJam.Game
                     state.IntroCompleted = true;
                     SetLocation("living");
                     PlaySfx("SFX_04");
+                    PlaySfx("SFX_26");
                     PlayLines(GameContent.LivingSceneLines, () =>
                     {
                         screen.ShowTutorial(() =>
@@ -339,6 +356,7 @@ namespace BestJam.Game
             state.JournalUnlocked = true;
             state.AddClue("CL_02");
             PlayMusic("MUS_03");
+            PlaySfx("SFX_34");
             PlaySfx("SFX_07");
 
             PlayLines(GameContent.DiscoveryLines, () =>
@@ -369,7 +387,7 @@ namespace BestJam.Game
             screen.SetLocation(location, state);
             PlayAmbience(AmbienceFor(locationId));
             PlayMusic("MUS_02");
-            PlaySfx("SFX_04");
+            PlaySfx(locationId == "library" || locationId == "garden" ? "SFX_33" : "SFX_04");
             MaybeShowLocationThought(locationId);
         }
 
@@ -669,8 +687,9 @@ namespace BestJam.Game
             PlaySfx("SFX_18");
 
             CharacterDefinition accused = GameContent.GetCharacter(accusedId);
-            screen.ShowEnding(accusedId == "elena", accused);
-            StartCoroutine(PlayEndingAudio());
+            bool correct = accusedId == "elena";
+            screen.ShowEnding(correct, accused);
+            StartCoroutine(PlayEndingAudio(correct));
         }
 
         private void OnEndingClosed()
