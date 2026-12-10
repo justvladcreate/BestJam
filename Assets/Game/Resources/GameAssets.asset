@@ -141,6 +141,10 @@ MonoBehaviour:
     Sprite: {fileID: 21300000, guid: 101259a958f95b34d8b79ef4def86fbd, type: 3}
   - Id: CL_12
     Sprite: {fileID: 21300000, guid: ba6e4efc4e23c1340a904abd26111e65, type: 3}
+  - Id: CL_13
+    Sprite: {fileID: 21300000, guid: d5c42149e9adab641addfe6d431295f0, type: 3}
+  - Id: CL_14
+    Sprite: {fileID: 21300000, guid: c55751ff204cfab4abc4a8409857fbde, type: 3}
   uiSprites:
   - Id: UI_01
     Sprite: {fileID: 0}

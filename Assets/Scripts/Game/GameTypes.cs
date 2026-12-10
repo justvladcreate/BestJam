@@ -12,7 +12,7 @@ namespace BestJam.Game
         public string Motive;
         public string Alibi;
         public string Testimony;
-        public string InitialLine;
+        public string[] InitialLines;
         public string[] RelatedClueIds;
     }
 
@@ -23,6 +23,8 @@ namespace BestJam.Game
         public string Label;
         public string Speaker;
         public string[] Lines;
+        public string CodaStage1;
+        public string CodaStage2;
         public string[] UnlockFrom;
     }
 
@@ -33,6 +35,7 @@ namespace BestJam.Game
         public string ClueId;
         public string Speaker;
         public string[] Lines;
+        public int Stage;
     }
 
     [Serializable]
@@ -203,6 +206,19 @@ namespace BestJam.Game
         }
 
         public int InterviewedCount => interviewed.Count;
+
+        public int InvestigationStage
+        {
+            get
+            {
+                if (!BodyFound)
+                {
+                    return 0;
+                }
+
+                return InterviewedCount >= 3 && FoundMandatoryClues() >= 6 ? 2 : 1;
+            }
+        }
 
         public bool HasContradiction(string contradictionId)
         {

@@ -220,7 +220,8 @@ namespace BestJam.Tests
             yield return null;
 
             Assert.IsTrue(GameScreen.CanAccuse(session.State), "Accusation should be unlocked.");
-            Assert.AreEqual(9, session.State.FoundMandatoryClues(), "Nine mandatory clues are expected.");
+            Assert.AreEqual(10, session.State.FoundMandatoryClues(), "Ten mandatory clues are expected.");
+            Assert.AreEqual(2, session.State.InvestigationStage, "All interviews and clues should reach stage 2.");
 
             session.OpenJournalForTests();
             yield return null;
@@ -245,11 +246,11 @@ namespace BestJam.Tests
             yield return null;
             yield return Capture("09_Accusation");
 
-            session.AccuseForTests("nina");
+            session.AccuseForTests("elena");
             yield return null;
 
             Assert.IsTrue(session.IsEnded, "Correct accusation did not end the game.");
-            Assert.AreEqual("nina", session.State.AccusedSuspectId, "Wrong accused suspect.");
+            Assert.AreEqual("elena", session.State.AccusedSuspectId, "Wrong accused suspect.");
             yield return Capture("10_Ending_Correct");
         }
 
@@ -374,6 +375,40 @@ namespace BestJam.Tests
             yield return Capture("22_Unlocked_Topic");
 
             session.ChooseForTests(5); // end conversation
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Game_Opening_StartsInLivingWithTutorial()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            Assert.IsTrue(root.UI.Game.IsCaseIntroVisible, "Case intro should be visible on game start.");
+
+            root.UI.Game.AdvanceTutorialForTests();
+            yield return null;
+
+            int guard = 0;
+            while (session.HasDialogueForTests && guard < 40)
+            {
+                session.AdvanceForTests();
+                guard++;
+                yield return null;
+            }
+
+            yield return null;
+
+            Assert.AreEqual("living", session.State.CurrentLocationId, "The opening should move the player to the living room.");
+            Assert.IsTrue(root.UI.Game.IsTutorialVisible, "The tutorial should start right after the living-room scene.");
+            yield return Capture("27_Opening_Tutorial");
+
+            root.UI.Game.CloseModalsForTests();
             yield return null;
         }
 

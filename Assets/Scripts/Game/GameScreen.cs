@@ -534,15 +534,15 @@ namespace BestJam.Game
             endingOverlay.style.display = DisplayStyle.Flex;
             FadeIn(endingOverlay, 0.3f);
 
-            Sprite setSprite = assets != null ? assets.GetBackground("BG_03_R") : null;
+            Sprite setSprite = correct && assets != null ? assets.GetBackground("BG_03_R") : null;
             if (endingBackground != null)
             {
                 endingBackground.sprite = setSprite;
                 endingBackground.style.display = setSprite != null ? DisplayStyle.Flex : DisplayStyle.None;
             }
 
-            Sprite director = assets != null
-                ? assets.GetPortrait("director", correct ? "serious" : "smiling")
+            Sprite director = correct && assets != null
+                ? assets.GetPortrait("director", "serious")
                 : null;
             if (endingPortrait != null)
             {
@@ -554,7 +554,7 @@ namespace BestJam.Game
                 ? GameContent.EndingCorrectLines
                 : GameContent.BuildWrongEnding(accused);
 
-            if (endingStop != null) endingStop.text = "СТОП!";
+            if (endingStop != null) endingStop.text = correct ? "СТОП!" : "ДЕЛО ЗАКРЫТО";
             if (endingTitle != null) endingTitle.text = correct ? "ИДЕАЛЬНАЯ ИМПРОВИЗАЦИЯ" : "НЕ ТОТ УБИЙЦА";
             if (endingBody != null) endingBody.text = JoinLines(lines);
             if (endingPostscript != null)

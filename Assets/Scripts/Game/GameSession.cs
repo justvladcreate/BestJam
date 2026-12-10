@@ -314,14 +314,14 @@ namespace BestJam.Game
                 PlayLines(GameContent.AssistantLines, () =>
                 {
                     state.IntroCompleted = true;
-                    SetLocation("office");
-                    PlaySfx("SFX_05");
-                    state.AddClue("CL_01");
-                    PlayLines(GameContent.OfficeArrivalLines, () =>
+                    SetLocation("living");
+                    PlaySfx("SFX_04");
+                    PlayLines(GameContent.LivingSceneLines, () =>
                     {
-                        screen.ShowClueReveal(GameContent.GetClue("CL_01"), () =>
+                        screen.ShowTutorial(() =>
                         {
-                            MaybeShowLocationThought("office");
+                            tutorialCompleted = true;
+                            MaybeShowLocationThought("living");
                         });
                     });
                 });
@@ -370,17 +370,6 @@ namespace BestJam.Game
             PlayAmbience(AmbienceFor(locationId));
             PlayMusic("MUS_02");
             PlaySfx("SFX_04");
-
-            if (!tutorialCompleted && locationId == "living")
-            {
-                screen.ShowTutorial(() =>
-                {
-                    tutorialCompleted = true;
-                    MaybeShowLocationThought(locationId);
-                });
-                return;
-            }
-
             MaybeShowLocationThought(locationId);
         }
 
@@ -472,9 +461,15 @@ namespace BestJam.Game
                 return;
             }
 
+            int stage = state.InvestigationStage;
+            string[] initialLines = currentCharacter.InitialLines;
+            string line = initialLines != null && initialLines.Length > 0
+                ? initialLines[Mathf.Min(stage, initialLines.Length - 1)]
+                : string.Empty;
+
             var intro = new[]
             {
-                new DialogueLine(currentCharacter.Name, currentCharacter.InitialLine, currentCharacter.Id, "neutral")
+                new DialogueLine(currentCharacter.Name, line, currentCharacter.Id, "neutral")
             };
 
             PlayLines(intro, ShowTopicMenu);
@@ -517,14 +512,21 @@ namespace BestJam.Game
         private void PlayTopic(CharacterTopic topic)
         {
             string expression = currentCharacter.Id == "nina" && topic.Id == "keys" ? "confused" : "neutral";
-            var topicLines = new DialogueLine[topic.Lines.Length];
+            var topicLines = new List<DialogueLine>();
 
             for (int i = 0; i < topic.Lines.Length; i++)
             {
-                topicLines[i] = new DialogueLine(topic.Speaker, topic.Lines[i], currentCharacter.Id, expression);
+                topicLines.Add(new DialogueLine(topic.Speaker, topic.Lines[i], currentCharacter.Id, expression));
             }
 
-            PlayLines(topicLines, () =>
+            int stage = state.InvestigationStage;
+            string coda = stage >= 2 ? topic.CodaStage2 : stage == 1 ? topic.CodaStage1 : null;
+            if (!string.IsNullOrEmpty(coda))
+            {
+                topicLines.Add(new DialogueLine(topic.Speaker, coda, currentCharacter.Id, expression));
+            }
+
+            PlayLines(topicLines.ToArray(), () =>
             {
                 HashSet<string> availableBefore = CollectAvailableTopics();
                 state.MarkTopic(currentCharacter.Id, topic.Id);
@@ -573,7 +575,10 @@ namespace BestJam.Game
 
         private void PresentEvidence(ClueDefinition clue)
         {
-            EvidenceResponse response = GameContent.GetEvidenceResponse(currentCharacter.Id, clue.Id);
+            EvidenceResponse response = GameContent.GetEvidenceResponse(
+                currentCharacter.Id,
+                clue.Id,
+                state.InvestigationStage);
 
             if (response != null)
             {
@@ -664,7 +669,7 @@ namespace BestJam.Game
             PlaySfx("SFX_18");
 
             CharacterDefinition accused = GameContent.GetCharacter(accusedId);
-            screen.ShowEnding(accusedId == "nina", accused);
+            screen.ShowEnding(accusedId == "elena", accused);
             StartCoroutine(PlayEndingAudio());
         }
 

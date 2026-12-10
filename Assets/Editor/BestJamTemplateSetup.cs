@@ -135,6 +135,8 @@ namespace BestJam.EditorTools
             AssignClue(assets, "CL_10", "CL_10_phone.jpeg");
             AssignClue(assets, "CL_11", "CL_11_debt.jpeg");
             AssignClue(assets, "CL_12", "CL_12_mannequin.png");
+            AssignClue(assets, "CL_13", "CL_05_note.png");
+            AssignClue(assets, "CL_14", "CL_07_camera_log.png");
         }
 
         private static void AssignBackground(GameAssets assets, string id, string fileName)
