@@ -485,6 +485,7 @@ namespace BestJam.Game
 
             journalOverlay.style.display = DisplayStyle.Flex;
             journalVisible = true;
+            HideNotification();
 
             if (interrogationMode && dialogueOpen)
             {
@@ -1087,6 +1088,35 @@ namespace BestJam.Game
                     }
                 }
 
+                bool anyPresented = false;
+                for (int c = 0; c < GameContent.Clues.Length; c++)
+                {
+                    ClueDefinition clue = GameContent.Clues[c];
+                    string reaction = state.GetPresentedTestimony(character.Id, clue.Id);
+                    if (string.IsNullOrEmpty(reaction))
+                    {
+                        continue;
+                    }
+
+                    if (!anyPresented)
+                    {
+                        anyPresented = true;
+                        any = true;
+
+                        var presentedTitle = new Label("Реакция на предъявленные улики:");
+                        presentedTitle.AddToClassList("journal-card-place");
+                        text.Add(presentedTitle);
+                    }
+
+                    var clueLabel = new Label(clue.Title);
+                    clueLabel.AddToClassList("journal-card-place");
+                    text.Add(clueLabel);
+
+                    var reactionLabel = new Label("«" + reaction + "»");
+                    reactionLabel.AddToClassList("journal-card-description");
+                    text.Add(reactionLabel);
+                }
+
                 if (!any)
                 {
                     var none = new Label("Показаний пока нет.");
@@ -1590,7 +1620,8 @@ namespace BestJam.Game
 
             if (evidenceHint != null)
             {
-                evidenceHint.style.display = DisplayStyle.None;
+                evidenceHint.text = "Покажите улику. Реакция попадёт в показания и может открыть новый вопрос.";
+                evidenceHint.style.display = DisplayStyle.Flex;
             }
 
             int rows = Mathf.Max(1, Mathf.CeilToInt(clues.Count / 2f));

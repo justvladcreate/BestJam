@@ -189,6 +189,8 @@ namespace BestJam.Game
         private readonly HashSet<string> inspectedHotspots = new HashSet<string>();
         private readonly HashSet<string> talkedTo = new HashSet<string>();
         private readonly HashSet<string> unlockedTopics = new HashSet<string>();
+        private readonly HashSet<string> presentedClues = new HashSet<string>();
+        private readonly Dictionary<string, string> presentedTestimony = new Dictionary<string, string>();
         private readonly Dictionary<string, HashSet<string>> suspectClues = new Dictionary<string, HashSet<string>>();
 
         public bool BodyFound { get; set; }
@@ -289,6 +291,42 @@ namespace BestJam.Game
             }
         }
 
+        public bool HasPresentedClue(string characterId, string clueId)
+        {
+            return !string.IsNullOrEmpty(characterId) &&
+                   !string.IsNullOrEmpty(clueId) &&
+                   presentedClues.Contains(CharacterTopicKey(characterId, clueId));
+        }
+
+        public void MarkCluePresented(string characterId, string clueId)
+        {
+            MarkCluePresented(characterId, clueId, null);
+        }
+
+        public void MarkCluePresented(string characterId, string clueId, string testimony)
+        {
+            if (string.IsNullOrEmpty(characterId) || string.IsNullOrEmpty(clueId))
+            {
+                return;
+            }
+
+            string key = CharacterTopicKey(characterId, clueId);
+            presentedClues.Add(key);
+
+            if (!string.IsNullOrEmpty(testimony))
+            {
+                presentedTestimony[key] = testimony;
+            }
+        }
+
+        public string GetPresentedTestimony(string characterId, string clueId)
+        {
+            string testimony;
+            return presentedTestimony.TryGetValue(CharacterTopicKey(characterId, clueId), out testimony)
+                ? testimony
+                : null;
+        }
+
         public bool IsInterviewed(string characterId)
         {
             return interviewed.Contains(characterId);
@@ -379,6 +417,8 @@ namespace BestJam.Game
             inspectedHotspots.Clear();
             talkedTo.Clear();
             unlockedTopics.Clear();
+            presentedClues.Clear();
+            presentedTestimony.Clear();
             suspectClues.Clear();
             BodyFound = false;
             IntroCompleted = false;

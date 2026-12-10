@@ -217,6 +217,7 @@ namespace BestJam.Tests
             session.SkipIntroForTests();
             session.AddAllCluesForTests();
             session.CompleteInterviewsForTests();
+            session.MarkAllPresentedForTests();
             yield return null;
 
             Assert.IsTrue(GameScreen.CanAccuse(session.State), "Accusation should be unlocked.");
@@ -552,6 +553,7 @@ namespace BestJam.Tests
             session.SkipIntroForTests();
             session.AddAllCluesForTests();
             session.CompleteInterviewsForTests();
+            session.MarkAllPresentedForTests();
             yield return null;
 
             session.AccuseForTests("gleb");
@@ -647,7 +649,6 @@ namespace BestJam.Tests
 
             yield return null;
             root.UI.Game.CloseClueRevealForTests();
-            yield return null;
             yield return null;
 
             Assert.IsTrue(root.UI.Game.NotificationVisibleForTests,
@@ -797,6 +798,7 @@ namespace BestJam.Tests
             session.SkipIntroForTests();
             session.AddAllCluesForTests();
             session.CompleteInterviewsForTests();
+            session.MarkAllPresentedForTests();
             yield return null;
 
             session.AccuseForTests("gleb");
@@ -831,6 +833,43 @@ namespace BestJam.Tests
             Assert.GreaterOrEqual(root.UI.Game.LocationTabCountForTests, 6,
                 "Location tabs must be available again after starting a new game.");
             yield return Capture("38_Second_Run_Topbar");
+        }
+
+        [UnityTest]
+        public IEnumerator Game_EvidencePresentation_AddsTestimonyAndQuestion()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            session.SkipIntroForTests();
+            session.State.AddClue("CL_14");
+            session.TravelForTests("living");
+            yield return null;
+
+            session.TalkForTests("pavel");
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+
+            session.PresentEvidenceForTests("CL_14");
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+
+            Assert.AreEqual("Елена звонила? Я... не помню такого.",
+                session.State.GetPresentedTestimony("pavel", "CL_14"),
+                "Presented evidence should be recorded as testimony.");
+            Assert.IsTrue(session.IsTopicAvailableForTests("pavel", "call"),
+                "Presenting the call log should unlock Pavel's call question.");
+
+            session.OpenJournalForTests();
+            yield return null;
+            root.UI.Game.ShowJournalTabForTests("testimony");
+            yield return Capture("39_Evidence_Testimony");
+            session.CloseJournalForTests();
         }
 
         [Test]

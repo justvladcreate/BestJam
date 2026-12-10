@@ -111,6 +111,35 @@ namespace BestJam.Game
             }
         }
 
+        public void MarkAllPresentedForTests()
+        {
+            for (int c = 0; c < GameContent.Characters.Length; c++)
+            {
+                string characterId = GameContent.Characters[c].Id;
+                for (int i = 0; i < GameContent.Clues.Length; i++)
+                {
+                    if (state.HasClue(GameContent.Clues[i].Id))
+                    {
+                        state.MarkCluePresented(characterId, GameContent.Clues[i].Id);
+                    }
+                }
+            }
+        }
+
+        public void PresentEvidenceForTests(string clueId)
+        {
+            if (currentCharacter == null)
+            {
+                return;
+            }
+
+            ClueDefinition clue = GameContent.GetClue(clueId);
+            if (clue != null && state.HasClue(clueId))
+            {
+                PresentEvidence(clue);
+            }
+        }
+
         public void OpenJournalForTests()
         {
             OpenJournal();
@@ -643,20 +672,31 @@ namespace BestJam.Game
 
         private void PresentEvidence(ClueDefinition clue)
         {
+            HashSet<string> contradictionsBefore = CollectAvailableContradictions();
+
             EvidenceResponse response = GameContent.GetEvidenceResponse(
                 currentCharacter.Id,
                 clue.Id,
                 state.InvestigationStage);
 
             string expression = ExpressionForEvidence(currentCharacter.Id, state.InvestigationStage);
+            string reaction = response != null && response.Lines.Length > 0
+                ? response.Lines[0]
+                : GenericEvidenceLine(currentCharacter.Id);
+
+            state.MarkCluePresented(currentCharacter.Id, clue.Id, reaction);
 
             if (response == null)
             {
                 var generic = new[]
                 {
-                    new DialogueLine(currentCharacter.Name, GenericEvidenceLine(currentCharacter.Id), currentCharacter.Id, expression)
+                    new DialogueLine(currentCharacter.Name, reaction, currentCharacter.Id, expression)
                 };
-                PlayLines(generic, ShowTopicMenu);
+                PlayLines(generic, () =>
+                {
+                    NotifyNewContradictions(contradictionsBefore, CollectAvailableContradictions());
+                    ShowTopicMenu();
+                });
                 return;
             }
 
@@ -669,6 +709,7 @@ namespace BestJam.Game
             PlayLines(responseLines, () =>
             {
                 UnlockTopicFromEvidence(response);
+                NotifyNewContradictions(contradictionsBefore, CollectAvailableContradictions());
                 ShowTopicMenu();
             });
         }
@@ -689,6 +730,11 @@ namespace BestJam.Game
 
             CharacterTopic topic = GameContent.GetTopic(currentCharacter.Id, topicId);
             if (topic == null)
+            {
+                return;
+            }
+
+            if (GameContent.IsTopicAvailable(state, currentCharacter.Id, topic))
             {
                 return;
             }

@@ -67,7 +67,7 @@ namespace BestJam.EditorTools
         {
             PlayerSettings.companyName = "BestJam";
             PlayerSettings.productName = "Posledniy Gost";
-            PlayerSettings.bundleVersion = "1.2.1";
+            PlayerSettings.bundleVersion = "1.2.3";
         }
 
         private static void Report(BuildReport report, string label)
