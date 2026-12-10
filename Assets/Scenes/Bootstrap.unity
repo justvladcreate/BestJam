@@ -347,7 +347,7 @@ MonoBehaviour:
   gameTemplate: {fileID: 9197481963319205126, guid: b4a8f660eb2f3aa42b7926220a7d076f, type: 3}
   pixelFont: {fileID: 12800000, guid: 3d990f15a91bcc048b88194d70147ad0, type: 3}
   titleFont: {fileID: 12800000, guid: da8caac0b09e40b4b8be96a66f1f936b, type: 3}
-  referenceHeight: 1080
+  referenceHeight: 960
   maxPixelScale: 8
 --- !u!114 &795303382
 MonoBehaviour:

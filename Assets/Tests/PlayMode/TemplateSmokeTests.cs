@@ -518,6 +518,90 @@ namespace BestJam.Tests
             yield return Capture("11_Ending_Wrong");
         }
 
+        [UnityTest]
+        public IEnumerator Game_JournalNotification_AppearsAndFades()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            session.SkipIntroForTests();
+            yield return null;
+
+            GameScreen screen = root.UI.Game;
+            const string notificationText =
+                "Журнал: мастер-ключ выдан Е. Р. в 20:39 и не возвращён. Откройте журнал → «Противоречия».";
+            screen.ShowNotification("ПРОТИВОРЕЧИЕ В ПОКАЗАНИЯХ", notificationText, "verdict");
+            yield return null;
+            yield return null;
+
+            Assert.IsTrue(screen.NotificationVisibleForTests, "Journal notification should be visible.");
+            Assert.AreEqual(notificationText, screen.NotificationTextForTests, "Journal notification text mismatch.");
+            yield return Capture("31_Journal_Notification");
+
+            yield return WaitFor(() => !screen.NotificationVisibleForTests, 12f,
+                "Journal notification should hide itself.");
+        }
+
+        [UnityTest]
+        public IEnumerator Game_ContradictionUnlock_ShowsNotification()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            session.SkipIntroForTests();
+            session.CompleteInterviewsForTests();
+            yield return null;
+
+            session.TravelForTests("hallway");
+            yield return null;
+
+            session.InspectForTests("hall_keys");
+            yield return null;
+
+            int guard = 0;
+            while (session.HasDialogueForTests && guard < 24)
+            {
+                session.AdvanceForTests();
+                guard++;
+                yield return null;
+            }
+
+            yield return null;
+            root.UI.Game.CloseClueRevealForTests();
+            yield return null;
+            yield return null;
+
+            Assert.IsTrue(root.UI.Game.NotificationVisibleForTests,
+                "Unlocking a contradiction should show a journal notification.");
+
+            float startedAt = Time.realtimeSinceStartup;
+            while (!root.UI.Game.NotificationTextForTests.Contains("Противоречия"))
+            {
+                if (Time.realtimeSinceStartup - startedAt > 14f)
+                {
+                    Assert.Fail("Contradiction notification did not appear in the queue.");
+                }
+
+                yield return null;
+            }
+
+            Assert.IsTrue(root.UI.Game.NotificationVisibleForTests,
+                "Contradiction notification should be visible.");
+            yield return Capture("32_Contradiction_Notification");
+
+            root.UI.Game.HideNotification();
+        }
+
         [Test]
         public void GameAssets_AreAssigned()
         {
@@ -688,7 +772,7 @@ namespace BestJam.Tests
             panelSettings.targetTexture = renderTexture;
             panelSettings.clearColor = true;
             panelSettings.colorClearValue = new Color(0.024f, 0.035f, 0.055f, 1f);
-            panelSettings.scale = 1f;
+            panelSettings.scale = 1.125f;
 
             // Let fades and layout settle before capturing.
             yield return new WaitForSecondsRealtime(0.4f);

@@ -368,7 +368,7 @@ namespace BestJam.EditorTools
             uiSerialized.FindProperty("loadingTemplate").objectReferenceValue = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(LoadingUxmlPath);
             uiSerialized.FindProperty("pixelFont").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Font>(FontPath);
             uiSerialized.FindProperty("titleFont").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Font>(TitleFontPath);
-            uiSerialized.FindProperty("referenceHeight").intValue = 1080;
+            uiSerialized.FindProperty("referenceHeight").intValue = 960;
             uiSerialized.FindProperty("maxPixelScale").intValue = 8;
             uiSerialized.ApplyModifiedPropertiesWithoutUndo();
 

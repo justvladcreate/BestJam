@@ -325,21 +325,16 @@ namespace BestJam.Game
             PlayLines(GameContent.IntroLines, () =>
             {
                 SetLocation("hallway");
-                PlaySfx("SFX_02");
-                PlayVoice("VO_01");
-                PlayLines(GameContent.AssistantLines, () =>
+                PlaySfx("SFX_03");
+                state.IntroCompleted = true;
+                SetLocation("living");
+                PlaySfx("SFX_04");
+                PlayLines(GameContent.LivingSceneLines, () =>
                 {
-                    state.IntroCompleted = true;
-                    SetLocation("living");
-                    PlaySfx("SFX_04");
-                    PlaySfx("SFX_26");
-                    PlayLines(GameContent.LivingSceneLines, () =>
+                    screen.ShowTutorial(() =>
                     {
-                        screen.ShowTutorial(() =>
-                        {
-                            tutorialCompleted = true;
-                            MaybeShowLocationThought("living");
-                        });
+                        tutorialCompleted = true;
+                        MaybeShowLocationThought("living");
                     });
                 });
             });
@@ -366,6 +361,9 @@ namespace BestJam.Game
                     SetLocation("storage");
                     screen.SetJournalEnabled(true);
                     PlayMusic("MUS_02");
+                    screen.ShowNotification("ЖУРНАЛ ДЕЛА ОТКРЫТ",
+                        "Улики, показания и противоречия теперь собраны в журнале. Кнопка «ЖУРНАЛ» — вверху справа.",
+                        "journal");
                 });
             });
         }
@@ -439,6 +437,7 @@ namespace BestJam.Game
             }
 
             bool addedClue = false;
+            HashSet<string> contradictionsBefore = CollectAvailableContradictions();
             if (!string.IsNullOrEmpty(hotspot.ClueId) && !state.HasClue(hotspot.ClueId))
             {
                 state.AddClue(hotspot.ClueId);
@@ -456,6 +455,7 @@ namespace BestJam.Game
                     screen.ShowClueReveal(GameContent.GetClue(hotspot.ClueId), () =>
                     {
                         screen.SetLocation(location, state);
+                        NotifyNewContradictions(contradictionsBefore);
                     });
                 }
                 else
@@ -546,18 +546,40 @@ namespace BestJam.Game
 
             PlayLines(topicLines.ToArray(), () =>
             {
+                int stageBefore = state.InvestigationStage;
+                HashSet<string> contradictionsBefore = CollectAvailableContradictions();
                 HashSet<string> availableBefore = CollectAvailableTopics();
                 state.MarkTopic(currentCharacter.Id, topic.Id);
+
+                if (GameContent.AreMainTopicsAsked(state, currentCharacter.Id))
+                {
+                    state.SetInterviewed(currentCharacter.Id, true);
+                }
+
                 HashSet<string> availableAfter = CollectAvailableTopics();
+                HashSet<string> contradictionsAfter = CollectAvailableContradictions();
 
                 if (HasNewlyAvailableTopic(availableBefore, availableAfter))
                 {
                     PlaySfx("SFX_16");
                 }
 
-                if (GameContent.AreMainTopicsAsked(state, currentCharacter.Id))
+                if (stageBefore == 1 && state.InvestigationStage >= 2)
                 {
-                    state.SetInterviewed(currentCharacter.Id, true);
+                    screen.ShowNotification("РАССЛЕДОВАНИЕ ПРОДВИНУЛОСЬ",
+                        "Свидетели больше не будут повторять одно и то же. Вернитесь к тем, кого уже допросили, и задайте новые вопросы.",
+                        "journal");
+                }
+
+                NotifyNewContradictions(contradictionsBefore, contradictionsAfter);
+
+                List<string> newTopics = CollectNewTopicHints(availableBefore, availableAfter);
+                if (newTopics.Count > 0)
+                {
+                    string topicText = newTopics.Count == 1
+                        ? newTopics[0] + ". Вернитесь к разговору и задайте этот вопрос."
+                        : string.Join("; ", newTopics.ToArray()) + ". Эти вопросы теперь доступны в разговорах.";
+                    screen.ShowNotification("НОВЫЙ ВОПРОС", topicText, "people");
                 }
 
                 LocationDefinition location = GameContent.GetLocation(state.CurrentLocationId);
@@ -846,6 +868,88 @@ namespace BestJam.Game
             }
 
             return false;
+        }
+
+        private List<string> CollectNewTopicHints(HashSet<string> before, HashSet<string> after)
+        {
+            var hints = new List<string>();
+
+            for (int c = 0; c < GameContent.Characters.Length; c++)
+            {
+                CharacterDefinition character = GameContent.Characters[c];
+                CharacterTopic[] topics = GameContent.GetTopics(character.Id);
+
+                for (int t = 0; t < topics.Length; t++)
+                {
+                    string key = character.Id + ":" + topics[t].Id;
+                    if (after.Contains(key) && !before.Contains(key))
+                    {
+                        hints.Add(character.Name + ": «" + topics[t].Label + "»");
+                    }
+                }
+            }
+
+            return hints;
+        }
+
+        private HashSet<string> CollectAvailableContradictions()
+        {
+            var available = new HashSet<string>();
+
+            for (int i = 0; i < GameContent.Contradictions.Length; i++)
+            {
+                ContradictionDefinition contradiction = GameContent.Contradictions[i];
+                if (IsContradictionAvailable(contradiction))
+                {
+                    available.Add(contradiction.Id);
+                }
+            }
+
+            return available;
+        }
+
+        private bool IsContradictionAvailable(ContradictionDefinition contradiction)
+        {
+            if (state.HasContradiction(contradiction.Id)) return false;
+            if (!state.HasClue(contradiction.RequiresClueId)) return false;
+            if (!string.IsNullOrEmpty(contradiction.RequiresSecondClueId) &&
+                !state.HasClue(contradiction.RequiresSecondClueId)) return false;
+            if (!string.IsNullOrEmpty(contradiction.RequiresCharacterId) &&
+                !state.IsInterviewed(contradiction.RequiresCharacterId)) return false;
+            if (!string.IsNullOrEmpty(contradiction.RequiresTopicId) &&
+                !state.HasTopic(contradiction.RequiresCharacterId, contradiction.RequiresTopicId)) return false;
+            return true;
+        }
+
+        private void NotifyNewContradictions(HashSet<string> before)
+        {
+            NotifyNewContradictions(before, CollectAvailableContradictions());
+        }
+
+        private void NotifyNewContradictions(HashSet<string> before, HashSet<string> after)
+        {
+            if (after == null || after.Count == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < GameContent.Contradictions.Length; i++)
+            {
+                ContradictionDefinition contradiction = GameContent.Contradictions[i];
+                if (!after.Contains(contradiction.Id))
+                {
+                    continue;
+                }
+
+                if (before != null && before.Contains(contradiction.Id))
+                {
+                    continue;
+                }
+
+                screen.ShowNotification("ПРОТИВОРЕЧИЕ В ПОКАЗАНИЯХ",
+                    contradiction.Fact + " Откройте журнал → «Противоречия».",
+                    "verdict");
+            }
         }
 
         private void MaybeShowLocationThought(string locationId)

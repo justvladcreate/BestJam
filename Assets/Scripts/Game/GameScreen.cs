@@ -96,6 +96,22 @@ namespace BestJam.Game
         private readonly Label evidenceHint;
         private readonly ScrollView evidenceList;
         private readonly Button evidenceBack;
+        private readonly VisualElement notificationToast;
+        private readonly VisualElement notificationIcon;
+        private readonly Label notificationTitle;
+        private readonly Label notificationText;
+
+        private int notificationVersion;
+        private bool notificationActive;
+        private bool notificationVisible;
+        private readonly Queue<NotificationItem> notificationQueue = new Queue<NotificationItem>();
+
+        private sealed class NotificationItem
+        {
+            public string Title;
+            public string Text;
+            public string IconId;
+        }
 
         private Action tutorialFinished;
         private Action clueRevealFinished;
@@ -185,6 +201,10 @@ namespace BestJam.Game
             evidenceHint = Root.Q<Label>("evidence-hint");
             evidenceList = Root.Q<ScrollView>("evidence-list");
             evidenceBack = Root.Q<Button>("evidence-back");
+            notificationToast = Root.Q<VisualElement>("notification-toast");
+            notificationIcon = Root.Q<VisualElement>("notification-icon");
+            notificationTitle = Root.Q<Label>("notification-title");
+            notificationText = Root.Q<Label>("notification-text");
 
             if (backgroundImage != null)
             {
@@ -344,6 +364,7 @@ namespace BestJam.Game
             dialogueOpen = true;
             ShowDialoguePanel();
             if (dialoguePanel != null) dialoguePanel.style.height = 220f;
+            if (actorStage != null) actorStage.style.bottom = 238f;
             SetDialogueSpeaker(line.Speaker);
             SetDialogueText(line.Text);
             ApplyPortrait(line.CharacterId, line.Expression);
@@ -366,6 +387,7 @@ namespace BestJam.Game
             dialogueOpen = true;
             ShowDialoguePanel();
             if (dialoguePanel != null) dialoguePanel.style.height = 280f;
+            if (actorStage != null) actorStage.style.bottom = 298f;
             SetDialogueSpeaker(speaker);
             SetDialogueText(prompt);
             ApplyPortrait("detective", "neutral");
@@ -413,6 +435,7 @@ namespace BestJam.Game
             if (dialoguePanel != null) dialoguePanel.style.display = DisplayStyle.None;
             if (dialogueChoices != null) dialogueChoices.Clear();
             if (actorStage != null) actorStage.style.display = DisplayStyle.None;
+            if (thoughtLabel != null) thoughtLabel.style.display = DisplayStyle.None;
 
             if (hotspotPanel != null && hotspotList != null)
             {
@@ -595,6 +618,7 @@ namespace BestJam.Game
         private void ShowDialoguePanel()
         {
             if (dialoguePanel != null) dialoguePanel.style.display = DisplayStyle.Flex;
+            if (thoughtLabel != null) thoughtLabel.style.display = DisplayStyle.None;
             if (hotspotPanel != null) hotspotPanel.style.display = DisplayStyle.None;
             if (characterPanel != null) characterPanel.style.display = DisplayStyle.None;
             if (journalButton != null)
@@ -1307,6 +1331,11 @@ namespace BestJam.Game
             {
                 Rect rect = target.worldBound;
 
+                if (tutorialStepIndex == 0)
+                {
+                    rect = new Rect(0f, 0f, Root.worldBound.width, 58f);
+                }
+
                 if (tutorialStepIndex == 2 && (rect.width < 2f || rect.height < 2f))
                 {
                     const float panelWidth = 340f;
@@ -1373,7 +1402,7 @@ namespace BestJam.Game
                     y = target.yMax + gap;
                     break;
                 default:
-                    x = target.x;
+                    x = 24f;
                     y = target.yMax + gap;
                     break;
             }
@@ -1685,6 +1714,11 @@ namespace BestJam.Game
             if (evidenceOverlay != null) evidenceOverlay.style.display = DisplayStyle.None;
         }
 
+        public void CloseClueRevealForTests()
+        {
+            CloseClueReveal();
+        }
+
         public void ShowThought(string text)
         {
             if (thoughtLabel == null || string.IsNullOrEmpty(text))
@@ -1698,6 +1732,96 @@ namespace BestJam.Game
             Root.schedule.Execute(() => FadeOut(thoughtLabel, 0.35f, () => thoughtLabel.style.display = DisplayStyle.None))
                 .StartingIn(2600);
         }
+
+        public void ShowNotification(string title, string text, string iconId = "clue")
+        {
+            if (notificationToast == null || string.IsNullOrEmpty(text))
+            {
+                return;
+            }
+
+            if (notificationActive)
+            {
+                notificationQueue.Enqueue(new NotificationItem
+                {
+                    Title = title,
+                    Text = text,
+                    IconId = iconId
+                });
+                return;
+            }
+
+            notificationActive = true;
+            PresentNotification(title, text, iconId);
+        }
+
+        private void PresentNotification(string title, string text, string iconId)
+        {
+            notificationVersion++;
+            int version = notificationVersion;
+
+            if (notificationIcon != null)
+            {
+                notificationIcon.Clear();
+                notificationIcon.Add(CssIcons.Create(string.IsNullOrEmpty(iconId) ? "clue" : iconId));
+            }
+
+            if (notificationTitle != null) notificationTitle.text = title ?? string.Empty;
+            if (notificationText != null) notificationText.text = text;
+
+            notificationToast.style.display = DisplayStyle.Flex;
+            notificationVisible = true;
+            FadeIn(notificationToast, 0.18f);
+
+            float visibleSeconds = Mathf.Clamp(3.6f + text.Length * 0.035f, 3.6f, 9f);
+
+            Root.schedule.Execute(() =>
+            {
+                if (version != notificationVersion)
+                {
+                    return;
+                }
+
+                FadeOut(notificationToast, 0.3f, () =>
+                {
+                    if (version != notificationVersion)
+                    {
+                        return;
+                    }
+
+                    notificationToast.style.opacity = 0f;
+                    notificationToast.style.display = DisplayStyle.None;
+                    notificationVisible = false;
+                    notificationActive = false;
+
+                    if (notificationQueue.Count > 0)
+                    {
+                        NotificationItem next = notificationQueue.Dequeue();
+                        notificationActive = true;
+                        PresentNotification(next.Title, next.Text, next.IconId);
+                    }
+                });
+            }).StartingIn(Mathf.RoundToInt(visibleSeconds * 1000f));
+        }
+
+        public void HideNotification()
+        {
+            notificationVersion++;
+            notificationActive = false;
+            notificationVisible = false;
+            notificationQueue.Clear();
+            if (notificationToast == null)
+            {
+                return;
+            }
+
+            notificationToast.style.opacity = 0f;
+            notificationToast.style.display = DisplayStyle.None;
+        }
+
+        public bool NotificationVisibleForTests => notificationVisible;
+
+        public string NotificationTextForTests => notificationText != null ? notificationText.text : string.Empty;
 
         private static void FadeIn(VisualElement element, float duration)
         {
@@ -1742,6 +1866,7 @@ namespace BestJam.Game
             HideTutorial();
             HideClueReveal();
             HideEvidence();
+            HideNotification();
             if (thoughtLabel != null) thoughtLabel.style.display = DisplayStyle.None;
         }
 

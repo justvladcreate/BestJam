@@ -26,8 +26,8 @@ namespace BestJam.UI
         [Header("UI Fonts")]
         [SerializeField] private Font pixelFont;
         [SerializeField] private Font titleFont;
-        [Tooltip("UI is scaled by whole numbers so pixel art never becomes blurry.")]
-        [SerializeField] private int referenceHeight = 1080;
+        [Tooltip("UI is scaled relative to this reference height; fractional scales are allowed for readable text.")]
+        [SerializeField] private int referenceHeight = 960;
         [SerializeField] private int maxPixelScale = 8;
 
         public event Action PlayRequested;
@@ -247,8 +247,8 @@ namespace BestJam.UI
                 return;
             }
 
-            int scale = Mathf.FloorToInt(Screen.height / (float)referenceHeight);
-            scale = Mathf.Clamp(scale, 1, Mathf.Max(1, maxPixelScale));
+            float scale = Screen.height / (float)referenceHeight;
+            scale = Mathf.Clamp(scale, 1f, Mathf.Max(1f, maxPixelScale));
 
             if (!Mathf.Approximately(panelSettings.scale, scale))
             {

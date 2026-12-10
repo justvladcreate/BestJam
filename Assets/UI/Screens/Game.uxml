@@ -132,6 +132,14 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <ui:VisualElement name="notification-toast" class="notification-toast" picking-mode="Ignore">
+            <ui:VisualElement name="notification-icon" class="notification-icon" />
+            <ui:VisualElement class="notification-content">
+                <ui:Label name="notification-title" class="notification-title" />
+                <ui:Label name="notification-text" class="notification-text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
         <ui:VisualElement name="tutorial-overlay" class="screen tutorial-overlay">
             <ui:VisualElement name="tutorial-mask-top" class="tutorial-mask" />
             <ui:VisualElement name="tutorial-mask-left" class="tutorial-mask" />
