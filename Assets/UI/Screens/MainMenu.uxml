@@ -17,6 +17,6 @@
         </ui:VisualElement>
 
         <ui:Label text="WASD / СТРЕЛКИ - ВЫБОР    ENTER - ОК    ESC - ПАУЗА" class="hint menu-hint" />
-        <ui:Label text="v1.2.3" class="hint menu-version" />
+        <ui:Label text="v1.2.4" class="hint menu-version" />
     </ui:VisualElement>
 </ui:UXML>

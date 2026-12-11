@@ -398,7 +398,7 @@ namespace BestJam.Game
                     screen.SetJournalEnabled(true);
                     PlayMusic("MUS_02");
                     screen.ShowNotification("ДЕЛО ЗАФИКСИРОВАНО",
-                        "Тело и место преступления добавлены в журнал. Дальше — улики, показания и противоречия.",
+                        "Тело и место преступления добавлены в журнал.",
                         "journal");
                 });
             });
