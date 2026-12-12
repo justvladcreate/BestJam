@@ -619,12 +619,21 @@ namespace BestJam.Game
                 return;
             }
 
-            if (GameContent.CanOpenStorage(state))
+            if (GameContent.CanRequestStorageKey(state))
             {
                 state.AddFact("service_door_ready");
                 PlayLines(new[]
                 {
-                    new DialogueLine("Вы", "Замок служебный. Похоже, Елена может открыть его своим мастер-ключом.", "detective", "thoughtful")
+                    new DialogueLine("Вы", "Замок служебный. У Елены есть мастер-ключ. Нужно попросить его.", "detective", "thoughtful")
+                }, null);
+                return;
+            }
+
+            if (GameContent.CanOpenStorage(state))
+            {
+                PlayLines(new[]
+                {
+                    new DialogueLine("Вы", "Замок служебный. В журнале ключей должна быть запись о мастер-ключе.", "detective", "thoughtful")
                 }, null);
                 return;
             }
@@ -872,7 +881,8 @@ namespace BestJam.Game
                 state.RecordActChanged(GameAct.Act2);
             }
 
-            state.AddFact("storage_access_open", "elena_door", SourceType.WitnessTestimony);
+            state.AddFact("master_key_handed_to_detective", "elena_door", SourceType.Admission);
+            state.AddFact("storage_access_open", "elena_door", SourceType.Admission);
             currentCharacter = null;
             screen.SetInterrogationMode(false);
             screen.HideDialogue();
@@ -880,7 +890,7 @@ namespace BestJam.Game
             SetLocation("storage");
             PlayMusic("MUS_02");
             screen.SetJournalEnabled(state.JournalUnlocked);
-            screen.ShowThought("Елена открыла служебную дверь и осталась у входа. Внутри темно и тесно.");
+            screen.ShowThought("Я открываю служебную дверь мастер-ключом, который отдала Елена. Внутри темно и тесно.");
         }
 
         private void ShowEvidenceChoices()

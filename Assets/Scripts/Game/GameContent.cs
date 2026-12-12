@@ -398,21 +398,19 @@ namespace BestJam.Game
             new CharacterTopic
             {
                 Id = StorageDoorTopicId,
-                Label = "Откройте служебную дверь",
+                Label = "Мастер-ключ от служебной двери",
                 Speaker = "Елена",
                 HiddenUntilUnlocked = true,
                 IsOptional = true,
                 EffectId = "open_storage",
-                UnlockHint = "След у служебной двери и показания жильцов дают основание попросить Елену открыть подсобку.",
-                Summary = "Елена нехотя открывает служебную дверь своим мастер-ключом и не передаёт ключ детективу.",
-                Lines = new[]
+                UnlockHint = "У Елены мастер-ключ от служебной двери. Спросите его.",
+                Summary = "Елена спокойно отдаёт мастер-ключ. Служебная дверь открыта.",
+                EstablishesContradictionId = "elena_key",
+                EstablishesRequiresClaimId = "elena_key_denial",
+                DialogueLines = new[]
                 {
-                    "Хорошо. Я открою. Но там обычная подсобка, больше ничего.",
-                    "Ключ останется у меня. Я не отдаю его посторонним."
-                },
-                BlockedLines = new[]
-                {
-                    "Там хозяйственная часть. Сейчас нет причины туда заходить."
+                    Line("Детектив", "У вас мастер-ключ от служебной двери. Он мне нужен — след ведёт в подсобку."),
+                    Line("Елена", "Да, конечно. Вот ключ.")
                 }
             },
             new CharacterTopic
@@ -1301,6 +1299,39 @@ namespace BestJam.Game
         static GameContent()
         {
             ConfigureJournal();
+            ConfigureContradictionShorts();
+        }
+
+        private static void ConfigureContradictionShorts()
+        {
+            for (int i = 0; i < Contradictions.Length; i++)
+            {
+                ContradictionDefinition contradiction = Contradictions[i];
+                switch (contradiction.Id)
+                {
+                    case "gleb_corridor":
+                        contradiction.JournalShort = "«Не выходил из библиотеки» → Нина видела у коридора";
+                        break;
+                    case "nina_key":
+                        contradiction.JournalShort = "«Не брала ключ» → ключ кабинета выдан ей";
+                        break;
+                    case "nina_note":
+                        contradiction.JournalShort = "«Не поднималась» → пришла по записке в 21:00";
+                        break;
+                    case "pavel_debt":
+                        contradiction.JournalShort = "«Осталась мелочь» → остаток 240 000";
+                        break;
+                    case "pavel_call":
+                        contradiction.JournalShort = "«Елена не звонила» → звонок 21:02, 0:48";
+                        break;
+                    case "elena_key":
+                        contradiction.JournalShort = "«Не брала мастер-ключ» → выдан Е.Р. в 20:39";
+                        break;
+                    default:
+                        contradiction.JournalShort = null;
+                        break;
+                }
+            }
         }
 
         private static void ConfigureJournal()
@@ -1478,6 +1509,58 @@ namespace BestJam.Game
                         topic.JournalTag = "ФИНАНСЫ";
                         break;
                 }
+
+                topic.JournalShort = ShortValue(topic);
+            }
+        }
+
+        private static string ShortValue(CharacterTopic topic)
+        {
+            switch (topic.Id)
+            {
+                case "relationship":
+                    if (topic.Speaker == "Глеб") return "наследство, обида";
+                    if (topic.Speaker == "Елена") return "брак — привычка";
+                    if (topic.Speaker == "Павел") return "работали вместе";
+                    return "мать работала в доме";
+                case "alibi":
+                    if (topic.Speaker == "Глеб") return "библиотека";
+                    if (topic.Speaker == "Елена") return "зимний сад до 21:10";
+                    if (topic.Speaker == "Павел") return "ушёл в 20:10";
+                    return "кухня";
+                case "last":
+                    if (topic.Speaker == "Глеб") return "ссора из-за наследства";
+                    if (topic.Speaker == "Елена") return "ссора перед ужином";
+                    if (topic.Speaker == "Павел") return "долг, разговор о деньгах";
+                    return "принесла чай";
+                case "library": return "слышал шаги, камера";
+                case "inheritance": return "наследство, долги";
+                case "storage": return "был днём, потерял запонку";
+                case "corridor": return "выходил к коридору";
+                case "about_nina_mother":
+                    if (topic.Speaker == "Елена") return "не обсуждает прошлое";
+                    if (topic.Speaker == "Глеб") return "не знал о дочери";
+                    return "замечал резкость";
+                case "about_finance":
+                    return topic.Speaker == "Глеб" ? "Елена распоряжалась деньгами" : "денег от Елены не получал";
+                case "marriage": return "развод, разные комнаты";
+                case "phone": return "адвокат, развод";
+                case "note":
+                    return topic.Speaker == "Нина" ? "записка, 21:00" : "отрицает записку";
+                case "initials": return "Е.Р. — Елена";
+                case "finance": return "переводы — семейные расходы";
+                case "key": return "отрицает мастер-ключ";
+                case "camera": return "аккаунт мог быть общим";
+                case "door": return "отдаёт мастер-ключ";
+                case "debt": return "почти всё вернул";
+                case "tea": return "пил чай в кабинете";
+                case "elena": return "просила подтвердить алиби";
+                case "call": return "не помнит звонок";
+                case "keys": return "брала ключ кабинета";
+                case "cameras": return "перебои с электричеством";
+                case "mother": return "обязательства хозяина";
+                case "confirm_pavel": return "ушёл до девяти";
+                default: return topic.Summary;
             }
         }
 
@@ -1587,6 +1670,12 @@ namespace BestJam.Game
                    state.FullInterviewCount >= 3;
         }
 
+        public static bool CanRequestStorageKey(GameState state)
+        {
+            return CanOpenStorage(state) &&
+                   state.HasTopic("elena", "key");
+        }
+
         public static bool IsTopicAvailable(GameState state, string characterId, CharacterTopic topic)
         {
             if (topic == null || state == null)
@@ -1598,7 +1687,7 @@ namespace BestJam.Game
             // she refuses until the three Act I conditions are met.
             if (characterId == "elena" && topic.Id == StorageDoorTopicId)
             {
-                return state.CurrentAct >= GameAct.Act1 && !state.ServiceDoorOpened;
+                return CanRequestStorageKey(state);
             }
 
             // GDD M9: late Nina topic, after body, relationship, note, keys and Challenged.
@@ -2253,7 +2342,11 @@ namespace BestJam.Game
             }
 
             string keyLine;
-            if (state != null && state.HasClue("CL_08") && state.HasFact("elena_initials_confirmed"))
+            if (state != null && state.HasFact("master_key_handed_to_detective"))
+            {
+                keyLine = "Вы взяли мастер-ключ в 20:39 и отдали его мне только после того, как я попросил. В 20:50 он был у вас.";
+            }
+            else if (state != null && state.HasClue("CL_08") && state.HasFact("elena_initials_confirmed"))
             {
                 keyLine = "У Нины был ключ от кабинета. Но служебная дверь открывается только мастер-ключом. В журнале он записан за вами.";
             }

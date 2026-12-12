@@ -691,10 +691,15 @@ namespace BestJam.Tests
             yield return null;
             yield return AdvanceUntilChoices(session);
 
+            session.State.AddClue("CL_08");
+            session.PlayTopicForTests("elena", "key");
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+
             session.PlayTopicForTests("elena", GameContent.StorageDoorTopicId);
             yield return null;
             yield return AdvanceUntilChoices(session);
-            Assert.AreEqual("storage", session.State.CurrentLocationId, "Elena's door topic should lead to storage.");
+            Assert.AreEqual("storage", session.State.CurrentLocationId, "Elena's key topic should lead to storage.");
 
             session.InspectForTests("storage_hangers");
             yield return null;
@@ -731,7 +736,7 @@ namespace BestJam.Tests
         }
 
         [UnityTest]
-        public IEnumerator Game_DoorRefusalBeforeActOne()
+        public IEnumerator Game_DoorVariantHiddenBeforeReason()
         {
             AppRoot root = AppRoot.Instance;
             root.StartGame();
@@ -744,16 +749,10 @@ namespace BestJam.Tests
             session.StartInvestigationForTests();
             yield return null;
 
-            session.PlayTopicForTests("elena", GameContent.StorageDoorTopicId);
-            yield return null;
-            yield return AdvanceUntilChoices(session);
-
-            Assert.IsFalse(session.State.ServiceDoorOpened,
-                "Elena must not open the service door before Act I conditions.");
-            Assert.AreEqual("office", session.State.CurrentLocationId,
-                "The refusal must not move the detective into the storage.");
-            Assert.IsFalse(session.State.HasTopic("elena", GameContent.StorageDoorTopicId),
-                "A refusal is not a completed testimony and must not be marked as asked.");
+            Assert.IsFalse(session.IsTopicAvailableForTests("elena", GameContent.StorageDoorTopicId),
+                "The key request must not appear before the detective knows about the master key.");
+            Assert.IsFalse(session.State.ServiceDoorOpened);
+            Assert.AreEqual("office", session.State.CurrentLocationId);
         }
 
         [UnityTest]
@@ -914,8 +913,8 @@ namespace BestJam.Tests
             CharacterTopic door = GameContent.GetTopic("elena", GameContent.StorageDoorTopicId);
             Assert.IsNotNull(door, "Elena's door topic must exist.");
             Assert.IsFalse(GameContent.CanOpenStorage(state), "Door must stay locked before three full interviews.");
-            Assert.IsTrue(GameContent.IsTopicAvailable(state, "elena", door),
-                "Elena can be asked about the door from Act I; she refuses until conditions are met.");
+            Assert.IsFalse(GameContent.IsTopicAvailable(state, "elena", door),
+                "The key request must stay hidden until the detective knows about the master key.");
 
             for (int c = 0; c < 3; c++)
             {
@@ -928,8 +927,16 @@ namespace BestJam.Tests
                 state.SetInterviewed(character.Id, true);
             }
 
-            Assert.IsTrue(GameContent.CanOpenStorage(state), "Three full interviews, CL_01 and door inspection must unlock access.");
-            Assert.IsTrue(GameContent.IsTopicAvailable(state, "elena", door), "Elena must offer to open the door.");
+            Assert.IsTrue(GameContent.CanOpenStorage(state), "Three full interviews, CL_01 and door inspection must unlock base access.");
+            Assert.IsFalse(GameContent.IsTopicAvailable(state, "elena", door),
+                "Base access is not enough: the detective must first ask about the master key.");
+
+            state.AddClue("CL_08");
+            state.AddFact("elena_initials_confirmed", "test", SourceType.System);
+            state.MarkTopic("elena", "key");
+            Assert.IsTrue(GameContent.CanRequestStorageKey(state));
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "elena", door),
+                "After the key question, Elena must offer the master key.");
         }
 
         [Test]

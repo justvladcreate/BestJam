@@ -125,7 +125,6 @@ namespace BestJam.Game
         private int tutorialStepIndex;
         private bool tutorialActive;
         private bool characterPanelWasHidden;
-        private string testimonyFilter = "all";
         private readonly HashSet<string> expandedTestimonyCharacters = new HashSet<string>();
         private readonly HashSet<string> expandedTestimonyEntries = new HashSet<string>();
         private readonly HashSet<string> expandedTestimonyReactions = new HashSet<string>();
@@ -1051,8 +1050,6 @@ namespace BestJam.Game
 
         private void BuildTestimony()
         {
-            BuildTestimonyFilters();
-
             bool anyCharacter = false;
             for (int i = 0; i < GameContent.Characters.Length; i++)
             {
@@ -1060,7 +1057,7 @@ namespace BestJam.Game
                 List<TestimonyEntry> entries = CollectTestimonyEntries(character);
                 bool hasReactions = CountPresentedReactions(character) > 0;
 
-                if (entries.Count == 0 && !(testimonyFilter == "all" && hasReactions))
+                if (entries.Count == 0 && !hasReactions)
                 {
                     continue;
                 }
@@ -1071,36 +1068,8 @@ namespace BestJam.Game
 
             if (!anyCharacter)
             {
-                journalContent.Add(CreateHint(testimonyFilter == "important"
-                    ? "Важных показаний пока нет. Откройте все, чтобы увидеть детали."
-                    : "Показаний пока нет."));
+                journalContent.Add(CreateHint("Показаний пока нет."));
             }
-        }
-
-        private void BuildTestimonyFilters()
-        {
-            var row = new VisualElement();
-            row.AddToClassList("testimony-filters");
-            AddTestimonyFilter(row, "all", "ВСЕ");
-            AddTestimonyFilter(row, "important", "ТОЛЬКО ВАЖНОЕ");
-            AddTestimonyFilter(row, "contradictions", "ПРОТИВОРЕЧИЯ");
-            journalContent.Add(row);
-        }
-
-        private void AddTestimonyFilter(VisualElement row, string filterId, string label)
-        {
-            var button = new Button(() =>
-            {
-                testimonyFilter = filterId;
-                RebuildJournalContent();
-            })
-            {
-                text = label
-            };
-            button.AddToClassList("pixel-button");
-            button.AddToClassList("testimony-filter");
-            button.EnableInClassList("testimony-filter--active", testimonyFilter == filterId);
-            row.Add(button);
         }
 
         private List<TestimonyEntry> CollectTestimonyEntries(CharacterDefinition character)
@@ -1119,16 +1088,6 @@ namespace BestJam.Game
                 string contradictionTitle;
                 bool contradiction = TryGetContradictionForTopic(character.Id, topic, out contradictionTitle);
                 bool important = topic.JournalImportant || contradiction || !string.IsNullOrEmpty(topic.ClaimId);
-
-                if (testimonyFilter == "important" && !important)
-                {
-                    continue;
-                }
-
-                if (testimonyFilter == "contradictions" && !contradiction)
-                {
-                    continue;
-                }
 
                 entries.Add(new TestimonyEntry
                 {
@@ -1200,13 +1159,18 @@ namespace BestJam.Game
                 ToggleTestimonyCharacter(character.Id);
             })
             {
-                text = character.Name + "  ·  " + character.Role + "  ·  " +
-                       GameContent.GetDossierStatus(state, character) + "  ·  " + entries.Count
+                text = character.Name + "  ·  " + GameContent.GetDossierStatus(state, character)
             };
             header.AddToClassList("pixel-button");
             header.AddToClassList("testimony-header");
             header.EnableInClassList("testimony-header--expanded", expanded);
             card.Add(header);
+
+            List<ContradictionDefinition> conflicts = CollectTestimonyConflicts(character);
+            for (int i = 0; i < conflicts.Count; i++)
+            {
+                card.Add(BuildTestimonyConflictRow(conflicts[i]));
+            }
 
             int visibleCount = expanded ? entries.Count : Mathf.Min(3, entries.Count);
             for (int i = 0; i < visibleCount; i++)
@@ -1225,12 +1189,47 @@ namespace BestJam.Game
                 card.Add(more);
             }
 
-            if (testimonyFilter == "all" && hasReactions)
+            if (hasReactions)
             {
                 card.Add(BuildTestimonyReactions(character));
             }
 
             journalContent.Add(card);
+        }
+
+        private List<ContradictionDefinition> CollectTestimonyConflicts(CharacterDefinition character)
+        {
+            var result = new List<ContradictionDefinition>();
+            for (int i = 0; i < GameContent.Contradictions.Length; i++)
+            {
+                ContradictionDefinition contradiction = GameContent.Contradictions[i];
+                if (contradiction.Kind == ContradictionKind.Strict &&
+                    contradiction.ClaimCharacterId == character.Id &&
+                    state.HasEstablishedContradiction(contradiction.Id))
+                {
+                    result.Add(contradiction);
+                }
+            }
+
+            return result;
+        }
+
+        private VisualElement BuildTestimonyConflictRow(ContradictionDefinition contradiction)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("testimony-conflict");
+
+            var mark = new Label("!");
+            mark.AddToClassList("testimony-conflict-mark");
+            row.Add(mark);
+
+            var text = new Label(string.IsNullOrEmpty(contradiction.JournalShort)
+                ? contradiction.JournalTitle
+                : contradiction.JournalShort);
+            text.AddToClassList("testimony-conflict-text");
+            row.Add(text);
+
+            return row;
         }
 
         private VisualElement BuildTestimonyEntry(CharacterDefinition character, TestimonyEntry entry)
@@ -1258,24 +1257,16 @@ namespace BestJam.Game
             tag.AddToClassList("testimony-tag");
             row.Add(tag);
 
-            var summary = new Label(Truncate(entry.Topic.Summary, 90));
+            string shortText = string.IsNullOrEmpty(entry.Topic.JournalShort)
+                ? Truncate(entry.Topic.Summary, 90)
+                : entry.Topic.JournalShort;
+            var summary = new Label(Truncate(shortText, 90));
             summary.AddToClassList("testimony-summary");
             row.Add(summary);
 
-            var type = new Label(entry.Topic.JournalType);
-            type.AddToClassList("testimony-type");
-            row.Add(type);
-
-            var source = new Label(entry.Topic.JournalSource);
-            source.AddToClassList("testimony-source");
-            row.Add(source);
-
-            if (entry.Contradiction)
-            {
-                var badge = new Label("ПРОТИВОРЕЧИЕ");
-                badge.AddToClassList("testimony-contradiction");
-                row.Add(badge);
-            }
+            var chevron = new Label("›");
+            chevron.AddToClassList("testimony-chevron");
+            row.Add(chevron);
 
             var container = new VisualElement();
             container.AddToClassList("testimony-entry-wrap");

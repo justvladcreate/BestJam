@@ -112,6 +112,7 @@ namespace BestJam.Game
         public bool IsOptional;
         public string EffectId;
         public string JournalTag;
+        public string JournalShort;
         public string JournalType;
         public string JournalSource;
         public bool JournalImportant;
@@ -256,6 +257,7 @@ namespace BestJam.Game
         public bool RequiresBodyFound;
         public string[] RequiredFactIds;
         public string JournalTitle;
+        public string JournalShort;
     }
 
     public readonly struct DialogueLine
