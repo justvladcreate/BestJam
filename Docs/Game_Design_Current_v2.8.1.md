@@ -1,7 +1,7 @@
-# «Последний гость» — текущая реализация 2.8.0
+# «Последний гость» — текущая реализация 2.8.1
 
 Источник истины по канону и требованиям: GDD v2.8, приложение M.
-Эта заметка фиксирует, что именно реализовано в коде после переработки 1.2.4 → 2.8.0.
+Эта заметка фиксирует, что именно реализовано в коде после переработки 1.2.4 → 2.8.1.
 
 ## 1. Канон
 
@@ -50,6 +50,28 @@
 - `CurrentAct`, `BodyPhase`, `ServiceDoorOpened`.
 
 Сильные `CodaStage2`-реплики не запускаются по глобальному `BodyFound`. У них есть локальные условия: `Coda2MinStage`, `Coda2RequiredContradictionId`, `Coda2RequiredTopicId`, `Coda2RequiredClueId`, `Coda2RequiredFactId`.
+
+## 3.1. Событийный движок
+
+Новый отдельный слой: `Assets/Scripts/Game/Knowledge/`.
+
+- `KnowledgeTypes.cs` — `GameEvent`, `FactRecord`, `ClaimRecord`, `StageChange`, `EventResult`, перечисления слоёв/типов событий.
+- `EventStore.cs` — append-only журнал событий с `EventId` и `Sequence`; повторный `EventId` не создаёт дубль.
+- `KnowledgeState.cs` — пять слоёв: `WorldTruth`, `PlayerDiscovery`, `DetectiveKnowledge`, `CharacterKnowledge`, `FilmScriptTruth`; факты, claims, стадии, установленные противоречия, коррекции claims.
+- `EventEngine.cs` — единственный писатель знаний. Обрабатывает события, обновляет факты/claims/стадии/противоречия, возвращает `EventResult`.
+- `KnowledgeSeed.cs` — авторская правда и правда сценария, недоступная детективу до `FinalReveal`.
+
+Поток:
+
+1. `GameSession` публикует событие (`EvidenceDiscovered`, `TopicAsked`, `EvidencePresented`, `BodyDiscovered`, `ContradictionEstablished`, `StageChanged`, `FinalReveal`).
+2. `EventEngine` сохраняет событие в `EventStore`.
+3. Факты добавляются в `PlayerDiscovery` и/или `DetectiveKnowledge`; claims — в `DetectiveKnowledge` и `CharacterKnowledge`.
+4. Стадия меняется только у затронутого персонажа.
+5. `BodyDiscovered` не меняет стадии всех.
+6. `FinalReveal` копирует `WorldTruth`/`FilmScriptTruth` в `DetectiveKnowledge`.
+7. UI и `GameContent` читают факты/claims только через `GameState.HasFact`/`HasClaim`/`GetCharacterStage`.
+
+События содержат `EventId`, `SourceType`, `SourceId`, `ActorId`, `LocationId`, `Act`, `Sequence`, `FactIds`, `ClaimIds`, `VisibilityScopes`. `GameState.AddClue` передаёт `RawFactIds` улики в движок; обнаружение улики не создаёт автоматических выводов.
 
 ## 4. Улики и контекст
 
@@ -146,7 +168,7 @@ UI не переделан:
 
 ## 10. Тесты и сборка
 
-PlayMode-набор: 30 тестов, включая:
+PlayMode-набор: 41 тест, включая:
 
 - акты и отказ Елены до условий;
 - манекен → тело;
@@ -155,6 +177,7 @@ PlayMode-набор: 30 тестов, включая:
 - отсутствие спойлера в досье Нины;
 - контекстные заметки к уликам;
 - позднюю тему `nina:mother`;
+- событийный движок: слои знаний, source/confidence, claims, коррекции claims, стадии, `FinalReveal`, идемпотентность и порядок событий;
 - старые smoke-тесты меню, паузы, журнала, концовок.
 
 Команды:
@@ -165,4 +188,4 @@ Unity.exe -batchmode -quit -projectPath <project> -executeMethod BestJam.EditorT
 Unity.exe -batchmode -quit -projectPath <webgl-temp-project> -executeMethod BestJam.EditorTools.GameBuild.BuildWebGL -logFile BuildWebGL.log
 ```
 
-Версия игрока: **2.8.0**. Сборки: `Builds/Windows`, `Builds/WebGL`; архивы — `Builds/PosledniyGost_Windows.zip` и `Builds/PosledniyGost_WebGL.zip`.
+Версия игрока: **2.8.1**. Сборки: `Builds/Windows`, `Builds/WebGL`; архивы — `Builds/PosledniyGost_Windows.zip` и `Builds/PosledniyGost_WebGL.zip`.

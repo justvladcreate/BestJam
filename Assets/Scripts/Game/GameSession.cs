@@ -53,12 +53,13 @@ namespace BestJam.Game
 
             tutorialCompleted = true;
             state.IntroCompleted = true;
-            state.CurrentAct = GameAct.Act3;
+            state.RecordActChanged(GameAct.Act3);
             state.BodyPhase = BodyState.BodyFound;
             state.ServiceDoorOpened = true;
             state.JournalUnlocked = true;
             state.AddClue("CL_01");
             state.AddClue("CL_02");
+            state.RecordBodyDiscovered();
             SetLocation("office");
             screen.SetJournalEnabled(true);
         }
@@ -73,7 +74,7 @@ namespace BestJam.Game
 
             tutorialCompleted = true;
             state.IntroCompleted = true;
-            state.CurrentAct = GameAct.Act1;
+            state.RecordActChanged(GameAct.Act1);
             state.BodyPhase = BodyState.Hidden;
             state.ServiceDoorOpened = false;
             state.JournalUnlocked = true;
@@ -96,23 +97,21 @@ namespace BestJam.Game
                     }
 
                     state.MarkTopic(character.Id, topic.Id);
-
-                    if (topic.GrantedFactIds != null)
-                    {
-                        for (int f = 0; f < topic.GrantedFactIds.Length; f++)
-                        {
-                            state.AddFact(topic.GrantedFactIds[f]);
-                        }
-                    }
+                    state.RecordTopicAsked(
+                        character.Id,
+                        topic.Id,
+                        topic.ClaimId,
+                        topic.GrantedFactIds,
+                        true);
                 }
 
                 state.RaiseCharacterStage(character.Id, CharacterStage.Challenged);
                 state.SetInterviewed(character.Id, true);
             }
 
-            state.AddFact("nina_note_received");
-            state.AddFact("nina_key_taken");
-            state.AddFact("elena_initials_confirmed");
+            state.AddFact("nina_note_received", "test_setup", SourceType.System);
+            state.AddFact("nina_key_taken", "test_setup", SourceType.System);
+            state.AddFact("elena_initials_confirmed", "test_setup", SourceType.System);
 
             LocationDefinition location = GameContent.GetLocation(state.CurrentLocationId);
             if (location != null)
@@ -425,7 +424,7 @@ namespace BestJam.Game
                         tutorialCompleted = true;
                         if (state.CurrentAct < GameAct.Act1)
                         {
-                            state.CurrentAct = GameAct.Act1;
+                            state.RecordActChanged(GameAct.Act1);
                         }
 
                         MaybeShowLocationThought("living");
@@ -442,11 +441,11 @@ namespace BestJam.Game
             }
 
             state.BodyPhase = BodyState.BodyFound;
-            state.CurrentAct = GameAct.Act3;
+            state.RecordActChanged(GameAct.Act3);
             state.ServiceDoorOpened = true;
             state.JournalUnlocked = true;
             state.AddClue("CL_02");
-            state.AddFact("body_found");
+            state.RecordBodyDiscovered();
             SetLocation("storage");
             PlayMusic("MUS_03");
             PlaySfx("SFX_34");
@@ -730,21 +729,22 @@ namespace BestJam.Game
                 HashSet<string> availableBefore = CollectAvailableTopics();
                 state.MarkTopic(currentCharacter.Id, topic.Id);
 
-                if (topic.GrantedFactIds != null)
-                {
-                    for (int i = 0; i < topic.GrantedFactIds.Length; i++)
-                    {
-                        state.AddFact(topic.GrantedFactIds[i]);
-                    }
-                }
+                state.RecordTopicAsked(
+                    currentCharacter.Id,
+                    topic.Id,
+                    topic.ClaimId,
+                    topic.GrantedFactIds,
+                    topic.IsBaseTopic);
 
-                if (!string.IsNullOrEmpty(topic.ClaimId))
+                if (!string.IsNullOrEmpty(topic.CorrectionClaimId) &&
+                    !string.IsNullOrEmpty(topic.CorrectedClaimId))
                 {
-                    state.AddClaim(currentCharacter.Id, topic.ClaimId);
+                    state.RecordClaimCorrected(
+                        currentCharacter.Id,
+                        topic.CorrectedClaimId,
+                        topic.CorrectionClaimId,
+                        topic.Id);
                 }
-
-                state.RaiseCharacterStage(currentCharacter.Id,
-                    topic.IsBaseTopic ? CharacterStage.Initial : CharacterStage.Challenged);
 
                 if (GameContent.AreMainTopicsAsked(state, currentCharacter.Id))
                 {
@@ -799,10 +799,10 @@ namespace BestJam.Game
             state.ServiceDoorOpened = true;
             if (state.CurrentAct < GameAct.Act2)
             {
-                state.CurrentAct = GameAct.Act2;
+                state.RecordActChanged(GameAct.Act2);
             }
 
-            state.AddFact("storage_access_open");
+            state.AddFact("storage_access_open", "elena_door", SourceType.WitnessTestimony);
             currentCharacter = null;
             screen.SetInterrogationMode(false);
             screen.HideDialogue();
@@ -851,20 +851,14 @@ namespace BestJam.Game
 
             state.MarkCluePresented(currentCharacter.Id, clue.Id, reaction);
 
-            if (response != null)
-            {
-                if (!string.IsNullOrEmpty(response.GrantsFactId))
-                {
-                    state.AddFact(response.GrantsFactId);
-                }
-
-                if (!string.IsNullOrEmpty(response.ClaimId))
-                {
-                    state.AddClaim(currentCharacter.Id, response.ClaimId);
-                }
-
-                state.RaiseCharacterStage(currentCharacter.Id, CharacterStage.Challenged);
-            }
+            state.RecordEvidencePresented(
+                currentCharacter.Id,
+                clue.Id,
+                response != null ? response.ClaimId : null,
+                response != null ? response.GrantsFactId : null,
+                response != null && response.IsCorrection,
+                response != null,
+                clue.SourceType);
 
             if (response == null)
             {
@@ -1010,13 +1004,17 @@ namespace BestJam.Game
 
             state.AccusedSuspectId = accusedId;
             state.GameEnded = true;
-            state.CurrentAct = GameAct.Final;
+            state.RecordActChanged(GameAct.Final);
             running = false;
             screen.SetInterrogationMode(false);
             PlaySfx("SFX_18");
 
             CharacterDefinition accused = GameContent.GetCharacter(accusedId);
             bool correct = accusedId == "elena";
+            if (correct)
+            {
+                state.RecordFinalReveal();
+            }
 
             screen.HideAccusation();
             screen.HideJournal();
@@ -1433,16 +1431,7 @@ namespace BestJam.Game
 
         private void TryEstablishContradiction(ContradictionDefinition contradiction)
         {
-            state.EstablishContradiction(contradiction.Id);
-
-            if (!string.IsNullOrEmpty(contradiction.ClaimCharacterId))
-            {
-                state.RaiseCharacterStage(contradiction.ClaimCharacterId, CharacterStage.Challenged);
-                if (state.BodyFound)
-                {
-                    state.RaiseCharacterStage(contradiction.ClaimCharacterId, CharacterStage.Cornered);
-                }
-            }
+            state.EstablishContradiction(contradiction.Id, contradiction.ClaimCharacterId);
         }
 
         private void NotifyNewContradictions(HashSet<string> before)

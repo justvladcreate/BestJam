@@ -112,6 +112,7 @@ namespace BestJam.Game
                 Label = "Где вы были вечером?",
                 Speaker = "Глеб",
                 IsBaseTopic = true,
+                ClaimId = "gleb_alibi",
                 Summary = "Говорит, что весь вечер был в библиотеке и не выходил из неё.",
                 Lines = new[]
                 {
@@ -223,6 +224,7 @@ namespace BestJam.Game
                 Label = "Где вы были вечером?",
                 Speaker = "Елена",
                 IsBaseTopic = true,
+                ClaimId = "elena_alibi",
                 Summary = "Утверждает, что была в зимнем саду до 21:10; не знала, что именно обнаружит детектив.",
                 Lines = new[]
                 {
@@ -296,6 +298,7 @@ namespace BestJam.Game
                 RequiresClueId = "CL_05",
                 RequiredFactIds = new[] { "nina_note_received" },
                 UnlockHint = "Нина подтвердила, что получила записку и поднялась в кабинет.",
+                ClaimId = "elena_note_denial",
                 Summary = "Отрицает, что писала записку Нине.",
                 Lines = new[]
                 {
@@ -392,6 +395,7 @@ namespace BestJam.Game
                 Label = "Где вы были вечером?",
                 Speaker = "Павел",
                 IsBaseTopic = true,
+                ClaimId = "pavel_call_denial",
                 Summary = "Ушёл около 20:10. Елена позже просила подтвердить, что она была в саду.",
                 Lines = new[]
                 {
@@ -429,6 +433,7 @@ namespace BestJam.Game
                 Speaker = "Павел",
                 UnlockFrom = new[] { "gleb:inheritance" },
                 UnlockHint = "Глеб сказал, что Павел должен Виктору.",
+                ClaimId = "pavel_debt_minimized",
                 Summary = "Признаёт долг, но говорит, что почти всё вернул.",
                 Lines = new[]
                 {
@@ -516,6 +521,7 @@ namespace BestJam.Game
                 Label = "Где вы были вечером?",
                 Speaker = "Нина",
                 IsBaseTopic = true,
+                ClaimId = "nina_alibi",
                 Summary = "Говорит, что была на кухне и не поднималась наверх.",
                 Lines = new[]
                 {
@@ -549,6 +555,9 @@ namespace BestJam.Game
                 Speaker = "Нина",
                 UnlockFrom = new[] { "pavel:last" },
                 UnlockHint = "Павел видел Нину с ключом от кабинета.",
+                ClaimId = "nina_key_denial",
+                CorrectionClaimId = "nina_key_admission",
+                CorrectedClaimId = "nina_key_denial",
                 Summary = "Сначала отрицала, что брала ключ. Потом признала: брала, вернула в 21:08.",
                 Lines = new[]
                 {
@@ -642,12 +651,12 @@ namespace BestJam.Game
             Response("elena", "CL_02", "Елена", "Не показывайте мне это. Пожалуйста."),
             Response("elena", "CL_03", "Елена", "Виктор пил чай вечерами. Павел тоже."),
             Response("elena", "CL_04", "Елена", "На этом месте стояла лошадь. Он её любил."),
-            Response("elena", "CL_05", "Елена", "Записка? Это не мой почерк."),
+            ClaimResponse("elena", "CL_05", "elena_note_denial", "Елена", "Записка? Это не мой почерк."),
             Response("elena", "CL_06", "Елена", "Финансы? Я не занималась его счетами."),
-            StagedResponse("elena", "CL_07", 2, "Елена", "Камеры. Вы опять про камеры. Я не обязана объяснять, кто и что отключал."),
-            Response("elena", "CL_07", "Елена", "Камеры? В доме есть камеры? Я не знала."),
-            StagedResponse("elena", "CL_08", 2, "Елена", "Я уже сказала: мастер-ключ не у меня. Если вы не верите — это ваша проблема."),
-            Response("elena", "CL_08", "Елена", "Мастер-ключ? Я не брала его."),
+            StagedClaimResponse("elena", "CL_07", 2, "elena_camera_denial", "Елена", "Камеры. Вы опять про камеры. Я не обязана объяснять, кто и что отключал."),
+            ClaimResponse("elena", "CL_07", "elena_camera_denial", "Елена", "Камеры? В доме есть камеры? Я не знала."),
+            StagedClaimResponse("elena", "CL_08", 2, "elena_key_denial", "Елена", "Я уже сказала: мастер-ключ не у меня. Если вы не верите — это ваша проблема."),
+            ClaimResponse("elena", "CL_08", "elena_key_denial", "Елена", "Мастер-ключ? Я не брала его."),
             Response("elena", "CL_09", "Елена", "Статуэтка... Её могли взять только свои."),
             UnlockResponse("elena", "CL_10", "Елена", "phone", "Вы читали мои сообщения. Это личное."),
             Response("elena", "CL_11", "Елена", "Павел должен. Это его проблемы."),
@@ -669,7 +678,7 @@ namespace BestJam.Game
             Response("pavel", "CL_11", "Павел", "Расписка. Да, я должен. Я собирался вернуть."),
             Response("pavel", "CL_12", "Павел", "Манекен? Я не смотрел под чехол."),
             Response("pavel", "CL_13", "Павел", "Домовая книга? Елена всё записывает."),
-            UnlockResponse("pavel", "CL_14", "Павел", "call", "Елена звонила? Я... не помню такого."),
+            UnlockClaimResponse("pavel", "CL_14", "pavel_call_denial", "Павел", "call", "Елена звонила? Я... не помню такого."),
 
             Response("nina", "CL_01", "Нина", "Кровь? Я не видела."),
             Response("nina", "CL_02", "Нина", "Он... он не должен был здесь оказаться."),
@@ -690,20 +699,20 @@ namespace BestJam.Game
 
         public static readonly ClueDefinition[] Clues =
         {
-            Clue("CL_01", "След у служебной двери", "У порога служебной двери небольшой тёмно-красный след. Источник следа не установлен.", "office", true, SourceType.PhysicalObservation),
-            Clue("CL_02", "Тело в подсобке", "За передвижными вешалами лежит мужчина; пульс отсутствует, видна травма затылка.", "storage", true, SourceType.PhysicalObservation),
-            Clue("CL_03", "Чашка чая", "Чашка с остывшим чаем на столе; на краю след от губ.", "office", true, SourceType.PhysicalObservation),
-            Clue("CL_04", "Пустое место на столе", "На пыльной столешнице чистый участок с широким основанием; предмет недавно переместили.", "office", true, SourceType.PhysicalObservation),
-            Clue("CL_05", "Записка с счетами", "«Нина. К 21:00 принеси оригиналы счетов. Я проверил суммы. Нам нужно поговорить». Подписи нет; почерк не идентифицирован.", "office", true, SourceType.Document),
-            Clue("CL_06", "Финансовые документы", "Регулярные переводы со счёта Виктора на счёт с инициалами Е.Р. за последние полгода.", "office", true, SourceType.Document),
-            Clue("CL_07", "Журнал видеонаблюдения", "Камера коридора отключена вручную 20:49–21:06; использована учётная запись Е.Р.", "hallway", true, SourceType.Log),
-            Clue("CL_08", "Журнал ключей", "Мастер-ключ служебной подсобки — Е.Р., 20:39; отметки о возврате нет. Отдельный ключ кабинета — Н.Б., 20:47–21:08.", "hallway", true, SourceType.Log),
-            Clue("CL_09", "Бронзовая статуэтка", "Бронзовая лошадь в хозяйственном шкафу; на основании стёрта пыль, в углублении тёмное пятно.", "kitchen", true, SourceType.PhysicalObservation),
-            Clue("CL_10", "Телефон на скамье", "Телефон на скамье; на экране сообщение: «После вечера я всё получу». Видны недавние контакты с адвокатом.", "garden", false, SourceType.PhysicalObservation),
-            Clue("CL_11", "Долговая расписка", "Непогашенный остаток на дату составления: 240 000 рублей. Срок возврата — текущий месяц. Подпись — «П. С.».", "library", false, SourceType.Document),
-            Clue("CL_12", "Манекен в костюме Виктора", "Манекен в костюме Виктора; на манжете запонка с монограммой «Г. Р.».", "storage", true, SourceType.PhysicalObservation),
-            Clue("CL_13", "Домовая книга", "Хозяйственные записи, внизу страниц подписи «Е. Р.».", "living", true, SourceType.Document),
-            Clue("CL_14", "Журнал вызовов", "20:58 — звонок адвокату. 21:02 — исходящий вызов на номер «П. С.»; соединение установлено; длительность 0:48.", "hallway", false, SourceType.Log)
+            Clue("CL_01", "След у служебной двери", "У порога служебной двери небольшой тёмно-красный след. Источник следа не установлен.", "office", true, SourceType.PhysicalObservation, "trace_at_service_door"),
+            Clue("CL_02", "Тело в подсобке", "За передвижными вешалами лежит мужчина; пульс отсутствует, видна травма затылка.", "storage", true, SourceType.PhysicalObservation, "body_in_storage", "body_head_trauma"),
+            Clue("CL_03", "Чашка чая", "Чашка с остывшим чаем на столе; на краю след от губ.", "office", true, SourceType.PhysicalObservation, "cup_on_desk", "cup_lip_mark"),
+            Clue("CL_04", "Пустое место на столе", "На пыльной столешнице чистый участок с широким основанием; предмет недавно переместили.", "office", true, SourceType.PhysicalObservation, "missing_item_outline"),
+            Clue("CL_05", "Записка с счетами", "«Нина. К 21:00 принеси оригиналы счетов. Я проверил суммы. Нам нужно поговорить». Подписи нет; почерк не идентифицирован.", "office", true, SourceType.Document, "note_to_nina_2100", "note_no_signature"),
+            Clue("CL_06", "Финансовые документы", "Регулярные переводы со счёта Виктора на счёт с инициалами Е.Р. за последние полгода.", "office", true, SourceType.Document, "transfers_to_er"),
+            Clue("CL_07", "Журнал видеонаблюдения", "Камера коридора отключена вручную 20:49–21:06; использована учётная запись Е.Р.", "hallway", true, SourceType.Log, "camera_off_2049_2106", "camera_account_er"),
+            Clue("CL_08", "Журнал ключей", "Мастер-ключ служебной подсобки — Е.Р., 20:39; отметки о возврате нет. Отдельный ключ кабинета — Н.Б., 20:47–21:08.", "hallway", true, SourceType.Log, "master_key_er_2039", "office_key_nb_2047_2108", "master_key_not_returned"),
+            Clue("CL_09", "Бронзовая статуэтка", "Бронзовая лошадь в хозяйственном шкафу; на основании стёрта пыль, в углублении тёмное пятно.", "kitchen", true, SourceType.PhysicalObservation, "statue_in_nina_cupboard", "statue_dark_stain"),
+            Clue("CL_10", "Телефон на скамье", "Телефон на скамье; на экране сообщение: «После вечера я всё получу». Видны недавние контакты с адвокатом.", "garden", false, SourceType.PhysicalObservation, "phone_message_after_evening", "phone_lawyer_contacts"),
+            Clue("CL_11", "Долговая расписка", "Непогашенный остаток на дату составления: 240 000 рублей. Срок возврата — текущий месяц. Подпись — «П. С.».", "library", false, SourceType.Document, "promissory_note_240k", "promissory_note_due"),
+            Clue("CL_12", "Манекен в костюме Виктора", "Манекен в костюме Виктора; на манжете запонка с монограммой «Г. Р.».", "storage", true, SourceType.PhysicalObservation, "mannequin_in_victor_suit", "cufflink_gr"),
+            Clue("CL_13", "Домовая книга", "Хозяйственные записи, внизу страниц подписи «Е. Р.».", "living", true, SourceType.Document, "house_book_er_signatures"),
+            Clue("CL_14", "Журнал вызовов", "20:58 — звонок адвокату. 21:02 — исходящий вызов на номер «П. С.»; соединение установлено; длительность 0:48.", "hallway", false, SourceType.Log, "call_lawyer_2058", "call_pavel_2102_connected_48s")
         };
 
         public static readonly LocationDefinition[] Locations =
@@ -863,6 +872,7 @@ namespace BestJam.Game
                 SourceType = SourceType.WitnessTestimony,
                 ClaimCharacterId = "gleb",
                 ClaimTopicId = "alibi",
+                ClaimId = "gleb_alibi",
                 Claim = "Глеб: «Я не выходил из библиотеки вечером».",
                 ClaimText = "Глеб: «Я не выходил из библиотеки вечером».",
                 Fact = "Нина: «Около 21:00 я встретила его у служебного коридора».",
@@ -881,6 +891,7 @@ namespace BestJam.Game
                 SourceType = SourceType.Document,
                 ClaimCharacterId = "nina",
                 ClaimTopicId = "keys",
+                ClaimId = "nina_key_denial",
                 Claim = "Нина: «Ключ от кабинета весь вечер был у хозяина».",
                 ClaimText = "Нина: «Ключ от кабинета весь вечер был у хозяина».",
                 FactClueId = "CL_08",
@@ -901,6 +912,7 @@ namespace BestJam.Game
                 SourceType = SourceType.WitnessTestimony,
                 ClaimCharacterId = "nina",
                 ClaimTopicId = "alibi",
+                ClaimId = "nina_alibi",
                 Claim = "Нина: «Я не поднималась наверх».",
                 ClaimText = "Нина: «Я не поднималась наверх».",
                 Fact = "Нина: «Я поднялась в кабинет около 21:00 по записке».",
@@ -921,6 +933,7 @@ namespace BestJam.Game
                 SourceType = SourceType.Document,
                 ClaimCharacterId = "pavel",
                 ClaimTopicId = "debt",
+                ClaimId = "pavel_debt_minimized",
                 Claim = "Павел: «Почти всё вернул. Осталась мелочь».",
                 ClaimText = "Павел: «Почти всё вернул. Осталась мелочь».",
                 FactClueId = "CL_11",
@@ -939,6 +952,7 @@ namespace BestJam.Game
                 SourceType = SourceType.Log,
                 ClaimCharacterId = "pavel",
                 ClaimTopicId = "alibi",
+                ClaimId = "pavel_call_denial",
                 Claim = "Павел: «Елена мне не звонила».",
                 ClaimText = "Павел: «Елена мне не звонила».",
                 FactClueId = "CL_14",
@@ -956,6 +970,7 @@ namespace BestJam.Game
                 DependenceGroupId = "elena_access",
                 SourceType = SourceType.Document,
                 ClaimCharacterId = "elena",
+                ClaimId = "elena_key_denial",
                 Claim = "Елена: «Я не брала мастер-ключ».",
                 ClaimText = "Елена: «Я не брала мастер-ключ».",
                 FactClueId = "CL_08",
@@ -975,6 +990,7 @@ namespace BestJam.Game
                 DependenceGroupId = "elena_access",
                 SourceType = SourceType.Log,
                 ClaimCharacterId = "elena",
+                ClaimId = "elena_camera_denial",
                 Claim = "Елена: «Я не входила в систему».",
                 ClaimText = "Елена: «Я не входила в систему».",
                 FactClueId = "CL_07",
@@ -994,6 +1010,7 @@ namespace BestJam.Game
                 SourceType = SourceType.Document,
                 ClaimCharacterId = "elena",
                 ClaimTopicId = "note",
+                ClaimId = "elena_note_denial",
                 Claim = "Елена: «Я не писала записку Нине».",
                 ClaimText = "Елена: «Я не писала записку Нине».",
                 FactClueId = "CL_05",
@@ -1415,6 +1432,12 @@ namespace BestJam.Game
             if (!string.IsNullOrEmpty(contradiction.ClaimCharacterId) &&
                 !string.IsNullOrEmpty(contradiction.ClaimTopicId) &&
                 !state.HasTopic(contradiction.ClaimCharacterId, contradiction.ClaimTopicId))
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(contradiction.ClaimId) &&
+                !state.HasClaim(contradiction.ClaimCharacterId, contradiction.ClaimId))
             {
                 return false;
             }
@@ -2019,7 +2042,14 @@ namespace BestJam.Game
                    "Дело осталось нераскрытым. Настоящий убийца не найден.";
         }
 
-        private static ClueDefinition Clue(string id, string title, string description, string locationId, bool mandatory, SourceType sourceType)
+        private static ClueDefinition Clue(
+            string id,
+            string title,
+            string description,
+            string locationId,
+            bool mandatory,
+            SourceType sourceType,
+            params string[] rawFactIds)
         {
             return new ClueDefinition
             {
@@ -2028,7 +2058,8 @@ namespace BestJam.Game
                 Description = description,
                 LocationId = locationId,
                 Mandatory = mandatory,
-                SourceType = sourceType
+                SourceType = sourceType,
+                RawFactIds = rawFactIds
             };
         }
 
@@ -2079,6 +2110,63 @@ namespace BestJam.Game
                 Lines = lines,
                 Stage = 0,
                 UnlocksTopicId = unlockTopicId
+            };
+        }
+
+        private static EvidenceResponse UnlockClaimResponse(
+            string characterId,
+            string clueId,
+            string claimId,
+            string speaker,
+            string unlockTopicId,
+            params string[] lines)
+        {
+            return new EvidenceResponse
+            {
+                CharacterId = characterId,
+                ClueId = clueId,
+                Speaker = speaker,
+                Lines = lines,
+                Stage = 0,
+                UnlocksTopicId = unlockTopicId,
+                ClaimId = claimId
+            };
+        }
+
+        private static EvidenceResponse ClaimResponse(
+            string characterId,
+            string clueId,
+            string claimId,
+            string speaker,
+            params string[] lines)
+        {
+            return new EvidenceResponse
+            {
+                CharacterId = characterId,
+                ClueId = clueId,
+                Speaker = speaker,
+                Lines = lines,
+                Stage = 0,
+                ClaimId = claimId
+            };
+        }
+
+        private static EvidenceResponse StagedClaimResponse(
+            string characterId,
+            string clueId,
+            int stage,
+            string claimId,
+            string speaker,
+            params string[] lines)
+        {
+            return new EvidenceResponse
+            {
+                CharacterId = characterId,
+                ClueId = clueId,
+                Speaker = speaker,
+                Lines = lines,
+                Stage = stage,
+                ClaimId = claimId
             };
         }
 
