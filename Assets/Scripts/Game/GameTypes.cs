@@ -68,12 +68,26 @@ namespace BestJam.Game
     }
 
     [Serializable]
+    public sealed class DialogueLineDefinition
+    {
+        public string Speaker;
+        public string Text;
+        public string[] RequiredFactIds;
+        public string[] ForbiddenFactIds;
+        public string[] RequiredClueIds;
+        public string ClaimId;
+        public string LineType;
+        public bool IsImportant = true;
+    }
+
+    [Serializable]
     public sealed class CharacterTopic
     {
         public string Id;
         public string Label;
         public string Speaker;
         public string[] Lines;
+        public DialogueLineDefinition[] DialogueLines;
         public string[] BlockedLines;
         public string CodaStage1;
         public string CodaStage2;
@@ -88,6 +102,7 @@ namespace BestJam.Game
         public BodyState MinBodyState = BodyState.Hidden;
         public CharacterStage MinStage = CharacterStage.Unmet;
         public string[] RequiredFactIds;
+        public string[] ForbiddenFactIds;
         public string[] RequiredAnyClueIds;
         public string[] GrantedFactIds;
         public string ClaimId;
@@ -96,6 +111,12 @@ namespace BestJam.Game
         public bool IsBaseTopic;
         public bool IsOptional;
         public string EffectId;
+        public string JournalTag;
+        public string JournalType;
+        public string JournalSource;
+        public bool JournalImportant;
+        public string EstablishesContradictionId;
+        public string EstablishesRequiresClaimId;
 
         // Strong coda lines are local to the character, not global investigation stage.
         public CharacterStage Coda2MinStage = CharacterStage.Challenged;
@@ -150,6 +171,7 @@ namespace BestJam.Game
         // GDD v2.8 physical world locks.
         public BodyState RequiredBodyState = BodyState.Hidden;
         public string BlocksUntilClueId;
+        public string RequiresInspectedHotspotId;
         public string BlockedLine;
         public bool IsServiceDoor;
         public bool OpensStorage;

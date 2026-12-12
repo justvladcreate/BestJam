@@ -192,6 +192,61 @@ namespace BestJam.Game
                     "Не смотрите на меня так. Я не прятал там ничего."
                 },
                 GrantedFactIds = new[] { "gleb_storage_day" }
+            },
+            new CharacterTopic
+            {
+                Id = "corridor",
+                Label = "Коридор у подсобки",
+                Speaker = "Глеб",
+                UnlockFrom = new[] { "nina:note" },
+                UnlockHint = "Нина встретила Глеба у служебного коридора. Спросите Глеба, куда он шёл.",
+                IsOptional = true,
+                Summary = "Признаёт, что выходил к служебному коридору, но отрицает вход в подсобку.",
+                ClaimId = "gleb_corridor_admission",
+                CorrectionClaimId = "gleb_corridor_admission",
+                CorrectedClaimId = "gleb_alibi",
+                EstablishesContradictionId = "gleb_corridor",
+                EstablishesRequiresClaimId = "gleb_alibi",
+                DialogueLines = new[]
+                {
+                    Line("Детектив", "Нина говорит, что встретила вас у служебного коридора около девяти."),
+                    Line("Глеб", "Я выходил к коридору. Но в подсобку не заходил."),
+                    Line("Глеб", "Я не хотел, чтобы вы решили, что это я. Поэтому молчал.")
+                }
+            },
+            new CharacterTopic
+            {
+                Id = "about_nina_mother",
+                Label = "Мать Нины и Виктор",
+                Speaker = "Глеб",
+                UnlockFrom = new[] { "nina:mother" },
+                UnlockHint = "Нина рассказала о матери и её работе в доме. Спросите Глеба, что он помнит.",
+                IsOptional = true,
+                Summary = "Удивляется, что у Виктора могли быть обязательства перед матерью Нины, но не подтверждает родство.",
+                GrantedFactIds = new[] { "gleb_knew_nina_mother" },
+                DialogueLines = new[]
+                {
+                    Line("Детектив", "Вы знали, что у Нины были особые отношения с Виктором?"),
+                    Line("Глеб", "Мать Нины работала здесь. Виктор держал её при себе. Но чтобы дочь... Нет. Он бы не стал скрывать."),
+                    Line("Глеб", "Я думал, он просто жалеет дочь своей прислуги. Теперь не уверен.")
+                }
+            },
+            new CharacterTopic
+            {
+                Id = "about_finance",
+                Label = "Счета Виктора",
+                Speaker = "Глеб",
+                UnlockFrom = new[] { "elena:finance" },
+                UnlockHint = "Елена объяснила переводы семейными расходами. Спросите Глеба, что он знает о счетах.",
+                IsOptional = true,
+                Summary = "Говорит, что Елена распоряжалась деньгами, а Виктор в последний год начал проверять счета.",
+                GrantedFactIds = new[] { "gleb_knew_elena_finances" },
+                DialogueLines = new[]
+                {
+                    Line("Детектив", "Елена говорит, что переводы на счёт Е.Р. — семейные расходы. Вы что-то об этом знаете?"),
+                    Line("Глеб", "Елена всегда распоряжалась деньгами. Виктор позволял. Но в последний год он стал проверять счета."),
+                    Line("Глеб", "Он говорил, что собирается всё пересчитать. Я не спрашивал, что именно.")
+                }
             }
         };
 
@@ -225,18 +280,13 @@ namespace BestJam.Game
                 Speaker = "Елена",
                 IsBaseTopic = true,
                 ClaimId = "elena_alibi",
-                Summary = "Утверждает, что была в зимнем саду до 21:10; не знала, что именно обнаружит детектив.",
+                Summary = "Утверждает, что была в зимнем саду до 21:10. Больше ничего не добавляет.",
                 Lines = new[]
                 {
                     "После разговора я ушла в зимний сад. Мне нужно было побыть одной.",
                     "Там прохладно и тихо. Я стояла у окна и думала, стоит ли мне вообще оставаться в этом доме.",
-                    "Я вернулась в десять минут десятого. До того, как вы вошли, я не знала, что именно вы обнаружили."
+                    "Я была в саду до десяти минут десятого. Потом вернулась в дом. Больше мне добавить нечего."
                 },
-                CodaStage1 = "Я была в зимнем саду до десяти минут десятого. Или вы хотите, чтобы я была где-то ещё?",
-                CodaStage2 = "Камера? Я не трогала камеру. Это всё Нина.",
-                Coda2MinStage = CharacterStage.Challenged,
-                Coda2RequiredClueId = "CL_07",
-                Coda2RequiredFactId = "elena_initials_confirmed",
                 GrantedFactIds = new[] { "elena_garden_alibi" }
             },
             new CharacterTopic
@@ -315,14 +365,13 @@ namespace BestJam.Game
                 Speaker = "Елена",
                 UnlockFrom = new[] { "elena:relationship" },
                 RequiredAnyClueIds = new[] { "CL_06", "CL_07", "CL_08", "CL_13" },
-                UnlockHint = "В документах и журналах встречаются инициалы Е.Р.",
+                UnlockHint = "В документах встречаются инициалы Е.Р. Спросите Елену, её ли это инициалы.",
                 IsOptional = true,
-                Summary = "Подтверждает, что Е.Р. — её инициалы, но отрицает физическое использование ключа или камеры.",
-                Lines = new[]
+                Summary = "Подтверждает, что Е.Р. — её инициалы. Это устанавливает только принадлежность инициалов.",
+                DialogueLines = new[]
                 {
-                    "В записях указаны инициалы Е.Р. Это ваши инициалы?",
-                    "Да. Е.Р. — это я.",
-                    "Но инициалы в журнале не означают, что именно я физически брала ключ или нажимала кнопку в тот момент."
+                    Line("Детектив", "В записях указаны инициалы Е.Р. Это ваши инициалы?"),
+                    Line("Елена", "Да. Е.Р. — это я. Я подписываю хозяйственные бумаги.")
                 },
                 GrantedFactIds = new[] { "elena_initials_confirmed" }
             },
@@ -334,15 +383,15 @@ namespace BestJam.Game
                 UnlockFrom = new[] { "elena:relationship" },
                 RequiresClueId = "CL_06",
                 RequiredFactIds = new[] { "elena_initials_confirmed" },
-                UnlockHint = "В финансовых документах есть регулярные переводы на счёт Е.Р.",
+                UnlockHint = "Инициалы Е.Р. подтверждены. Спросите Елену о регулярных переводах.",
                 IsOptional = true,
                 Summary = "Подтверждает переводы, объясняет их семейными и бракоразводными договорённостями.",
-                Lines = new[]
+                DialogueLines = new[]
                 {
-                    "В документах есть регулярные переводы на счёт Е.Р. Вы можете объяснить, что это за деньги?",
-                    "Е.Р. — это я. Эти переводы не были тайными. Мой муж переводил деньги на мой счёт как часть семейных расходов.",
-                    "Когда мы заговорили о разводе, мы обсуждали, что останется мне и что будет с домом. Это были наши договорённости, а не кража.",
-                    "Теперь он собирался всё изменить — в том числе распределение имущества. Но наличие денег на моём счёте не делает меня убийцей."
+                    Line("Детектив", "В документах есть регулярные переводы на счёт Е.Р. Вы можете объяснить, что это за деньги?"),
+                    Line("Елена", "Е.Р. — это я. Эти переводы не были тайными. Мой муж переводил деньги на мой счёт как часть семейных расходов."),
+                    Line("Елена", "Когда мы заговорили о разводе, мы обсуждали, что останется мне и что будет с домом. Это были наши договорённости, а не кража."),
+                    Line("Елена", "Теперь он собирался всё изменить — в том числе распределение имущества. Но наличие денег на моём счёте не делает меня убийцей.")
                 },
                 GrantedFactIds = new[] { "elena_finance_known" }
             },
@@ -364,6 +413,62 @@ namespace BestJam.Game
                 BlockedLines = new[]
                 {
                     "Там хозяйственная часть. Сейчас нет причины туда заходить."
+                }
+            },
+            new CharacterTopic
+            {
+                Id = "key",
+                Label = "Мастер-ключ",
+                Speaker = "Елена",
+                RequiresClueId = "CL_08",
+                RequiredFactIds = new[] { "elena_initials_confirmed" },
+                UnlockHint = "В журнале мастер-ключ записан за Е.Р. Спросите Елену о мастер-ключе.",
+                IsOptional = true,
+                Summary = "Отрицает, что брала мастер-ключ. Запись журнала остаётся зарегистрированной выдачей.",
+                ClaimId = "elena_key_denial",
+                DialogueLines = new[]
+                {
+                    Line("Детектив", "В журнале мастер-ключ служебной подсобки записан за Е.Р. в 20:39. Вы брали его?"),
+                    Line("Елена", "Мастер-ключ? Я не брала его."),
+                    Line("Елена", "Инициалы в журнале не означают, что ключ был в моих руках.")
+                }
+            },
+            new CharacterTopic
+            {
+                Id = "camera",
+                Label = "Камера и аккаунт",
+                Speaker = "Елена",
+                RequiresClueId = "CL_07",
+                RequiredFactIds = new[] { "elena_initials_confirmed" },
+                UnlockFrom = new[] { "gleb:library", "nina:cameras" },
+                UnlockHint = "Журнал видеонаблюдения фиксирует отключение камеры через аккаунт Е.Р. Спросите Елену об аккаунте.",
+                IsOptional = true,
+                Summary = "Отрицает физическое использование аккаунта. Журнал фиксирует аккаунт, не человека у панели.",
+                ClaimId = "elena_camera_denial",
+                CodaStage2 = "Камера? Я не трогала камеру. Это всё Нина.",
+                Coda2MinStage = CharacterStage.Initial,
+                DialogueLines = new[]
+                {
+                    Line("Детектив", "В журнале камер указано, что камера коридора отключена через ваш аккаунт."),
+                    Line("Елена", "Мой аккаунт? Значит, кто-то воспользовался планшетом. Он мог лежать в общей комнате."),
+                    Line("Елена", "Я не обязана объяснять, кто и что отключал.")
+                }
+            },
+            new CharacterTopic
+            {
+                Id = "about_nina_mother",
+                Label = "О чём говорила Нина?",
+                Speaker = "Елена",
+                UnlockFrom = new[] { "nina:mother" },
+                UnlockHint = "Нина рассказала об обязательствах хозяина перед её матерью. Спросите Елену, знала ли она об этом.",
+                IsOptional = true,
+                Summary = "Отказывается обсуждать прошлое мужа и отношения Нины с хозяином. Подозрительное уклонение.",
+                ClaimId = "elena_dismisses_nina",
+                DialogueLines = new[]
+                {
+                    Line("Детектив", "Нина говорила, что у хозяина были обязательства перед её матерью. Вы знали об этом?"),
+                    Line("Елена", "Нина — прислуга. Всё, что было между ней и моим мужем, меня не касается."),
+                    Line("Елена", "Я не обсуждаю прошлое мужа. И вам не советую.")
                 }
             }
         };
@@ -490,6 +595,40 @@ namespace BestJam.Game
                     "Я не обязан отвечать за чужие звонки."
                 },
                 GrantedFactIds = new[] { "pavel_call_known" }
+            },
+            new CharacterTopic
+            {
+                Id = "about_nina_mother",
+                Label = "Нина и её мать",
+                Speaker = "Павел",
+                UnlockFrom = new[] { "nina:mother" },
+                UnlockHint = "Нина рассказала о матери. Спросите Павла, замечал ли он что-нибудь.",
+                IsOptional = true,
+                Summary = "Замечал, что Виктор говорил с Ниной резче, чем с другими, но не знает подробностей.",
+                GrantedFactIds = new[] { "pavel_noticed_nina" },
+                DialogueLines = new[]
+                {
+                    Line("Детектив", "Вы замечали, как Виктор относился к Нине и её матери?"),
+                    Line("Павел", "Нина всегда была тихой. Виктор иногда говорил с ней резче, чем с другими. Я не лез."),
+                    Line("Павел", "Я думал, это просто прислуга. А теперь вы спрашиваете — и я уже не уверен.")
+                }
+            },
+            new CharacterTopic
+            {
+                Id = "about_finance",
+                Label = "Деньги Елены",
+                Speaker = "Павел",
+                UnlockFrom = new[] { "elena:finance" },
+                UnlockHint = "Елена объяснила переводы. Спросите Павла, получал ли он деньги от неё.",
+                IsOptional = true,
+                Summary = "Отрицает, что получал деньги от Елены; подтверждает только долг Виктору.",
+                GrantedFactIds = new[] { "pavel_denies_elena_payments" },
+                DialogueLines = new[]
+                {
+                    Line("Детектив", "Вы получали деньги от Елены?"),
+                    Line("Павел", "Нет. Я должен Виктору, но Елена мне не платила."),
+                    Line("Павел", "Если она кому и платила, то не мне.")
+                }
             }
         };
 
@@ -616,15 +755,31 @@ namespace BestJam.Game
                 IsOptional = true,
                 UnlockHint = "Нина уже рассказала о матери, ключе и записке. Можно спросить, что связывало её с хозяином.",
                 Summary = "Говорит о многолетней личной обиде и обязательствах хозяина перед её матерью. Точное родство не подтверждает.",
-                Lines = new[]
+                DialogueLines = new[]
                 {
-                    "Моя мать тоже работала в этом доме. Я осталась здесь после неё.",
-                    "У хозяина были перед моей матерью обязательства. Он обещал, что однажды всё исправит. Но ничего не изменилось.",
-                    "Для всех я здесь просто домработница. Он всегда напоминал мне об этом.",
-                    "Я злилась на него. Иногда ненавидела. Но это не значит, что я его убила.",
-                    "Госпожа Елена знает. Она никогда не говорила об этом прямо, но я вижу, как она смотрит на меня."
+                    Line("Детектив", "Вы сказали, что ваша мать тоже работала здесь. Что связывало её с хозяином?"),
+                    Line("Нина", "У хозяина были обязательства перед моей матерью. О подробностях я не хочу говорить."),
+                    Line("Нина", "Для всех я здесь просто домработница. Так было всегда."),
+                    Line("Нина", "Госпожа Елена смотрит на меня иначе. Она что-то знает.")
                 },
                 GrantedFactIds = new[] { "nina_mother_known" }
+            },
+            new CharacterTopic
+            {
+                Id = "confirm_pavel",
+                Label = "Павел у выхода",
+                Speaker = "Нина",
+                UnlockFrom = new[] { "pavel:alibi" },
+                UnlockHint = "Павел говорит, что попрощался с вами у выхода. Спросите, помните ли вы это.",
+                IsOptional = true,
+                Summary = "Подтверждает, что Павел ушёл через прихожую до девяти. Точное время и возвращение другим входом не подтверждает.",
+                GrantedFactIds = new[] { "nina_confirms_pavel_left_via_hallway_before_2100" },
+                DialogueLines = new[]
+                {
+                    Line("Детектив", "Павел говорит, что ушёл около 20:10 и попрощался с вами у выхода. Вы помните?"),
+                    Line("Нина", "Он ушёл до девяти. Я проводила его к прихожей."),
+                    Line("Нина", "Через мою прихожую он не возвращался.")
+                }
             }
         };
 
@@ -676,7 +831,7 @@ namespace BestJam.Game
             UnlockResponse("pavel", "CL_10", "Павел", "elena", "Телефон Елены? Мы... просто знакомы."),
             StagedResponse("pavel", "CL_11", 2, "Павел", "Я верну. Обязательно верну. Только не сейчас."),
             Response("pavel", "CL_11", "Павел", "Расписка. Да, я должен. Я собирался вернуть."),
-            Response("pavel", "CL_12", "Павел", "Манекен? Я не смотрел под чехол."),
+            Response("pavel", "CL_12", "Павел", "Манекен? Я не трогал его."),
             Response("pavel", "CL_13", "Павел", "Домовая книга? Елена всё записывает."),
             UnlockClaimResponse("pavel", "CL_14", "pavel_call_denial", "Павел", "call", "Елена звонила? Я... не помню такого."),
 
@@ -700,7 +855,7 @@ namespace BestJam.Game
         public static readonly ClueDefinition[] Clues =
         {
             Clue("CL_01", "След у служебной двери", "У порога служебной двери небольшой тёмно-красный след. Источник следа не установлен.", "office", true, SourceType.PhysicalObservation, "trace_at_service_door"),
-            Clue("CL_02", "Тело в подсобке", "За передвижными вешалами лежит мужчина; пульс отсутствует, видна травма затылка.", "storage", true, SourceType.PhysicalObservation, "body_in_storage", "body_head_trauma"),
+            Clue("CL_02", "Тело в подсобке", "В большом транспортном чехле для манекена, за передвижными вешалами, лежит мужчина; пульс отсутствует, видна травма затылка.", "storage", true, SourceType.PhysicalObservation, "body_in_storage", "body_head_trauma"),
             Clue("CL_03", "Чашка чая", "Чашка с остывшим чаем на столе; на краю след от губ.", "office", true, SourceType.PhysicalObservation, "cup_on_desk", "cup_lip_mark"),
             Clue("CL_04", "Пустое место на столе", "На пыльной столешнице чистый участок с широким основанием; предмет недавно переместили.", "office", true, SourceType.PhysicalObservation, "missing_item_outline"),
             Clue("CL_05", "Записка с счетами", "«Нина. К 21:00 принеси оригиналы счетов. Я проверил суммы. Нам нужно поговорить». Подписи нет; почерк не идентифицирован.", "office", true, SourceType.Document, "note_to_nina_2100", "note_no_signature"),
@@ -710,7 +865,7 @@ namespace BestJam.Game
             Clue("CL_09", "Бронзовая статуэтка", "Бронзовая лошадь в хозяйственном шкафу; на основании стёрта пыль, в углублении тёмное пятно.", "kitchen", true, SourceType.PhysicalObservation, "statue_in_nina_cupboard", "statue_dark_stain"),
             Clue("CL_10", "Телефон на скамье", "Телефон на скамье; на экране сообщение: «После вечера я всё получу». Видны недавние контакты с адвокатом.", "garden", false, SourceType.PhysicalObservation, "phone_message_after_evening", "phone_lawyer_contacts"),
             Clue("CL_11", "Долговая расписка", "Непогашенный остаток на дату составления: 240 000 рублей. Срок возврата — текущий месяц. Подпись — «П. С.».", "library", false, SourceType.Document, "promissory_note_240k", "promissory_note_due"),
-            Clue("CL_12", "Манекен в костюме Виктора", "Манекен в костюме Виктора; на манжете запонка с монограммой «Г. Р.».", "storage", true, SourceType.PhysicalObservation, "mannequin_in_victor_suit", "cufflink_gr"),
+            Clue("CL_12", "Манекен в костюме Виктора", "Манекен в костюме Виктора стоит перед вешалами; на манжете запонка с монограммой «Г. Р.».", "storage", true, SourceType.PhysicalObservation, "mannequin_in_victor_suit", "cufflink_gr"),
             Clue("CL_13", "Домовая книга", "Хозяйственные записи, внизу страниц подписи «Е. Р.».", "living", true, SourceType.Document, "house_book_er_signatures"),
             Clue("CL_14", "Журнал вызовов", "20:58 — звонок адвокату. 21:02 — исходящий вызов на номер «П. С.»; соединение установлено; длительность 0:48.", "hallway", false, SourceType.Log, "call_lawyer_2058", "call_pavel_2102_connected_48s")
         };
@@ -822,28 +977,38 @@ namespace BestJam.Game
                 Title = "Подсобка",
                 Subtitle = "Закрытая комната за служебной дверью",
                 BackgroundId = "BG_06_A",
-                BackgroundIdAfterBodyFound = "BG_06_B",
+                BackgroundIdAfterBodyFound = "BG_06_A",
                 CharacterIds = new string[0],
                 Hotspots = new[]
                 {
-                    Hotspot("storage_mannequin", "Чехол в глубине", "CL_12", null, "Вы", "В чехле — манекен в костюме Виктора. На манжете — запонка с монограммой «Г. Р.».").WithSfx("SFX_08"),
+                    Hotspot("storage_mannequin", "Манекен перед вешалами", "CL_12", null, "Вы", "Манекен в костюме Виктора стоит перед вешалами. На манжете — запонка с монограммой «Г. Р.».").WithSfx("SFX_08"),
                     new HotspotDefinition
                     {
                         Id = "storage_hangers",
                         Title = "Передвижные вешала",
                         Speaker = "Вы",
-                        Lines = new[] { "Вы отодвигаете чехлы. За ними, на полу, лежит человек." },
-                        RevealsBody = true,
+                        Lines = new[] { "Вы отодвигаете вешала. За ними — большой застёгнутый транспортный чехол." },
                         BlocksUntilClueId = "CL_12",
-                        BlockedLine = "Проход перекрыт крупной фигурой под чехлом. Сначала нужно убрать её с пути.",
+                        BlockedLine = "Проход перекрыт манекеном. Сначала осмотрите и сдвиньте его.",
+                        SfxId = "SFX_06"
+                    },
+                    new HotspotDefinition
+                    {
+                        Id = "storage_cover",
+                        Title = "Транспортный чехол",
+                        Speaker = "Вы",
+                        Lines = new[] { "Вы расстёгиваете чехол. Внутри лежит человек." },
+                        RevealsBody = true,
+                        RequiresInspectedHotspotId = "storage_hangers",
+                        BlockedLine = "Вешала перекрывают доступ к чехлу. Сначала отодвиньте их.",
                         SfxId = "SFX_06"
                     },
                     new HotspotDefinition
                     {
                         Id = "storage_body",
-                        Title = "Тело за вешалами",
+                        Title = "Тело в чехле",
                         Speaker = "Вы",
-                        Lines = new[] { "Мужчина лежит на полу. Пульса нет. Травма в затылочной области." },
+                        Lines = new[] { "Мужчина лежит в чехле. Пульса нет. Травма в затылочной области." },
                         RequiresBodyFound = true,
                         SfxId = "SFX_07"
                     }
@@ -1052,9 +1217,9 @@ namespace BestJam.Game
 
         public static readonly DialogueLine[] DiscoveryLines =
         {
-            new DialogueLine("Вы", "Я отодвигаю чехлы. За ними, на полу, лежит человек.", "detective", "surprised"),
+            new DialogueLine("Вы", "Я расстёгиваю транспортный чехол. Внутри лежит человек.", "detective", "surprised"),
             new DialogueLine("Вы", "Пульса нет. Затылок... удар был сильный.", "detective", "thoughtful"),
-            new DialogueLine("Вы", "В глубине подсобки — манекен в костюме Виктора. Он стоял здесь до того, как сюда принесли тело.", "detective", "thoughtful"),
+            new DialogueLine("Вы", "В подсобке стоит манекен в костюме Виктора. Он был здесь до того, как сюда положили тело.", "detective", "thoughtful"),
             new DialogueLine("Вы", "Я зову остальных. Через минуту в дверях стоят все четверо.", "detective", "neutral"),
             new DialogueLine("Елена", "Нет. Это не... этого не может быть.", "elena", "shaken"),
             new DialogueLine("Глеб", "Он же... он же не должен был...", "gleb", "scared"),
@@ -1132,6 +1297,221 @@ namespace BestJam.Game
         {
             "VO_01", "VO_02", "VO_03"
         };
+
+        static GameContent()
+        {
+            ConfigureJournal();
+        }
+
+        private static void ConfigureJournal()
+        {
+            ApplyJournal(GlebTopics);
+            ApplyJournal(ElenaTopics);
+            ApplyJournal(PavelTopics);
+            ApplyJournal(NinaTopics);
+
+            SetHint("gleb", "library", "Нина упомянула, что наверху кто-то ходил. Спросите Глеба, что он слышал.");
+            CharacterTopic glebLibrary = GetTopic("gleb", "library");
+            if (glebLibrary != null)
+            {
+                glebLibrary.UnlockFrom = new[] { "nina:alibi" };
+            }
+
+            SetHint("gleb", "storage", "На манжете манекена — запонка с монограммой Г.Р. Спросите Глеба о подсобке.");
+            SetHint("nina", "keys", "Павел видел Нину с ключом от кабинета. Спросите её.");
+            CharacterTopic ninaKeys = GetTopic("nina", "keys");
+            if (ninaKeys != null)
+            {
+                ninaKeys.UnlockFrom = new[] { "pavel:alibi" };
+            }
+
+            SetHint("nina", "note", "Вы сказали, что не поднимались наверх. Спросите Нину о записке.");
+            CharacterTopic ninaNote = GetTopic("nina", "note");
+            if (ninaNote != null)
+            {
+                ninaNote.UnlockFrom = new[] { "nina:alibi" };
+            }
+
+            SetHint("nina", "cameras", "Глеб сказал, что в коридоре мигнула камера. Спросите Нину о перебоях в записи.");
+            CharacterTopic ninaCameras = GetTopic("nina", "cameras");
+            if (ninaCameras != null)
+            {
+                ninaCameras.UnlockFrom = new[] { "gleb:library" };
+            }
+
+            SetHint("elena", "phone", "Павел упомянул, что Елена смотрела в телефон. Осмотрите телефон и спросите её.");
+            CharacterTopic elenaPhone = GetTopic("elena", "phone");
+            if (elenaPhone != null)
+            {
+                elenaPhone.RequiredFactIds = null;
+            }
+
+            SetHint("elena", "note", "Нина рассказала о записке. Спросите Елену, знает ли она, кто её написал.");
+            SetHint("elena", "initials", "В документах встречаются инициалы Е.Р. Спросите Елену, её ли это инициалы.");
+            SetHint("elena", "finance", "Инициалы Е.Р. подтверждены. Спросите Елену о регулярных переводах.");
+            SetHint("elena", "key", "В журнале мастер-ключ записан за Е.Р. Спросите Елену о мастер-ключе.");
+            SetHint("elena", "camera", "Журнал видеонаблюдения фиксирует отключение камеры через аккаунт Е.Р. Спросите Елену об аккаунте.");
+            SetHint("elena", "about_nina_mother", "Нина рассказала об обязательствах хозяина перед её матерью. Спросите Елену, знала ли она об этом.");
+            SetHint("gleb", "about_nina_mother", "Нина рассказала о матери и её работе в доме. Спросите Глеба, что он помнит.");
+            SetHint("pavel", "about_nina_mother", "Нина рассказала о матери. Спросите Павла, замечал ли он что-нибудь.");
+            SetHint("nina", "confirm_pavel", "Павел говорит, что попрощался с вами у выхода. Спросите, помните ли вы это.");
+            SetHint("gleb", "corridor", "Нина встретила Глеба у служебного коридора. Спросите Глеба, куда он шёл.");
+            SetHint("gleb", "about_finance", "Елена объяснила переводы семейными расходами. Спросите Глеба, что он знает о счетах.");
+            SetHint("pavel", "about_finance", "Елена объяснила переводы. Спросите Павла, получал ли он деньги от неё.");
+            SetHint("pavel", "debt", "Глеб упомянул долг Павла. Спросите Павла о сумме.");
+            SetHint("pavel", "tea", "Нина упомянула чай в кабинете. Спросите Павла, пил ли он из этой чашки.");
+            SetHint("pavel", "elena", "Телефон содержит сообщение, связанное с адвокатом. Спросите Павла о его отношениях с Еленой.");
+            SetHint("pavel", "call", "В журнале вызовов есть запись на номер П.С. Спросите Павла о звонке Елены.");
+
+            CharacterTopic alibi = GetTopic("elena", "alibi");
+            if (alibi != null)
+            {
+                alibi.DialogueLines = new[]
+                {
+                    Line("Елена", "После разговора я ушла в зимний сад. Мне нужно было побыть одной."),
+                    Line("Елена", "Там прохладно и тихо. Я стояла у окна и думала, стоит ли мне вообще оставаться в этом доме."),
+                    Line("Елена", "Я была в саду до десяти минут десятого. Потом вернулась в дом. Больше мне добавить нечего."),
+                    Line("Елена", "До того, как вы вошли в подсобку, я не знала, что вы там найдёте.", requiredFactIds: new[] { "body_found" })
+                };
+            }
+        }
+
+        private static void ApplyJournal(CharacterTopic[] topics)
+        {
+            for (int i = 0; i < topics.Length; i++)
+            {
+                CharacterTopic topic = topics[i];
+                topic.JournalTag = "ПОКАЗАНИЕ";
+                topic.JournalType = "УТВЕРЖДЕНИЕ";
+                topic.JournalSource = "СО СЛОВ";
+                topic.JournalImportant = true;
+
+                switch (topic.Id)
+                {
+                    case "relationship":
+                        topic.JournalTag = "ОТНОШЕНИЯ";
+                        break;
+                    case "alibi":
+                        topic.JournalTag = "АЛИБИ";
+                        break;
+                    case "last":
+                        topic.JournalTag = "ВСТРЕЧА";
+                        topic.JournalImportant = false;
+                        break;
+                    case "library":
+                        topic.JournalTag = "МАРШРУТ";
+                        break;
+                    case "inheritance":
+                    case "marriage":
+                        topic.JournalTag = "МОТИВ";
+                        break;
+                    case "storage":
+                    case "corridor":
+                        topic.JournalTag = topic.Id == "corridor" ? "КОРИДОР" : "ПОДСОБКА";
+                        topic.JournalType = "ПРИЗНАНИЕ";
+                        break;
+                    case "phone":
+                        topic.JournalTag = "ТЕЛЕФОН";
+                        break;
+                    case "note":
+                        topic.JournalTag = "ЗАПИСКА";
+                        topic.JournalType = "ОТРИЦАНИЕ";
+                        break;
+                    case "initials":
+                        topic.JournalTag = "ИНИЦИАЛЫ";
+                        topic.JournalType = "УТОЧНЕНИЕ";
+                        topic.JournalSource = "ПО ДОКУМЕНТУ";
+                        break;
+                    case "finance":
+                        topic.JournalTag = "ФИНАНСЫ";
+                        topic.JournalSource = "ПО ДОКУМЕНТУ";
+                        break;
+                    case "key":
+                        topic.JournalTag = "КЛЮЧ";
+                        topic.JournalType = "ОТРИЦАНИЕ";
+                        topic.JournalSource = "ПО ДОКУМЕНТУ";
+                        break;
+                    case "camera":
+                        topic.JournalTag = "КАМЕРА";
+                        topic.JournalType = "ОТРИЦАНИЕ";
+                        topic.JournalSource = "ПО ДОКУМЕНТУ";
+                        break;
+                    case "door":
+                        topic.JournalTag = "ДОСТУП";
+                        topic.JournalType = "УТОЧНЕНИЕ";
+                        topic.JournalImportant = false;
+                        break;
+                    case "debt":
+                        topic.JournalTag = "ДОЛГ";
+                        break;
+                    case "tea":
+                        topic.JournalTag = "ЧАЙ";
+                        break;
+                    case "elena":
+                        topic.JournalTag = "ЕЛЕНА";
+                        topic.JournalType = "ОТРИЦАНИЕ";
+                        break;
+                    case "call":
+                        topic.JournalTag = "ЗВОНОК";
+                        topic.JournalType = "ОТРИЦАНИЕ";
+                        break;
+                    case "keys":
+                        topic.JournalTag = "КЛЮЧ";
+                        topic.JournalType = "ПРИЗНАНИЕ";
+                        break;
+                    case "cameras":
+                        topic.JournalTag = "КАМЕРА";
+                        topic.JournalType = "УКЛОНЕНИЕ";
+                        break;
+                    case "mother":
+                        topic.JournalTag = "МАТЬ";
+                        break;
+                    case "confirm_pavel":
+                        topic.JournalTag = "АЛИБИ ПАВЛА";
+                        topic.JournalType = "ПОДТВЕРЖДЕНИЕ";
+                        break;
+                    case "about_nina_mother":
+                        topic.JournalTag = "МАТЬ НИНЫ";
+                        topic.JournalType = topic.Speaker == "Елена" ? "ОТРИЦАНИЕ" : "УТВЕРЖДЕНИЕ";
+                        break;
+                    case "about_finance":
+                        topic.JournalTag = "ФИНАНСЫ";
+                        break;
+                }
+            }
+        }
+
+        private static void SetHint(string characterId, string topicId, string hint)
+        {
+            CharacterTopic topic = GetTopic(characterId, topicId);
+            if (topic != null)
+            {
+                topic.UnlockHint = hint;
+            }
+        }
+
+        private static DialogueLineDefinition Line(
+            string speaker,
+            string text,
+            string[] requiredFactIds = null,
+            string[] forbiddenFactIds = null,
+            string[] requiredClueIds = null,
+            string claimId = null,
+            string lineType = null,
+            bool isImportant = true)
+        {
+            return new DialogueLineDefinition
+            {
+                Speaker = speaker,
+                Text = text,
+                RequiredFactIds = requiredFactIds,
+                ForbiddenFactIds = forbiddenFactIds,
+                RequiredClueIds = requiredClueIds,
+                ClaimId = claimId,
+                LineType = lineType,
+                IsImportant = isImportant
+            };
+        }
 
         public static CharacterDefinition GetCharacter(string id)
         {
@@ -1284,6 +1664,17 @@ namespace BestJam.Game
                 for (int i = 0; i < topic.RequiredFactIds.Length; i++)
                 {
                     if (!state.HasFact(topic.RequiredFactIds[i]))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            if (topic.ForbiddenFactIds != null)
+            {
+                for (int i = 0; i < topic.ForbiddenFactIds.Length; i++)
+                {
+                    if (state.HasFact(topic.ForbiddenFactIds[i]))
                     {
                         return false;
                     }
@@ -1885,10 +2276,10 @@ namespace BestJam.Game
             lines.Add(new DialogueLine("Детектив", "Не двигайтесь. Что здесь происходит?", "detective", "surprised"));
             lines.Add(new DialogueLine("Марк", "Андрей! Андрей, вставай! Это уже не смешно!", "director", "scared"));
             lines.Add(new DialogueLine("Детектив", "Он не встанет.", "detective", "thoughtful"));
-            lines.Add(new DialogueLine("Марк", "Там должен был быть манекен! Кто положил его сюда?!", "director", "angry"));
-            lines.Add(new DialogueLine("Елена", "Манекен остался в чехле. В подсобке лежал Андрей.", "elena", "cold"));
+            lines.Add(new DialogueLine("Марк", "Манекен должен был быть в чехле! Кто положил туда Андрея?!", "director", "angry"));
+            lines.Add(new DialogueLine("Елена", "Манекен стоял в подсобке. В чехле лежал Андрей.", "elena", "cold"));
             lines.Add(new DialogueLine("Детектив",
-                "Значит, тело в подсобке должно было быть манекеном. А оказалось настоящим.",
+                "Значит, тело в чехле должно было быть манекеном. А оказалось настоящим.",
                 "detective", "surprised"));
             lines.Add(new DialogueLine("Елена", "Его настоящее имя — Андрей Князев. Виктор — имя его персонажа в фильме.", "elena", "cold"));
             lines.Add(new DialogueLine("Елена", "Андрей был моим мужем. И я играла его жену.", "elena", "cold"));

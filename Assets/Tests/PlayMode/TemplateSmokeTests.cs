@@ -405,7 +405,7 @@ namespace BestJam.Tests
             session.TravelForTests("living");
             yield return null;
 
-            session.TalkForTests("elena");
+            session.TalkForTests("nina");
             yield return null;
             yield return AdvanceUntilChoices(session);
 
@@ -414,8 +414,8 @@ namespace BestJam.Tests
             yield return AdvanceUntilChoices(session);
 
             Assert.IsTrue(session.IsTopicAvailableForTests("gleb", "library"),
-                "Elena's mention of footsteps should unlock Gleb's library topic.");
-            Assert.AreEqual(3, session.VisibleTopicCountForTests("nina"),
+                "Nina's mention of footsteps should unlock Gleb's library topic.");
+            Assert.AreEqual(3, session.VisibleTopicCountForTests("elena"),
                 "Unlock should target only the mentioned character.");
 
             float startedAt = Time.realtimeSinceStartup;
@@ -715,11 +715,16 @@ namespace BestJam.Tests
 
             session.InspectForTests("storage_hangers");
             yield return null;
+            yield return AdvanceUntilChoices(session);
+            Assert.IsFalse(session.State.BodyFound, "Hangers must reveal only the transport cover.");
+
+            session.InspectForTests("storage_cover");
+            yield return null;
             yield return Capture("34_Body_Discovery");
             yield return AdvanceUntilChoices(session);
             yield return null;
 
-            Assert.IsTrue(session.State.BodyFound, "Body should be discovered after the mannequin.");
+            Assert.IsTrue(session.State.BodyFound, "Body should be discovered after opening the cover.");
             yield return Capture("35_Body_Clue");
             root.UI.Game.CloseClueRevealForTests();
             yield return null;
@@ -1014,13 +1019,28 @@ namespace BestJam.Tests
                 for (int t = 0; t < topics.Length; t++)
                 {
                     CharacterTopic topic = topics[t];
-                    for (int l = 0; l < topic.Lines.Length; l++)
+                    Action<string> check = line =>
                     {
-                        string line = topic.Lines[l];
                         Assert.IsFalse(line.Contains("Андрей"),
                             "Pre-finale topic line contains the real name: " + character.Id + "/" + topic.Id + " -> " + line);
                         Assert.IsFalse(line.Contains("внебрач"),
                             "Pre-finale topic line spoils the parentage: " + character.Id + "/" + topic.Id + " -> " + line);
+                    };
+
+                    if (topic.DialogueLines != null)
+                    {
+                        for (int l = 0; l < topic.DialogueLines.Length; l++)
+                        {
+                            check(topic.DialogueLines[l].Text);
+                        }
+                    }
+
+                    if (topic.Lines != null)
+                    {
+                        for (int l = 0; l < topic.Lines.Length; l++)
+                        {
+                            check(topic.Lines[l]);
+                        }
                     }
                 }
             }
@@ -1073,6 +1093,209 @@ namespace BestJam.Tests
 
             Assert.IsTrue(GameContent.IsTopicAvailable(state, "nina", mother),
                 "The mother topic must open after body, relationship, note, keys and Challenged.");
+        }
+
+        [Test]
+        public void Game_ElenaInitials_HasNoCameraLeak()
+        {
+            CharacterTopic initials = GameContent.GetTopic("elena", "initials");
+            Assert.IsNotNull(initials);
+            var texts = new System.Collections.Generic.List<string>();
+            if (initials.Lines != null)
+            {
+                texts.AddRange(initials.Lines);
+            }
+
+            if (initials.DialogueLines != null)
+            {
+                for (int i = 0; i < initials.DialogueLines.Length; i++)
+                {
+                    texts.Add(initials.DialogueLines[i].Text);
+                }
+            }
+
+            for (int i = 0; i < texts.Count; i++)
+            {
+                string line = texts[i].ToLowerInvariant();
+                Assert.IsFalse(line.Contains("камер"), "Initials must not mention cameras: " + texts[i]);
+                Assert.IsFalse(line.Contains("кнопк"), "Initials must not mention a button: " + texts[i]);
+                Assert.IsFalse(line.Contains("планшет"), "Initials must not mention a tablet: " + texts[i]);
+            }
+
+            Assert.IsFalse(initials.UnlockHint.ToLowerInvariant().Contains("камер"));
+        }
+
+        [Test]
+        public void Game_ElenaCamera_RequiresClueAndCameraContext()
+        {
+            var state = new GameState();
+            state.Reset();
+            state.CurrentAct = GameAct.Act3;
+            state.AddClue("CL_07");
+            state.AddFact("elena_initials_confirmed", "test", SourceType.System);
+            CharacterTopic camera = GameContent.GetTopic("elena", "camera");
+
+            Assert.IsNotNull(camera);
+            Assert.IsFalse(GameContent.IsTopicAvailable(state, "elena", camera),
+                "Camera topic must stay hidden without prior camera context.");
+
+            state.MarkTopic("gleb", "library");
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "elena", camera),
+                "Camera topic must open after CL_07, initials and a camera source.");
+        }
+
+        [Test]
+        public void Game_ElenaKey_RequiresCl08AndInitials()
+        {
+            var state = new GameState();
+            state.Reset();
+            state.CurrentAct = GameAct.Act3;
+            state.AddClue("CL_08");
+            CharacterTopic key = GameContent.GetTopic("elena", "key");
+
+            Assert.IsNotNull(key);
+            Assert.IsFalse(GameContent.IsTopicAvailable(state, "elena", key),
+                "Key topic must wait for confirmed initials.");
+
+            state.AddFact("elena_initials_confirmed", "test", SourceType.System);
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "elena", key),
+                "Key topic must open after CL_08 and confirmed initials.");
+        }
+
+        [Test]
+        public void Game_NinaKeys_UsesOfficeKeyAndPavelAlibi()
+        {
+            CharacterTopic keys = GameContent.GetTopic("nina", "keys");
+            Assert.IsNotNull(keys);
+            Assert.IsNotNull(keys.UnlockFrom);
+            Assert.Contains("pavel:alibi", keys.UnlockFrom);
+            Assert.IsFalse(System.Array.IndexOf(keys.UnlockFrom, "pavel:last") >= 0,
+                "Pavel's last meeting must not be the source of Nina's key topic.");
+            Assert.IsTrue(keys.UnlockHint.Contains("ключом от кабинета"));
+            Assert.IsFalse(keys.UnlockHint.ToLowerInvariant().Contains("мастер-ключ"));
+        }
+
+        [Test]
+        public void Game_StorageHotspots_UseTransportCover()
+        {
+            LocationDefinition storage = GameContent.GetLocation("storage");
+            Assert.IsNotNull(storage);
+
+            HotspotDefinition mannequin = null;
+            HotspotDefinition hangers = null;
+            HotspotDefinition cover = null;
+            for (int i = 0; i < storage.Hotspots.Length; i++)
+            {
+                switch (storage.Hotspots[i].Id)
+                {
+                    case "storage_mannequin": mannequin = storage.Hotspots[i]; break;
+                    case "storage_hangers": hangers = storage.Hotspots[i]; break;
+                    case "storage_cover": cover = storage.Hotspots[i]; break;
+                }
+            }
+
+            Assert.IsNotNull(mannequin);
+            Assert.IsNotNull(hangers);
+            Assert.IsNotNull(cover);
+            Assert.AreEqual("CL_12", mannequin.ClueId);
+            Assert.IsFalse(hangers.RevealsBody, "Hangers must reveal the cover, not the body.");
+            Assert.IsTrue(cover.RevealsBody, "The transport cover must trigger the body discovery.");
+            Assert.AreEqual("storage_hangers", cover.RequiresInspectedHotspotId);
+        }
+
+        [Test]
+        public void Game_CrossCharacterTopics_Exist()
+        {
+            Assert.IsNotNull(GameContent.GetTopic("elena", "about_nina_mother"));
+            Assert.IsNotNull(GameContent.GetTopic("gleb", "about_nina_mother"));
+            Assert.IsNotNull(GameContent.GetTopic("pavel", "about_nina_mother"));
+            Assert.IsNotNull(GameContent.GetTopic("nina", "confirm_pavel"));
+            Assert.IsNotNull(GameContent.GetTopic("gleb", "corridor"));
+            Assert.IsNotNull(GameContent.GetTopic("gleb", "about_finance"));
+            Assert.IsNotNull(GameContent.GetTopic("pavel", "about_finance"));
+        }
+
+        [Test]
+        public void Game_CrossCharacterFollowUps_UnlockAndCarrySources()
+        {
+            var state = new GameState();
+            state.Reset();
+            state.CurrentAct = GameAct.Act3;
+            state.BodyPhase = BodyState.BodyFound;
+            state.MarkTopic("nina", "relationship");
+            state.MarkTopic("nina", "note");
+            state.MarkTopic("nina", "keys");
+            state.RaiseCharacterStage("nina", CharacterStage.Challenged);
+            state.MarkTopic("pavel", "alibi");
+            state.MarkTopic("elena", "finance");
+
+            CharacterTopic mother = GameContent.GetTopic("nina", "mother");
+            Assert.IsNotNull(mother);
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "nina", mother),
+                "Nina's mother topic must open after body, relationship, note, keys and Challenged.");
+
+            state.MarkTopic("nina", "mother");
+
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "elena", GameContent.GetTopic("elena", "about_nina_mother")),
+                "Elena must be askable about Nina's mother.");
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "gleb", GameContent.GetTopic("gleb", "about_nina_mother")),
+                "Gleb must react to Nina's mother.");
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "pavel", GameContent.GetTopic("pavel", "about_nina_mother")),
+                "Pavel must have an optional reaction to Nina's mother.");
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "nina", GameContent.GetTopic("nina", "confirm_pavel")),
+                "Nina must be askable about Pavel's exit.");
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "gleb", GameContent.GetTopic("gleb", "about_finance")),
+                "Gleb must be askable about Elena's finances.");
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "pavel", GameContent.GetTopic("pavel", "about_finance")),
+                "Pavel must be askable about Elena's finances.");
+        }
+
+        [Test]
+        public void Game_PerLineSpeakers_AreExplicit()
+        {
+            CharacterTopic initials = GameContent.GetTopic("elena", "initials");
+            Assert.IsNotNull(initials.DialogueLines);
+            Assert.AreEqual("Детектив", initials.DialogueLines[0].Speaker);
+            Assert.AreEqual("Елена", initials.DialogueLines[1].Speaker);
+
+            CharacterTopic finance = GameContent.GetTopic("elena", "finance");
+            Assert.IsNotNull(finance.DialogueLines);
+            Assert.AreEqual("Детектив", finance.DialogueLines[0].Speaker);
+            Assert.AreEqual("Елена", finance.DialogueLines[1].Speaker);
+
+            CharacterTopic mother = GameContent.GetTopic("nina", "mother");
+            Assert.IsNotNull(mother.DialogueLines);
+            Assert.AreEqual("Детектив", mother.DialogueLines[0].Speaker);
+            Assert.AreEqual("Нина", mother.DialogueLines[1].Speaker);
+
+            CharacterTopic corridor = GameContent.GetTopic("gleb", "corridor");
+            Assert.IsNotNull(corridor.DialogueLines);
+            Assert.AreEqual("Детектив", corridor.DialogueLines[0].Speaker);
+            Assert.AreEqual("Глеб", corridor.DialogueLines[1].Speaker);
+
+            CharacterTopic confirmPavel = GameContent.GetTopic("nina", "confirm_pavel");
+            Assert.IsNotNull(confirmPavel.DialogueLines);
+            Assert.IsTrue(confirmPavel.DialogueLines[1].Text.Contains("до девяти"));
+            Assert.IsFalse(confirmPavel.DialogueLines[1].Text.Contains("20:10"));
+        }
+
+        [Test]
+        public void Game_ElenaAlibi_BodyLineIsConditional()
+        {
+            CharacterTopic alibi = GameContent.GetTopic("elena", "alibi");
+            Assert.IsNotNull(alibi.DialogueLines);
+            bool found = false;
+            for (int i = 0; i < alibi.DialogueLines.Length; i++)
+            {
+                if (alibi.DialogueLines[i].Text.Contains("не знала, что вы там найдёте"))
+                {
+                    found = true;
+                    Assert.IsNotNull(alibi.DialogueLines[i].RequiredFactIds);
+                    Assert.Contains("body_found", alibi.DialogueLines[i].RequiredFactIds);
+                }
+            }
+
+            Assert.IsTrue(found, "After-body alibi line must exist and be gated by body_found.");
         }
 
         [Test]

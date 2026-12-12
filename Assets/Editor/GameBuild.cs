@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -67,7 +67,7 @@ namespace BestJam.EditorTools
         {
             PlayerSettings.companyName = "BestJam";
             PlayerSettings.productName = "Posledniy Gost";
-            PlayerSettings.bundleVersion = "2.8.1";
+            PlayerSettings.bundleVersion = "2.8.2";
         }
 
         private static void Report(BuildReport report, string label)
@@ -86,3 +86,4 @@ namespace BestJam.EditorTools
         }
     }
 }
+

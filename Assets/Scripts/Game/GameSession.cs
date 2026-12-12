@@ -548,6 +548,17 @@ namespace BestJam.Game
                 return;
             }
 
+            if (!string.IsNullOrEmpty(hotspot.RequiresInspectedHotspotId) &&
+                !state.HasInspected(state.CurrentLocationId, hotspot.RequiresInspectedHotspotId))
+            {
+                PlaySfx(hotspot.SfxId);
+                PlayLines(new[]
+                {
+                    new DialogueLine(hotspot.Speaker, hotspot.BlockedLine, "detective", "thoughtful")
+                }, null);
+                return;
+            }
+
             if (hotspot.RevealsBody)
             {
                 PlaySfx(hotspot.SfxId);
@@ -695,16 +706,52 @@ namespace BestJam.Game
 
         private void PlayTopic(CharacterTopic topic)
         {
-            string expression = ExpressionForTopic(currentCharacter.Id, topic.Id);
             bool blockedDoor = topic.EffectId == "open_storage" && !GameContent.CanOpenStorage(state);
-            string[] sourceLines = blockedDoor && topic.BlockedLines != null && topic.BlockedLines.Length > 0
-                ? topic.BlockedLines
-                : topic.Lines;
+            var activeLines = new List<DialogueLineDefinition>();
             var topicLines = new List<DialogueLine>();
 
-            for (int i = 0; i < sourceLines.Length; i++)
+            if (blockedDoor && topic.BlockedLines != null && topic.BlockedLines.Length > 0)
             {
-                topicLines.Add(new DialogueLine(topic.Speaker, sourceLines[i], currentCharacter.Id, expression));
+                for (int i = 0; i < topic.BlockedLines.Length; i++)
+                {
+                    activeLines.Add(new DialogueLineDefinition
+                    {
+                        Speaker = topic.Speaker,
+                        Text = topic.BlockedLines[i]
+                    });
+                }
+            }
+            else if (topic.DialogueLines != null && topic.DialogueLines.Length > 0)
+            {
+                for (int i = 0; i < topic.DialogueLines.Length; i++)
+                {
+                    DialogueLineDefinition line = topic.DialogueLines[i];
+                    if (IsDialogueLineActive(line))
+                    {
+                        activeLines.Add(line);
+                    }
+                }
+            }
+            else if (topic.Lines != null)
+            {
+                for (int i = 0; i < topic.Lines.Length; i++)
+                {
+                    activeLines.Add(new DialogueLineDefinition
+                    {
+                        Speaker = topic.Speaker,
+                        Text = topic.Lines[i]
+                    });
+                }
+            }
+
+            for (int i = 0; i < activeLines.Count; i++)
+            {
+                DialogueLineDefinition line = activeLines[i];
+                topicLines.Add(new DialogueLine(
+                    line.Speaker,
+                    line.Text,
+                    SpeakerCharacterId(line.Speaker),
+                    ExpressionForLine(currentCharacter.Id, line.Speaker, topic.Id)));
             }
 
             if (!blockedDoor)
@@ -712,7 +759,11 @@ namespace BestJam.Game
                 string coda = GameContent.GetTopicCoda(state, currentCharacter.Id, topic);
                 if (!string.IsNullOrEmpty(coda))
                 {
-                    topicLines.Add(new DialogueLine(topic.Speaker, coda, currentCharacter.Id, expression));
+                    topicLines.Add(new DialogueLine(
+                        topic.Speaker,
+                        coda,
+                        currentCharacter.Id,
+                        ExpressionForTopic(currentCharacter.Id, topic.Id)));
                 }
             }
 
@@ -735,6 +786,25 @@ namespace BestJam.Game
                     topic.ClaimId,
                     topic.GrantedFactIds,
                     topic.IsBaseTopic);
+
+                for (int i = 0; i < activeLines.Count; i++)
+                {
+                    string claimId = activeLines[i].ClaimId;
+                    string speakerId = SpeakerCharacterId(activeLines[i].Speaker);
+                    if (!string.IsNullOrEmpty(claimId) &&
+                        !string.IsNullOrEmpty(speakerId) &&
+                        speakerId != "detective")
+                    {
+                        state.AddClaim(speakerId, claimId);
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(topic.EstablishesContradictionId) &&
+                    (string.IsNullOrEmpty(topic.EstablishesRequiresClaimId) ||
+                     state.HasClaim(currentCharacter.Id, topic.EstablishesRequiresClaimId)))
+                {
+                    state.EstablishContradiction(topic.EstablishesContradictionId, currentCharacter.Id);
+                }
 
                 if (!string.IsNullOrEmpty(topic.CorrectionClaimId) &&
                     !string.IsNullOrEmpty(topic.CorrectedClaimId))
@@ -1171,6 +1241,89 @@ namespace BestJam.Game
             }
 
             return null;
+        }
+
+        private bool IsDialogueLineActive(DialogueLineDefinition line)
+        {
+            if (line == null)
+            {
+                return false;
+            }
+
+            if (line.RequiredFactIds != null)
+            {
+                for (int i = 0; i < line.RequiredFactIds.Length; i++)
+                {
+                    if (!state.HasFact(line.RequiredFactIds[i]))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            if (line.ForbiddenFactIds != null)
+            {
+                for (int i = 0; i < line.ForbiddenFactIds.Length; i++)
+                {
+                    if (state.HasFact(line.ForbiddenFactIds[i]))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            if (line.RequiredClueIds != null)
+            {
+                for (int i = 0; i < line.RequiredClueIds.Length; i++)
+                {
+                    if (!state.HasClue(line.RequiredClueIds[i]))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private static string SpeakerCharacterId(string speaker)
+        {
+            switch (speaker)
+            {
+                case "Вы":
+                case "Детектив":
+                    return "detective";
+                case "Глеб":
+                case "Глеб Рудин":
+                    return "gleb";
+                case "Елена":
+                case "Елена Рудина":
+                    return "elena";
+                case "Павел":
+                case "Павел Серов":
+                    return "pavel";
+                case "Нина":
+                case "Нина Белова":
+                    return "nina";
+                case "Марк":
+                case "Режиссёр":
+                    return "director";
+                default:
+                    return null;
+            }
+        }
+
+        private static string ExpressionForLine(string currentCharacterId, string speaker, string topicId)
+        {
+            string speakerId = SpeakerCharacterId(speaker);
+            if (speakerId == "detective")
+            {
+                return "thoughtful";
+            }
+
+            return speakerId == currentCharacterId
+                ? ExpressionForTopic(currentCharacterId, topicId)
+                : "neutral";
         }
 
         private static DialogueLine[] BuildHotspotLines(HotspotDefinition hotspot)

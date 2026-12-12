@@ -125,6 +125,10 @@ namespace BestJam.Game
         private int tutorialStepIndex;
         private bool tutorialActive;
         private bool characterPanelWasHidden;
+        private string testimonyFilter = "all";
+        private readonly HashSet<string> expandedTestimonyCharacters = new HashSet<string>();
+        private readonly HashSet<string> expandedTestimonyEntries = new HashSet<string>();
+        private readonly HashSet<string> expandedTestimonyReactions = new HashSet<string>();
 
         private GameState state;
         private string currentJournalTab = "clues";
@@ -1037,101 +1041,451 @@ namespace BestJam.Game
             return card;
         }
 
+        private sealed class TestimonyEntry
+        {
+            public CharacterTopic Topic;
+            public bool Important;
+            public bool Contradiction;
+            public string ContradictionTitle;
+        }
+
         private void BuildTestimony()
         {
+            BuildTestimonyFilters();
+
+            bool anyCharacter = false;
             for (int i = 0; i < GameContent.Characters.Length; i++)
             {
                 CharacterDefinition character = GameContent.Characters[i];
-                bool interviewed = state.IsInterviewed(character.Id);
-                bool any = false;
+                List<TestimonyEntry> entries = CollectTestimonyEntries(character);
+                bool hasReactions = CountPresentedReactions(character) > 0;
 
-                var card = new VisualElement();
-                card.AddToClassList("journal-card");
-
-                var text = new VisualElement();
-                text.AddToClassList("journal-card-text");
-                card.Add(text);
-
-                var title = new Label(character.Name);
-                title.AddToClassList("journal-card-title");
-                text.Add(title);
-
-                var role = new Label(character.Role);
-                role.AddToClassList("journal-card-place");
-                text.Add(role);
-
-                var status = new Label(interviewed ? "ДОПРОШЕН" : "НЕ ДОПРОШЕН");
-                status.AddToClassList("journal-card-status");
-                status.EnableInClassList("journal-card-status--done", interviewed);
-                text.Add(status);
-
-                CharacterTopic[] topics = GameContent.GetTopics(character.Id);
-                for (int t = 0; t < topics.Length; t++)
+                if (entries.Count == 0 && !(testimonyFilter == "all" && hasReactions))
                 {
-                    CharacterTopic topic = topics[t];
-                    if (!state.HasTopic(character.Id, topic.Id))
-                    {
-                        continue;
-                    }
-
-                    any = true;
-
-                    var topicLabel = new Label(topic.Label);
-                    topicLabel.AddToClassList("journal-card-place");
-                    text.Add(topicLabel);
-
-                    if (!string.IsNullOrEmpty(topic.Summary))
-                    {
-                        var summary = new Label(topic.Summary);
-                        summary.AddToClassList("journal-card-description");
-                        text.Add(summary);
-                    }
+                    continue;
                 }
 
-                bool anyPresented = false;
-                for (int c = 0; c < GameContent.Clues.Length; c++)
-                {
-                    ClueDefinition clue = GameContent.Clues[c];
-                    string reaction = state.GetPresentedTestimony(character.Id, clue.Id);
-                    if (string.IsNullOrEmpty(reaction))
-                    {
-                        continue;
-                    }
-
-                    if (!anyPresented)
-                    {
-                        anyPresented = true;
-                        any = true;
-
-                        var presentedTitle = new Label("Реакция на предъявленные улики:");
-                        presentedTitle.AddToClassList("journal-card-place");
-                        text.Add(presentedTitle);
-                    }
-
-                    var clueLabel = new Label(clue.Title);
-                    clueLabel.AddToClassList("journal-card-place");
-                    text.Add(clueLabel);
-
-                    var reactionLabel = new Label("«" + reaction + "»");
-                    reactionLabel.AddToClassList("journal-card-description");
-                    text.Add(reactionLabel);
-                }
-
-                if (!any)
-                {
-                    var none = new Label("Показаний пока нет.");
-                    none.AddToClassList("journal-card-description");
-                    text.Add(none);
-                }
-                else if (state.HasTopic(character.Id, "alibi"))
-                {
-                    var alibi = new Label("Заявленное алиби: " + GameContent.GetDossierAlibi(state, character));
-                    alibi.AddToClassList("journal-card-place");
-                    text.Add(alibi);
-                }
-
-                journalContent.Add(card);
+                anyCharacter = true;
+                BuildTestimonyCharacter(character, entries, hasReactions);
             }
+
+            if (!anyCharacter)
+            {
+                journalContent.Add(CreateHint(testimonyFilter == "important"
+                    ? "Важных показаний пока нет. Откройте все, чтобы увидеть детали."
+                    : "Показаний пока нет."));
+            }
+        }
+
+        private void BuildTestimonyFilters()
+        {
+            var row = new VisualElement();
+            row.AddToClassList("testimony-filters");
+            AddTestimonyFilter(row, "all", "ВСЕ");
+            AddTestimonyFilter(row, "important", "ТОЛЬКО ВАЖНОЕ");
+            AddTestimonyFilter(row, "contradictions", "ПРОТИВОРЕЧИЯ");
+            journalContent.Add(row);
+        }
+
+        private void AddTestimonyFilter(VisualElement row, string filterId, string label)
+        {
+            var button = new Button(() =>
+            {
+                testimonyFilter = filterId;
+                RebuildJournalContent();
+            })
+            {
+                text = label
+            };
+            button.AddToClassList("pixel-button");
+            button.AddToClassList("testimony-filter");
+            button.EnableInClassList("testimony-filter--active", testimonyFilter == filterId);
+            row.Add(button);
+        }
+
+        private List<TestimonyEntry> CollectTestimonyEntries(CharacterDefinition character)
+        {
+            var entries = new List<TestimonyEntry>();
+            CharacterTopic[] topics = GameContent.GetTopics(character.Id);
+
+            for (int t = 0; t < topics.Length; t++)
+            {
+                CharacterTopic topic = topics[t];
+                if (!state.HasTopic(character.Id, topic.Id))
+                {
+                    continue;
+                }
+
+                string contradictionTitle;
+                bool contradiction = TryGetContradictionForTopic(character.Id, topic, out contradictionTitle);
+                bool important = topic.JournalImportant || contradiction || !string.IsNullOrEmpty(topic.ClaimId);
+
+                if (testimonyFilter == "important" && !important)
+                {
+                    continue;
+                }
+
+                if (testimonyFilter == "contradictions" && !contradiction)
+                {
+                    continue;
+                }
+
+                entries.Add(new TestimonyEntry
+                {
+                    Topic = topic,
+                    Important = important,
+                    Contradiction = contradiction,
+                    ContradictionTitle = contradictionTitle
+                });
+            }
+
+            entries.Sort((a, b) =>
+            {
+                if (a.Contradiction != b.Contradiction)
+                {
+                    return a.Contradiction ? -1 : 1;
+                }
+
+                if (a.Important != b.Important)
+                {
+                    return a.Important ? -1 : 1;
+                }
+
+                return 0;
+            });
+
+            return entries;
+        }
+
+        private bool TryGetContradictionForTopic(string characterId, CharacterTopic topic, out string title)
+        {
+            for (int i = 0; i < GameContent.Contradictions.Length; i++)
+            {
+                ContradictionDefinition contradiction = GameContent.Contradictions[i];
+                if (contradiction.Kind != ContradictionKind.Strict ||
+                    !state.HasEstablishedContradiction(contradiction.Id) ||
+                    contradiction.ClaimCharacterId != characterId)
+                {
+                    continue;
+                }
+
+                bool byTopic = !string.IsNullOrEmpty(contradiction.ClaimTopicId) &&
+                               contradiction.ClaimTopicId == topic.Id;
+                bool byClaim = !string.IsNullOrEmpty(contradiction.ClaimId) &&
+                               !string.IsNullOrEmpty(topic.ClaimId) &&
+                               contradiction.ClaimId == topic.ClaimId;
+
+                if (byTopic || byClaim)
+                {
+                    title = string.IsNullOrEmpty(contradiction.JournalTitle)
+                        ? contradiction.Title
+                        : contradiction.JournalTitle;
+                    return true;
+                }
+            }
+
+            title = null;
+            return false;
+        }
+
+        private void BuildTestimonyCharacter(CharacterDefinition character, List<TestimonyEntry> entries, bool hasReactions)
+        {
+            bool expanded = expandedTestimonyCharacters.Contains(character.Id);
+            var card = new VisualElement();
+            card.AddToClassList("journal-card");
+            card.AddToClassList("testimony-card");
+
+            var header = new Button(() =>
+            {
+                ToggleTestimonyCharacter(character.Id);
+            })
+            {
+                text = character.Name + "  ·  " + character.Role + "  ·  " +
+                       GameContent.GetDossierStatus(state, character) + "  ·  " + entries.Count
+            };
+            header.AddToClassList("pixel-button");
+            header.AddToClassList("testimony-header");
+            header.EnableInClassList("testimony-header--expanded", expanded);
+            card.Add(header);
+
+            int visibleCount = expanded ? entries.Count : Mathf.Min(3, entries.Count);
+            for (int i = 0; i < visibleCount; i++)
+            {
+                card.Add(BuildTestimonyEntry(character, entries[i]));
+            }
+
+            if (entries.Count > 3)
+            {
+                var more = new Button(() => ToggleTestimonyCharacter(character.Id))
+                {
+                    text = expanded ? "СВЕРНУТЬ" : "ПОКАЗАТЬ ВСЕ"
+                };
+                more.AddToClassList("pixel-button");
+                more.AddToClassList("testimony-more");
+                card.Add(more);
+            }
+
+            if (testimonyFilter == "all" && hasReactions)
+            {
+                card.Add(BuildTestimonyReactions(character));
+            }
+
+            journalContent.Add(card);
+        }
+
+        private VisualElement BuildTestimonyEntry(CharacterDefinition character, TestimonyEntry entry)
+        {
+            string key = character.Id + ":" + entry.Topic.Id;
+            bool expanded = expandedTestimonyEntries.Contains(key);
+
+            var row = new VisualElement();
+            row.AddToClassList("testimony-entry");
+            row.RegisterCallback<ClickEvent>(evt =>
+            {
+                if (expandedTestimonyEntries.Contains(key))
+                {
+                    expandedTestimonyEntries.Remove(key);
+                }
+                else
+                {
+                    expandedTestimonyEntries.Add(key);
+                }
+
+                RebuildJournalContent();
+            });
+
+            var tag = new Label(entry.Topic.JournalTag);
+            tag.AddToClassList("testimony-tag");
+            row.Add(tag);
+
+            var summary = new Label(Truncate(entry.Topic.Summary, 90));
+            summary.AddToClassList("testimony-summary");
+            row.Add(summary);
+
+            var type = new Label(entry.Topic.JournalType);
+            type.AddToClassList("testimony-type");
+            row.Add(type);
+
+            var source = new Label(entry.Topic.JournalSource);
+            source.AddToClassList("testimony-source");
+            row.Add(source);
+
+            if (entry.Contradiction)
+            {
+                var badge = new Label("ПРОТИВОРЕЧИЕ");
+                badge.AddToClassList("testimony-contradiction");
+                row.Add(badge);
+            }
+
+            var container = new VisualElement();
+            container.AddToClassList("testimony-entry-wrap");
+            container.Add(row);
+
+            if (expanded)
+            {
+                var details = new VisualElement();
+                details.AddToClassList("testimony-details");
+
+                var full = new Label(GetTopicFullText(entry.Topic));
+                full.AddToClassList("testimony-detail-text");
+                details.Add(full);
+
+                var sourceLine = new Label("Источник: " + entry.Topic.Label + " · " + entry.Topic.JournalSource);
+                sourceLine.AddToClassList("testimony-detail-source");
+                details.Add(sourceLine);
+
+                if (entry.Contradiction)
+                {
+                    var related = new Label("Связано с: " + entry.ContradictionTitle);
+                    related.AddToClassList("testimony-detail-source");
+                    details.Add(related);
+                }
+
+                container.Add(details);
+            }
+
+            return container;
+        }
+
+        private VisualElement BuildTestimonyReactions(CharacterDefinition character)
+        {
+            int count = CountPresentedReactions(character);
+            bool expanded = expandedTestimonyReactions.Contains(character.Id);
+
+            var container = new VisualElement();
+            container.AddToClassList("testimony-reactions");
+
+            var header = new Button(() =>
+            {
+                if (expandedTestimonyReactions.Contains(character.Id))
+                {
+                    expandedTestimonyReactions.Remove(character.Id);
+                }
+                else
+                {
+                    expandedTestimonyReactions.Add(character.Id);
+                }
+
+                RebuildJournalContent();
+            })
+            {
+                text = "Реакции на улики (" + count + ")"
+            };
+            header.AddToClassList("pixel-button");
+            header.AddToClassList("testimony-reactions-header");
+            container.Add(header);
+
+            if (!expanded)
+            {
+                return container;
+            }
+
+            for (int c = 0; c < GameContent.Clues.Length; c++)
+            {
+                ClueDefinition clue = GameContent.Clues[c];
+                string reaction = state.GetPresentedTestimony(character.Id, clue.Id);
+                if (string.IsNullOrEmpty(reaction))
+                {
+                    continue;
+                }
+
+                var row = new VisualElement();
+                row.AddToClassList("testimony-reaction-row");
+
+                var title = new Label(clue.Title);
+                title.AddToClassList("testimony-reaction-title");
+                row.Add(title);
+
+                var text = new Label("«" + reaction + "»");
+                text.AddToClassList("testimony-reaction-text");
+                row.Add(text);
+
+                container.Add(row);
+            }
+
+            return container;
+        }
+
+        private int CountPresentedReactions(CharacterDefinition character)
+        {
+            int count = 0;
+            for (int c = 0; c < GameContent.Clues.Length; c++)
+            {
+                if (!string.IsNullOrEmpty(state.GetPresentedTestimony(character.Id, GameContent.Clues[c].Id)))
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        private void ToggleTestimonyCharacter(string characterId)
+        {
+            if (expandedTestimonyCharacters.Contains(characterId))
+            {
+                expandedTestimonyCharacters.Remove(characterId);
+            }
+            else
+            {
+                expandedTestimonyCharacters.Add(characterId);
+            }
+
+            RebuildJournalContent();
+        }
+
+        private string GetTopicFullText(CharacterTopic topic)
+        {
+            var builder = new System.Text.StringBuilder();
+            if (topic.DialogueLines != null && topic.DialogueLines.Length > 0)
+            {
+                for (int i = 0; i < topic.DialogueLines.Length; i++)
+                {
+                    DialogueLineDefinition line = topic.DialogueLines[i];
+                    if (!IsTestimonyLineActive(line))
+                    {
+                        continue;
+                    }
+
+                    if (builder.Length > 0)
+                    {
+                        builder.Append("\n");
+                    }
+
+                    builder.Append(line.Speaker == "Детектив" ? "Вы" : line.Speaker);
+                    builder.Append(": ");
+                    builder.Append(line.Text);
+                }
+            }
+            else if (topic.Lines != null)
+            {
+                for (int i = 0; i < topic.Lines.Length; i++)
+                {
+                    if (builder.Length > 0)
+                    {
+                        builder.Append("\n");
+                    }
+
+                    builder.Append(topic.Speaker);
+                    builder.Append(": ");
+                    builder.Append(topic.Lines[i]);
+                }
+            }
+
+            return builder.ToString();
+        }
+
+        private bool IsTestimonyLineActive(DialogueLineDefinition line)
+        {
+            if (line == null)
+            {
+                return false;
+            }
+
+            if (line.RequiredFactIds != null)
+            {
+                for (int i = 0; i < line.RequiredFactIds.Length; i++)
+                {
+                    if (!state.HasFact(line.RequiredFactIds[i]))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            if (line.ForbiddenFactIds != null)
+            {
+                for (int i = 0; i < line.ForbiddenFactIds.Length; i++)
+                {
+                    if (state.HasFact(line.ForbiddenFactIds[i]))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            if (line.RequiredClueIds != null)
+            {
+                for (int i = 0; i < line.RequiredClueIds.Length; i++)
+                {
+                    if (!state.HasClue(line.RequiredClueIds[i]))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private static string Truncate(string text, int maxLength)
+        {
+            if (string.IsNullOrEmpty(text) || text.Length <= maxLength)
+            {
+                return text ?? string.Empty;
+            }
+
+            return text.Substring(0, Mathf.Max(0, maxLength - 1)) + "…";
         }
 
         private void BuildContradictions()
