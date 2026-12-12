@@ -553,6 +553,10 @@ namespace BestJam.Game
 
         public bool JournalVisibleForTests => journalVisible;
 
+        public int VisibleHotspotCountForTests => hotspotList != null ? hotspotList.childCount : 0;
+
+        public string BackgroundIdForTests => backgroundIdLabel != null ? backgroundIdLabel.text : string.Empty;
+
         public bool TopbarVisibleForTests =>
             gameTopbar != null && gameTopbar.resolvedStyle.display == DisplayStyle.Flex;
 
@@ -837,23 +841,11 @@ namespace BestJam.Game
         {
             if (hotspotList == null) return;
             hotspotList.Clear();
-            if (hotspotPanel != null) hotspotPanel.style.display = location.Hotspots.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
 
             for (int i = 0; i < location.Hotspots.Length; i++)
             {
                 HotspotDefinition hotspot = location.Hotspots[i];
-                if (hotspot.RequiresBodyFound && state != null && !state.BodyFound)
-                {
-                    continue;
-                }
-
-                if (hotspot.RevealsBody && state != null && state.BodyFound)
-                {
-                    continue;
-                }
-
-                if (!string.IsNullOrEmpty(hotspot.RequiresClueId) &&
-                    (state == null || !state.HasClue(hotspot.RequiresClueId)))
+                if (!GameContent.IsHotspotVisible(state, location, hotspot))
                 {
                     continue;
                 }
@@ -875,6 +867,11 @@ namespace BestJam.Game
                 label.AddToClassList("hotspot-label");
                 button.Add(label);
                 hotspotList.Add(button);
+            }
+
+            if (hotspotPanel != null)
+            {
+                hotspotPanel.style.display = hotspotList.childCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             }
         }
 

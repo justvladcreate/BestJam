@@ -173,6 +173,8 @@ namespace BestJam.Game
         public BodyState RequiredBodyState = BodyState.Hidden;
         public string BlocksUntilClueId;
         public string RequiresInspectedHotspotId;
+        public string HiddenUntilInspectedHotspotId;
+        public bool HideAfterInspected;
         public string BlockedLine;
         public bool IsServiceDoor;
         public bool OpensStorage;

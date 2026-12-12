@@ -520,12 +520,7 @@ namespace BestJam.Game
                 return;
             }
 
-            if (hotspot.RequiresBodyFound && !state.BodyFound)
-            {
-                return;
-            }
-
-            if (!string.IsNullOrEmpty(hotspot.RequiresClueId) && !state.HasClue(hotspot.RequiresClueId))
+            if (!GameContent.IsHotspotVisible(state, location, hotspot))
             {
                 return;
             }
@@ -890,7 +885,7 @@ namespace BestJam.Game
             SetLocation("storage");
             PlayMusic("MUS_02");
             screen.SetJournalEnabled(state.JournalUnlocked);
-            screen.ShowThought("Я открываю служебную дверь мастер-ключом, который отдала Елена. Внутри темно и тесно.");
+            screen.ShowThought("Она отдала ключ слишком спокойно. Я открываю служебную дверь. Внутри темно и тесно.");
         }
 
         private void ShowEvidenceChoices()
@@ -917,6 +912,7 @@ namespace BestJam.Game
         private void PresentEvidence(ClueDefinition clue)
         {
             HashSet<string> contradictionsBefore = CollectEstablishedContradictions();
+            HashSet<string> topicsBefore = CollectAvailableTopics();
 
             CharacterStage stage = state.GetCharacterStage(currentCharacter.Id);
             EvidenceResponse response = GameContent.GetEvidenceResponse(
@@ -926,7 +922,7 @@ namespace BestJam.Game
 
             string expression = ExpressionForEvidence(currentCharacter.Id, (int)stage);
             string reaction = response != null && response.Lines.Length > 0
-                ? response.Lines[0]
+                ? string.Join(" ", response.Lines)
                 : GenericEvidenceLine(currentCharacter.Id);
 
             state.MarkCluePresented(currentCharacter.Id, clue.Id, reaction);
@@ -951,6 +947,7 @@ namespace BestJam.Game
                     EstablishContradictionsForPresentation(currentCharacter.Id, clue.Id);
                     RefreshSecondTestimonyContradictions();
                     NotifyNewContradictions(contradictionsBefore, CollectEstablishedContradictions());
+                    NotifyNewTopicsFromClue(topicsBefore);
                     ShowTopicMenu();
                 });
                 return;
@@ -968,6 +965,7 @@ namespace BestJam.Game
                 EstablishContradictionsForPresentation(currentCharacter.Id, clue.Id);
                 RefreshSecondTestimonyContradictions();
                 NotifyNewContradictions(contradictionsBefore, CollectEstablishedContradictions());
+                NotifyNewTopicsFromClue(topicsBefore);
                 ShowTopicMenu();
             });
         }
@@ -998,10 +996,6 @@ namespace BestJam.Game
             }
 
             state.UnlockTopic(currentCharacter.Id, topicId);
-            PlaySfx("SFX_16");
-            screen.ShowNotification("НОВЫЙ ВОПРОС",
-                "После предъявления улики открылся новый вопрос: «" + topic.Label + "». Он доступен в этом разговоре.",
-                "people");
         }
 
         private static string GenericEvidenceLine(string characterId)

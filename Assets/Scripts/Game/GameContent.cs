@@ -398,19 +398,20 @@ namespace BestJam.Game
             new CharacterTopic
             {
                 Id = StorageDoorTopicId,
-                Label = "Мастер-ключ от служебной двери",
+                Label = "Попросить мастер-ключ",
                 Speaker = "Елена",
                 HiddenUntilUnlocked = true,
                 IsOptional = true,
                 EffectId = "open_storage",
-                UnlockHint = "У Елены мастер-ключ от служебной двери. Спросите его.",
-                Summary = "Елена спокойно отдаёт мастер-ключ. Служебная дверь открыта.",
+                UnlockHint = "У Елены мастер-ключ от служебной двери. Попросите его.",
+                Summary = "Елена нехотя признаёт, что ключ у неё, и отдаёт его детективу. Служебная дверь открыта.",
                 EstablishesContradictionId = "elena_key",
                 EstablishesRequiresClaimId = "elena_key_denial",
                 DialogueLines = new[]
                 {
-                    Line("Детектив", "У вас мастер-ключ от служебной двери. Он мне нужен — след ведёт в подсобку."),
-                    Line("Елена", "Да, конечно. Вот ключ.")
+                    Line("Детектив", "Вы сказали, что не брали мастер-ключ. Но он мне нужен — след ведёт в подсобку."),
+                    Line("Елена", "Я сказала, что не брала. Я не сказала, что его у меня нет."),
+                    Line("Елена", "Он в моей сумочке. Возьмите. И не путайте мою вежливость с признанием.")
                 }
             },
             new CharacterTopic
@@ -534,8 +535,9 @@ namespace BestJam.Game
                 Id = "debt",
                 Label = "Долг",
                 Speaker = "Павел",
-                UnlockFrom = new[] { "gleb:inheritance" },
-                UnlockHint = "Глеб сказал, что Павел должен Виктору.",
+                UnlockFrom = new[] { "gleb:relationship", "gleb:inheritance" },
+                ForbiddenFactIds = new[] { "pavel_debt_confronted" },
+                UnlockHint = "Глеб сказал, что Павел должен Виктору. Спросите Павла о сумме.",
                 ClaimId = "pavel_debt_minimized",
                 Summary = "Признаёт долг, но говорит, что почти всё вернул.",
                 Lines = new[]
@@ -569,7 +571,9 @@ namespace BestJam.Game
                 Id = "elena",
                 Label = "Что вас связывает с Еленой?",
                 Speaker = "Павел",
-                HiddenUntilUnlocked = true,
+                UnlockFrom = new[] { "pavel:relationship", "pavel:alibi" },
+                UnlockHint = "Павел сам сказал, что Елена просила его подтвердить её алиби. Спросите, что их связывает.",
+                IsOptional = true,
                 Summary = "Отрицает роман. Признаёт, что Елена просила его подтвердить её алиби.",
                 Lines = new[]
                 {
@@ -584,8 +588,11 @@ namespace BestJam.Game
                 Id = "call",
                 Label = "Звонок Елены",
                 Speaker = "Павел",
-                HiddenUntilUnlocked = true,
-                Summary = "Отрицает, что помнит ночной звонок Елены.",
+                RequiresClueId = "CL_14",
+                ForbiddenFactIds = new[] { "pavel_call_confronted" },
+                UnlockHint = "В журнале вызовов есть запись на номер П.С. Спросите Павла о звонке Елены.",
+                IsOptional = true,
+                Summary = "Сначала отрицает ночной звонок Елены. Показанный журнал вызовов ломает отрицание.",
                 Lines = new[]
                 {
                     "Звонок? Я не помню такого.",
@@ -593,6 +600,24 @@ namespace BestJam.Game
                     "Я не обязан отвечать за чужие звонки."
                 },
                 GrantedFactIds = new[] { "pavel_call_known" }
+            },
+            new CharacterTopic
+            {
+                Id = "call_after",
+                Label = "Зачем вы соврали?",
+                Speaker = "Павел",
+                RequiredFactIds = new[] { "pavel_call_confronted" },
+                UnlockHint = "Павел признал, что Елена просила его подтвердить алиби. Спросите, зачем он согласился.",
+                IsOptional = true,
+                Summary = "Признаёт, что Елена давила на него долгом и обещала помочь с Виктором за ложное алиби.",
+                GrantedFactIds = new[] { "pavel_call_reason_known" },
+                DialogueLines = new[]
+                {
+                    Line("Детектив", "Зачем вы согласились ей помочь?"),
+                    Line("Павел", "Она знала про долг. Сказала, что если я подтвержу сад, она поможет с Виктором."),
+                    Line("Павел", "Я не поверил ей. Но мне нужна была отсрочка."),
+                    Line("Павел", "Я не знал, что всё закончится так.")
+                }
             },
             new CharacterTopic
             {
@@ -690,8 +715,8 @@ namespace BestJam.Game
                 Id = "keys",
                 Label = "Ключ от кабинета",
                 Speaker = "Нина",
-                UnlockFrom = new[] { "pavel:last" },
-                UnlockHint = "Павел видел Нину с ключом от кабинета.",
+                UnlockFrom = new[] { "nina:relationship", "nina:alibi", "pavel:alibi" },
+                UnlockHint = "Нина обмолвилась, что в доме был ещё один ключ. Спросите её, что она делала с ключом от кабинета.",
                 ClaimId = "nina_key_denial",
                 CorrectionClaimId = "nina_key_admission",
                 CorrectedClaimId = "nina_key_denial",
@@ -795,7 +820,20 @@ namespace BestJam.Game
             Response("gleb", "CL_09", "Глеб", "Это его лошадь. Он никому не давал её трогать."),
             Response("gleb", "CL_10", "Глеб", "Телефон Елены? Я не читаю чужие сообщения."),
             Response("gleb", "CL_11", "Глеб", "Долг Павла. Он вечно путался в деньгах."),
-            UnlockResponse("gleb", "CL_12", "Глеб", "storage", "Запонка? Я потерял её днём. Я был в подсобке."),
+            new EvidenceResponse
+            {
+                CharacterId = "gleb",
+                ClueId = "CL_12",
+                Speaker = "Глеб",
+                UnlocksTopicId = "storage",
+                GrantsFactId = "gleb_storage_confronted",
+                Lines = new[]
+                {
+                    "Запонка... Значит, вы нашли её там.",
+                    "Я был в подсобке днём. Искал бумаги. Вечером не возвращался.",
+                    "Не смотрите так. Я не прятал тело."
+                }
+            },
             Response("gleb", "CL_13", "Глеб", "Домовая книга. Елена ведёт её с тех пор, как пришла в дом."),
             Response("gleb", "CL_14", "Глеб", "Звонки? Я не звонил. Я вообще не знал, что он мёртв."),
 
@@ -806,8 +844,20 @@ namespace BestJam.Game
             Response("elena", "CL_04", "Елена", "На этом месте стояла лошадь. Он её любил."),
             ClaimResponse("elena", "CL_05", "elena_note_denial", "Елена", "Записка? Это не мой почерк."),
             Response("elena", "CL_06", "Елена", "Финансы? Я не занималась его счетами."),
-            StagedClaimResponse("elena", "CL_07", 2, "elena_camera_denial", "Елена", "Камеры. Вы опять про камеры. Я не обязана объяснять, кто и что отключал."),
-            ClaimResponse("elena", "CL_07", "elena_camera_denial", "Елена", "Камеры? В доме есть камеры? Я не знала."),
+            new EvidenceResponse
+            {
+                CharacterId = "elena",
+                ClueId = "CL_07",
+                Speaker = "Елена",
+                ClaimId = "elena_camera_denial",
+                GrantsFactId = "elena_camera_account_admitted",
+                Lines = new[]
+                {
+                    "Аккаунт мой. Да.",
+                    "Но я не отключала камеру. Планшет лежал в гостиной. Его мог взять кто угодно.",
+                    "Вы хотите повесить на меня и это?"
+                }
+            },
             StagedClaimResponse("elena", "CL_08", 2, "elena_key_denial", "Елена", "Я уже сказала: мастер-ключ не у меня. Если вы не верите — это ваша проблема."),
             ClaimResponse("elena", "CL_08", "elena_key_denial", "Елена", "Мастер-ключ? Я не брала его."),
             Response("elena", "CL_09", "Елена", "Статуэтка... Её могли взять только свои."),
@@ -827,11 +877,36 @@ namespace BestJam.Game
             Response("pavel", "CL_08", "Павел", "Ключ? Мне не нужен был его кабинет."),
             Response("pavel", "CL_09", "Павел", "Статуэтка? Я её не трогал."),
             UnlockResponse("pavel", "CL_10", "Павел", "elena", "Телефон Елены? Мы... просто знакомы."),
-            StagedResponse("pavel", "CL_11", 2, "Павел", "Я верну. Обязательно верну. Только не сейчас."),
-            Response("pavel", "CL_11", "Павел", "Расписка. Да, я должен. Я собирался вернуть."),
+            new EvidenceResponse
+            {
+                CharacterId = "pavel",
+                ClueId = "CL_11",
+                Speaker = "Павел",
+                ClaimId = "pavel_debt_minimized",
+                GrantsFactId = "pavel_debt_confronted",
+                Lines = new[]
+                {
+                    "Двести сорок... Вы всё-таки посчитали.",
+                    "Я врал. Не «почти всё». Я не вернул почти ничего.",
+                    "Он давил каждый день. Говорил, что заберёт дом. Но я не убивал его."
+                }
+            },
             Response("pavel", "CL_12", "Павел", "Манекен? Я не трогал его."),
             Response("pavel", "CL_13", "Павел", "Домовая книга? Елена всё записывает."),
-            UnlockClaimResponse("pavel", "CL_14", "pavel_call_denial", "Павел", "call", "Елена звонила? Я... не помню такого."),
+            new EvidenceResponse
+            {
+                CharacterId = "pavel",
+                ClueId = "CL_14",
+                Speaker = "Павел",
+                ClaimId = "pavel_call_denial",
+                GrantsFactId = "pavel_call_confronted",
+                Lines = new[]
+                {
+                    "Звонок... Да. Она звонила.",
+                    "Просила подтвердить, что была в саду. Сказала, что иначе всё будет выглядеть хуже, чем есть.",
+                    "Я согласился. Я не знал, что он уже мёртв."
+                }
+            },
 
             Response("nina", "CL_01", "Нина", "Кровь? Я не видела."),
             Response("nina", "CL_02", "Нина", "Он... он не должен был здесь оказаться."),
@@ -840,7 +915,21 @@ namespace BestJam.Game
             Response("nina", "CL_05", "Нина", "Записка? Я нашла её под дверью кухни."),
             Response("nina", "CL_06", "Нина", "Счета? Я не понимаю, что вы ищете."),
             Response("nina", "CL_07", "Нина", "Перебои с электричеством. Я же говорила."),
-            UnlockResponse("nina", "CL_08", "Нина", "keys", "Ключ... Я брала его. Вернула в 21:08."),
+            new EvidenceResponse
+            {
+                CharacterId = "nina",
+                ClueId = "CL_08",
+                Speaker = "Нина",
+                ClaimId = "nina_key_denial",
+                GrantsFactId = "nina_key_confronted",
+                UnlocksTopicId = "keys",
+                Lines = new[]
+                {
+                    "Ключ... Вы нашли журнал.",
+                    "Да. Я брала его. В 20:47. Вернула в 21:08.",
+                    "Я не хотела, чтобы вы решили, что я была в кабинете, когда его убили."
+                }
+            },
             StagedResponse("nina", "CL_09", 2, "Нина", "Я не прятала статуэтку. Он сам её убрал."),
             Response("nina", "CL_09", "Нина", "Я не трогала статуэтку."),
             Response("nina", "CL_10", "Нина", "Телефон Елены? Это не моё."),
@@ -975,19 +1064,28 @@ namespace BestJam.Game
                 Title = "Подсобка",
                 Subtitle = "Закрытая комната за служебной дверью",
                 BackgroundId = "BG_06_A",
-                BackgroundIdAfterBodyFound = "BG_06_A",
+                BackgroundIdAfterBodyFound = "BG_06_B",
                 CharacterIds = new string[0],
                 Hotspots = new[]
                 {
-                    Hotspot("storage_mannequin", "Манекен перед вешалами", "CL_12", null, "Вы", "Манекен в костюме Виктора стоит перед вешалами. На манжете — запонка с монограммой «Г. Р.».").WithSfx("SFX_08"),
+                    new HotspotDefinition
+                    {
+                        Id = "storage_mannequin",
+                        Title = "Манекен перед вешалами",
+                        Speaker = "Вы",
+                        ClueId = "CL_12",
+                        Lines = new[] { "Манекен в костюме Виктора стоит перед вешалами. На манжете — запонка с монограммой «Г. Р.»." },
+                        HideAfterInspected = true,
+                        SfxId = "SFX_08"
+                    },
                     new HotspotDefinition
                     {
                         Id = "storage_hangers",
                         Title = "Передвижные вешала",
                         Speaker = "Вы",
                         Lines = new[] { "Вы отодвигаете вешала. За ними — большой застёгнутый транспортный чехол." },
-                        BlocksUntilClueId = "CL_12",
-                        BlockedLine = "Проход перекрыт манекеном. Сначала осмотрите и сдвиньте его.",
+                        HiddenUntilInspectedHotspotId = "storage_mannequin",
+                        HideAfterInspected = true,
                         SfxId = "SFX_06"
                     },
                     new HotspotDefinition
@@ -997,8 +1095,9 @@ namespace BestJam.Game
                         Speaker = "Вы",
                         Lines = new[] { "Вы расстёгиваете чехол. Внутри лежит человек." },
                         RevealsBody = true,
+                        HiddenUntilInspectedHotspotId = "storage_hangers",
+                        HideAfterInspected = true,
                         RequiresInspectedHotspotId = "storage_hangers",
-                        BlockedLine = "Вешала перекрывают доступ к чехлу. Сначала отодвиньте их.",
                         SfxId = "SFX_06"
                     },
                     new HotspotDefinition
@@ -1062,7 +1161,7 @@ namespace BestJam.Game
                 FactText = "Журнал ключей: ключ кабинета выдан Н.Б. в 20:47 и возвращён в 21:08.",
                 PresentationCharacterId = "nina",
                 PresentationClueId = "CL_08",
-                PresentationCreatesClaim = false,
+                PresentationCreatesClaim = true,
                 EstablishOnTopicAsked = true
             },
             new ContradictionDefinition
@@ -1103,7 +1202,8 @@ namespace BestJam.Game
                 Fact = "Расписка: непогашенный остаток на дату — 240 000 рублей.",
                 FactText = "Расписка: непогашенный остаток на дату — 240 000 рублей.",
                 PresentationCharacterId = "pavel",
-                PresentationClueId = "CL_11"
+                PresentationClueId = "CL_11",
+                PresentationCreatesClaim = true
             },
             new ContradictionDefinition
             {
@@ -1122,7 +1222,8 @@ namespace BestJam.Game
                 Fact = "Журнал вызовов: 21:02 — соединение с номером П.С., длительность 0:48.",
                 FactText = "Журнал вызовов: 21:02 — соединение с номером П.С., длительность 0:48.",
                 PresentationCharacterId = "pavel",
-                PresentationClueId = "CL_14"
+                PresentationClueId = "CL_14",
+                PresentationCreatesClaim = true
             },
             new ContradictionDefinition
             {
@@ -1349,11 +1450,11 @@ namespace BestJam.Game
             }
 
             SetHint("gleb", "storage", "На манжете манекена — запонка с монограммой Г.Р. Спросите Глеба о подсобке.");
-            SetHint("nina", "keys", "Павел видел Нину с ключом от кабинета. Спросите её.");
+            SetHint("nina", "keys", "Нина обмолвилась, что в доме был ещё один ключ. Спросите её, что она делала с ключом от кабинета.");
             CharacterTopic ninaKeys = GetTopic("nina", "keys");
             if (ninaKeys != null)
             {
-                ninaKeys.UnlockFrom = new[] { "pavel:alibi" };
+                ninaKeys.UnlockFrom = new[] { "nina:relationship", "nina:alibi", "pavel:alibi" };
             }
 
             SetHint("nina", "note", "Вы сказали, что не поднимались наверх. Спросите Нину о записке.");
@@ -1391,7 +1492,7 @@ namespace BestJam.Game
             SetHint("pavel", "about_finance", "Елена объяснила переводы. Спросите Павла, получал ли он деньги от неё.");
             SetHint("pavel", "debt", "Глеб упомянул долг Павла. Спросите Павла о сумме.");
             SetHint("pavel", "tea", "Нина упомянула чай в кабинете. Спросите Павла, пил ли он из этой чашки.");
-            SetHint("pavel", "elena", "Телефон содержит сообщение, связанное с адвокатом. Спросите Павла о его отношениях с Еленой.");
+            SetHint("pavel", "elena", "Павел сам сказал, что Елена просила его подтвердить её алиби. Спросите, что их связывает.");
             SetHint("pavel", "call", "В журнале вызовов есть запись на номер П.С. Спросите Павла о звонке Елены.");
 
             CharacterTopic alibi = GetTopic("elena", "alibi");
@@ -1486,6 +1587,10 @@ namespace BestJam.Game
                         topic.JournalTag = "ЗВОНОК";
                         topic.JournalType = "ОТРИЦАНИЕ";
                         break;
+                    case "call_after":
+                        topic.JournalTag = "ЗВОНОК";
+                        topic.JournalType = "ПРИЗНАНИЕ";
+                        break;
                     case "keys":
                         topic.JournalTag = "КЛЮЧ";
                         topic.JournalType = "ПРИЗНАНИЕ";
@@ -1556,6 +1661,7 @@ namespace BestJam.Game
                 case "tea": return "пил чай в кабинете";
                 case "elena": return "просила подтвердить алиби";
                 case "call": return "не помнит звонок";
+                case "call_after": return "Елена давила долгом";
                 case "keys": return "брала ключ кабинета";
                 case "cameras": return "перебои с электричеством";
                 case "mother": return "обязательства хозяина";
@@ -1633,6 +1739,58 @@ namespace BestJam.Game
             }
 
             return null;
+        }
+
+        public static bool IsHotspotVisible(GameState state, LocationDefinition location, HotspotDefinition hotspot)
+        {
+            if (state == null || location == null || hotspot == null)
+            {
+                return false;
+            }
+
+            if (hotspot.RequiresBodyFound && !state.BodyFound)
+            {
+                return false;
+            }
+
+            if (hotspot.RevealsBody && state.BodyFound)
+            {
+                return false;
+            }
+
+            if (hotspot.HideAfterInspected && state.HasInspected(location.Id, hotspot.Id))
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(hotspot.HiddenUntilInspectedHotspotId) &&
+                !state.HasInspected(location.Id, hotspot.HiddenUntilInspectedHotspotId))
+            {
+                return false;
+            }
+
+            if (state.BodyPhase < hotspot.RequiredBodyState)
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(hotspot.RequiresClueId) && !state.HasClue(hotspot.RequiresClueId))
+            {
+                return false;
+            }
+
+            if (hotspot.RequiredFactIds != null)
+            {
+                for (int i = 0; i < hotspot.RequiredFactIds.Length; i++)
+                {
+                    if (!state.HasFact(hotspot.RequiredFactIds[i]))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
         }
 
         public static CharacterTopic[] GetTopics(string characterId)

@@ -698,12 +698,20 @@ namespace BestJam.Tests
 
             session.PlayTopicForTests("elena", GameContent.StorageDoorTopicId);
             yield return null;
+            yield return Capture("32b_Elena_Key_Handover");
             yield return AdvanceUntilChoices(session);
             Assert.AreEqual("storage", session.State.CurrentLocationId, "Elena's key topic should lead to storage.");
 
+            Assert.AreEqual(1, root.UI.Game.VisibleHotspotCountForTests,
+                "Only the mannequin should be available at first.");
+            Assert.AreEqual("BG_06_A", root.UI.Game.BackgroundIdForTests,
+                "The storage must start on the normal background.");
+            yield return Capture("33a_Storage_Mannequin_Only");
+
             session.InspectForTests("storage_hangers");
             yield return null;
-            yield return AdvanceUntilChoices(session);
+            Assert.IsFalse(session.State.HasInspected("storage", "storage_hangers"),
+                "Hangers must stay hidden until the mannequin is moved.");
             Assert.IsFalse(session.State.BodyFound, "Body must not be revealed before the mannequin is inspected.");
 
             session.InspectForTests("storage_mannequin");
@@ -718,10 +726,18 @@ namespace BestJam.Tests
             root.UI.Game.CloseClueRevealForTests();
             yield return null;
 
+            Assert.AreEqual(1, root.UI.Game.VisibleHotspotCountForTests,
+                "Only the hangers should remain after the mannequin is moved.");
+            Assert.AreEqual("BG_06_A", root.UI.Game.BackgroundIdForTests);
+            yield return Capture("33b_Storage_Hangers_Only");
+
             session.InspectForTests("storage_hangers");
             yield return null;
             yield return AdvanceUntilChoices(session);
             Assert.IsFalse(session.State.BodyFound, "Hangers must reveal only the transport cover.");
+            Assert.AreEqual(1, root.UI.Game.VisibleHotspotCountForTests,
+                "Only the transport cover should remain after the hangers are moved.");
+            yield return Capture("33c_Storage_Cover_Only");
 
             session.InspectForTests("storage_cover");
             yield return null;
@@ -730,6 +746,10 @@ namespace BestJam.Tests
             yield return null;
 
             Assert.IsTrue(session.State.BodyFound, "Body should be discovered after opening the cover.");
+            Assert.AreEqual("BG_06_B", root.UI.Game.BackgroundIdForTests,
+                "The storage background must switch to the body after the cover is opened.");
+            Assert.AreEqual(1, root.UI.Game.VisibleHotspotCountForTests,
+                "Only the body should remain inspectable after discovery.");
             yield return Capture("35_Body_Clue");
             root.UI.Game.CloseClueRevealForTests();
             yield return null;
@@ -889,11 +909,15 @@ namespace BestJam.Tests
             yield return null;
             yield return AdvanceUntilChoices(session);
 
-            Assert.AreEqual("Елена звонила? Я... не помню такого.",
-                session.State.GetPresentedTestimony("pavel", "CL_14"),
-                "Presented evidence should be recorded as testimony.");
-            Assert.IsTrue(session.IsTopicAvailableForTests("pavel", "call"),
-                "Presenting the call log should unlock Pavel's call question.");
+            string reaction = session.State.GetPresentedTestimony("pavel", "CL_14");
+            Assert.IsTrue(reaction.Contains("Она звонила"),
+                "Presenting the call log should make Pavel admit the call.");
+            Assert.IsTrue(session.State.HasFact("pavel_call_confronted"),
+                "Confronting Pavel with the call log should record the break.");
+            Assert.IsFalse(session.IsTopicAvailableForTests("pavel", "call"),
+                "After the break, Pavel's denial question must be gone.");
+            Assert.IsTrue(session.IsTopicAvailableForTests("pavel", "call_after"),
+                "After his admission, Pavel's evidence-only follow-up should open.");
 
             session.OpenJournalForTests();
             yield return null;
@@ -1205,9 +1229,47 @@ namespace BestJam.Tests
             Assert.IsNotNull(hangers);
             Assert.IsNotNull(cover);
             Assert.AreEqual("CL_12", mannequin.ClueId);
+            Assert.IsTrue(mannequin.HideAfterInspected, "The mannequin must disappear after inspection.");
+            Assert.AreEqual("storage_mannequin", hangers.HiddenUntilInspectedHotspotId,
+                "Hangers must stay hidden until the mannequin is moved.");
+            Assert.IsTrue(hangers.HideAfterInspected, "Hangers must disappear after they are moved.");
             Assert.IsFalse(hangers.RevealsBody, "Hangers must reveal the cover, not the body.");
             Assert.IsTrue(cover.RevealsBody, "The transport cover must trigger the body discovery.");
+            Assert.AreEqual("storage_hangers", cover.HiddenUntilInspectedHotspotId);
             Assert.AreEqual("storage_hangers", cover.RequiresInspectedHotspotId);
+            Assert.AreEqual("BG_06_A", storage.BackgroundId);
+            Assert.AreEqual("BG_06_B", storage.BackgroundIdAfterBodyFound,
+                "The storage must switch to the body background after discovery.");
+        }
+
+        [Test]
+        public void Game_StorageHotspots_RevealInSequence()
+        {
+            var state = new GameState();
+            state.Reset();
+            LocationDefinition storage = GameContent.GetLocation("storage");
+            HotspotDefinition mannequin = Array.Find(storage.Hotspots, h => h.Id == "storage_mannequin");
+            HotspotDefinition hangers = Array.Find(storage.Hotspots, h => h.Id == "storage_hangers");
+            HotspotDefinition cover = Array.Find(storage.Hotspots, h => h.Id == "storage_cover");
+            HotspotDefinition body = Array.Find(storage.Hotspots, h => h.Id == "storage_body");
+
+            Assert.IsTrue(GameContent.IsHotspotVisible(state, storage, mannequin));
+            Assert.IsFalse(GameContent.IsHotspotVisible(state, storage, hangers));
+            Assert.IsFalse(GameContent.IsHotspotVisible(state, storage, cover));
+            Assert.IsFalse(GameContent.IsHotspotVisible(state, storage, body));
+
+            state.MarkInspected("storage", "storage_mannequin");
+            Assert.IsFalse(GameContent.IsHotspotVisible(state, storage, mannequin));
+            Assert.IsTrue(GameContent.IsHotspotVisible(state, storage, hangers));
+            Assert.IsFalse(GameContent.IsHotspotVisible(state, storage, cover));
+
+            state.MarkInspected("storage", "storage_hangers");
+            Assert.IsFalse(GameContent.IsHotspotVisible(state, storage, hangers));
+            Assert.IsTrue(GameContent.IsHotspotVisible(state, storage, cover));
+
+            state.BodyPhase = BodyState.BodyFound;
+            Assert.IsFalse(GameContent.IsHotspotVisible(state, storage, cover));
+            Assert.IsTrue(GameContent.IsHotspotVisible(state, storage, body));
         }
 
         [Test]
@@ -1255,6 +1317,57 @@ namespace BestJam.Tests
                 "Gleb must be askable about Elena's finances.");
             Assert.IsTrue(GameContent.IsTopicAvailable(state, "pavel", GameContent.GetTopic("pavel", "about_finance")),
                 "Pavel must be askable about Elena's finances.");
+        }
+
+        [Test]
+        public void Game_InitialCharacterHints_UnlockPromisedTopics()
+        {
+            var state = new GameState();
+            state.Reset();
+
+            state.MarkTopic("gleb", "relationship");
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "pavel", GameContent.GetTopic("pavel", "debt")),
+                "Gleb's hint about Pavel's debt must open Pavel's debt topic.");
+
+            state.MarkTopic("nina", "relationship");
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "nina", GameContent.GetTopic("nina", "keys")),
+                "Nina's hint about another key must open her key topic.");
+
+            state.MarkTopic("pavel", "relationship");
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "pavel", GameContent.GetTopic("pavel", "elena")),
+                "Pavel's hint about Elena must open his Elena topic.");
+
+            state.AddClue("CL_14");
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "pavel", GameContent.GetTopic("pavel", "call")),
+                "The call log must open Pavel's call topic without forcing evidence presentation first.");
+        }
+
+        [Test]
+        public void Game_EvidenceConfrontations_BreakInitialDenials()
+        {
+            EvidenceResponse debt = GameContent.GetEvidenceResponse("pavel", "CL_11");
+            Assert.GreaterOrEqual(debt.Lines.Length, 3, "The debt confrontation must be a full scene.");
+            Assert.AreEqual("pavel_debt_minimized", debt.ClaimId);
+            Assert.AreEqual("pavel_debt_confronted", debt.GrantsFactId);
+
+            EvidenceResponse call = GameContent.GetEvidenceResponse("pavel", "CL_14");
+            Assert.GreaterOrEqual(call.Lines.Length, 3, "The call confrontation must be a full scene.");
+            Assert.AreEqual("pavel_call_denial", call.ClaimId);
+            Assert.AreEqual("pavel_call_confronted", call.GrantsFactId);
+
+            EvidenceResponse key = GameContent.GetEvidenceResponse("nina", "CL_08");
+            Assert.GreaterOrEqual(key.Lines.Length, 3, "Nina must break when shown the key log.");
+            Assert.AreEqual("nina_key_denial", key.ClaimId);
+            Assert.AreEqual("nina_key_confronted", key.GrantsFactId);
+            Assert.AreEqual("keys", key.UnlocksTopicId);
+
+            EvidenceResponse camera = GameContent.GetEvidenceResponse("elena", "CL_07");
+            Assert.GreaterOrEqual(camera.Lines.Length, 3, "Elena must react to the camera log.");
+            Assert.AreEqual("elena_camera_account_admitted", camera.GrantsFactId);
+
+            CharacterTopic after = GameContent.GetTopic("pavel", "call_after");
+            Assert.IsNotNull(after, "Pavel needs an evidence-only follow-up topic.");
+            Assert.Contains("pavel_call_confronted", after.RequiredFactIds);
         }
 
         [Test]
