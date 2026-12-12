@@ -75,6 +75,11 @@ ExportedObj/
 # Unity3D generated file on crash reports
 sysinfo.txt
 
+# Unity Performance Testing generated reports
+/[Aa]ssets/Resources/PerformanceTestRunInfo.json*
+/[Aa]ssets/Resources/PerformanceTestRunSettings.json*
+/[Aa]ssets/Resources.meta
+
 # Mono auto generated files
 mono_crash.*
 
