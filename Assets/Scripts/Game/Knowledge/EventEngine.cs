@@ -455,7 +455,12 @@ namespace BestJam.Game.Knowledge
                 return;
             }
 
-            CharacterStage previous;
+            CharacterStage previous = Knowledge.GetStage(characterId);
+            if (previous >= stage)
+            {
+                return;
+            }
+
             if (Knowledge.TrySetStage(characterId, stage, out previous))
             {
                 result.StageChanges.Add(new StageChange(characterId, previous, stage, reason));

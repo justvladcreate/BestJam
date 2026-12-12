@@ -122,6 +122,10 @@ namespace BestJam.Tests
             engine.RecordContradictionEstablished("elena_camera", "elena", GameAct.Act3);
             Assert.AreEqual(CharacterStage.Cornered, engine.Knowledge.GetStage("elena"),
                 "A strict contradiction after the body may corner the character.");
+
+            engine.RecordTopicAsked("elena", "last", null, null, true, GameAct.Act3);
+            Assert.AreEqual(CharacterStage.Cornered, engine.Knowledge.GetStage("elena"),
+                "Stages must be monotonic: a later base topic must not lower Cornered.");
         }
 
         [Test]
