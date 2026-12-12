@@ -275,6 +275,18 @@ namespace BestJam.Tests
             yield return Capture("10d_Ending_Realization");
 
             guard = 0;
+            while (session.HasDialogueForTests &&
+                   (session.CurrentLineTextForTests == null || !session.CurrentLineTextForTests.Contains("Я знала")) &&
+                   guard < 20)
+            {
+                session.AdvanceForTests();
+                guard++;
+                yield return null;
+            }
+
+            yield return Capture("10e_Ending_Knew");
+
+            guard = 0;
             while (session.HasDialogueForTests && guard < 40)
             {
                 session.AdvanceForTests();
@@ -616,41 +628,22 @@ namespace BestJam.Tests
             GameSession session = GameSession.Instance;
             session.SkipIntroForTests();
             session.CompleteInterviewsForTests();
+            session.AddAllCluesForTests();
             yield return null;
 
-            session.TravelForTests("hallway");
+            session.TravelForTests("living");
             yield return null;
 
-            session.InspectForTests("hall_keys");
+            session.TalkForTests("elena");
             yield return null;
+            yield return AdvanceUntilChoices(session);
 
-            int guard = 0;
-            while (session.HasDialogueForTests && guard < 24)
-            {
-                session.AdvanceForTests();
-                guard++;
-                yield return null;
-            }
-
+            session.PresentEvidenceForTests("CL_08");
             yield return null;
-            root.UI.Game.CloseClueRevealForTests();
-            yield return null;
+            yield return AdvanceUntilChoices(session);
 
-            session.InspectForTests("hall_camera");
-            yield return null;
-
-            guard = 0;
-            while (session.HasDialogueForTests && guard < 24)
-            {
-                session.AdvanceForTests();
-                guard++;
-                yield return null;
-            }
-
-            yield return null;
-            root.UI.Game.CloseClueRevealForTests();
-            yield return null;
-
+            Assert.IsTrue(session.State.HasEstablishedContradiction("elena_key"),
+                "Presenting the key log to Elena should establish the master-key contradiction.");
             Assert.IsTrue(root.UI.Game.NotificationVisibleForTests,
                 "Unlocking a contradiction should show a journal notification.");
 
@@ -684,6 +677,7 @@ namespace BestJam.Tests
 
             GameSession session = GameSession.Instance;
             session.StartInvestigationForTests();
+            session.CompleteInterviewsForTests();
             yield return null;
 
             session.InspectForTests("office_blood");
@@ -695,10 +689,16 @@ namespace BestJam.Tests
             Assert.IsTrue(session.State.HasClue("CL_01"), "Blood trail should be found first.");
             session.InspectForTests("office_door");
             yield return null;
-            Assert.AreEqual("storage", session.State.CurrentLocationId, "Service door should lead to storage.");
+            yield return AdvanceUntilChoices(session);
+
+            session.PlayTopicForTests("elena", GameContent.StorageDoorTopicId);
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+            Assert.AreEqual("storage", session.State.CurrentLocationId, "Elena's door topic should lead to storage.");
 
             session.InspectForTests("storage_hangers");
             yield return null;
+            yield return AdvanceUntilChoices(session);
             Assert.IsFalse(session.State.BodyFound, "Body must not be revealed before the mannequin is inspected.");
 
             session.InspectForTests("storage_mannequin");
@@ -723,6 +723,32 @@ namespace BestJam.Tests
             yield return Capture("35_Body_Clue");
             root.UI.Game.CloseClueRevealForTests();
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Game_DoorRefusalBeforeActOne()
+        {
+            AppRoot root = AppRoot.Instance;
+            root.StartGame();
+            yield return WaitFor(
+                () => !root.IsLoading && root.InGameplay && SceneManager.GetActiveScene().name == "Gameplay",
+                LoadTimeout,
+                "Gameplay scene did not load.");
+
+            GameSession session = GameSession.Instance;
+            session.StartInvestigationForTests();
+            yield return null;
+
+            session.PlayTopicForTests("elena", GameContent.StorageDoorTopicId);
+            yield return null;
+            yield return AdvanceUntilChoices(session);
+
+            Assert.IsFalse(session.State.ServiceDoorOpened,
+                "Elena must not open the service door before Act I conditions.");
+            Assert.AreEqual("office", session.State.CurrentLocationId,
+                "The refusal must not move the detective into the storage.");
+            Assert.IsFalse(session.State.HasTopic("elena", GameContent.StorageDoorTopicId),
+                "A refusal is not a completed testimony and must not be marked as asked.");
         }
 
         [UnityTest]
@@ -870,6 +896,183 @@ namespace BestJam.Tests
             root.UI.Game.ShowJournalTabForTests("testimony");
             yield return Capture("39_Evidence_Testimony");
             session.CloseJournalForTests();
+        }
+
+        [Test]
+        public void Game_DoorRequiresActOneConditions()
+        {
+            var state = new GameState();
+            state.CurrentAct = GameAct.Act1;
+            state.AddClue("CL_01");
+            state.MarkInspected("office", "office_door");
+
+            CharacterTopic door = GameContent.GetTopic("elena", GameContent.StorageDoorTopicId);
+            Assert.IsNotNull(door, "Elena's door topic must exist.");
+            Assert.IsFalse(GameContent.CanOpenStorage(state), "Door must stay locked before three full interviews.");
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "elena", door),
+                "Elena can be asked about the door from Act I; she refuses until conditions are met.");
+
+            for (int c = 0; c < 3; c++)
+            {
+                CharacterDefinition character = GameContent.Characters[c];
+                for (int t = 0; t < GameContent.MainTopicIds.Length; t++)
+                {
+                    state.MarkTopic(character.Id, GameContent.MainTopicIds[t]);
+                }
+
+                state.SetInterviewed(character.Id, true);
+            }
+
+            Assert.IsTrue(GameContent.CanOpenStorage(state), "Three full interviews, CL_01 and door inspection must unlock access.");
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "elena", door), "Elena must offer to open the door.");
+        }
+
+        [Test]
+        public void Game_VerdictC7_RequiresGroupsAndSourceTypes()
+        {
+            var state = new GameState();
+            state.BodyPhase = BodyState.BodyFound;
+            for (int c = 0; c < GameContent.Characters.Length; c++)
+            {
+                CharacterDefinition character = GameContent.Characters[c];
+                for (int t = 0; t < GameContent.MainTopicIds.Length; t++)
+                {
+                    state.MarkTopic(character.Id, GameContent.MainTopicIds[t]);
+                }
+
+                state.SetInterviewed(character.Id, true);
+            }
+
+            Assert.IsFalse(GameContent.CanAccuse(state), "No contradictions must lock the verdict.");
+
+            state.EstablishContradiction("nina_key");
+            Assert.IsFalse(GameContent.CanAccuse(state), "One contradiction must lock the verdict.");
+
+            state.EstablishContradiction("elena_key");
+            Assert.AreEqual(2, GameContent.CountEstablishedGroups(state), "Two independent groups are present.");
+            Assert.IsFalse(GameContent.CanAccuse(state), "Two documents of the same type must not satisfy C7 source diversity.");
+
+            state.EstablishContradiction("gleb_corridor");
+            Assert.IsTrue(GameContent.HasTwoSourceTypes(state), "Witness testimony must add a second source type.");
+            Assert.IsTrue(GameContent.CanAccuse(state), "C7 must unlock after two groups and two source types.");
+        }
+
+        [Test]
+        public void Game_FinalReveal_HidesRealNameUntilStop()
+        {
+            var state = new GameState();
+            state.BodyPhase = BodyState.BodyFound;
+            for (int i = 0; i < GameContent.Clues.Length; i++)
+            {
+                state.AddClue(GameContent.Clues[i].Id);
+            }
+
+            DialogueLine[] lines = GameContent.BuildCorrectEnding(state);
+            int stopIndex = -1;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Text.Contains("СТОП! СНЯТО!"))
+                {
+                    stopIndex = i;
+                    break;
+                }
+            }
+
+            Assert.GreaterOrEqual(stopIndex, 0, "Correct ending must contain the film stop.");
+            for (int i = 0; i < stopIndex; i++)
+            {
+                Assert.IsFalse(lines[i].Text.Contains("Андрей"),
+                    "The real name must not appear before the film stop. Offending line: " + lines[i].Text);
+            }
+
+            bool knew = false;
+            bool father = false;
+            for (int i = stopIndex; i < lines.Length; i++)
+            {
+                if (lines[i].Text.Contains("Я знала"))
+                {
+                    knew = true;
+                }
+
+                if (lines[i].Text.Contains("Андрей был моим отцом"))
+                {
+                    father = true;
+                }
+            }
+
+            Assert.IsTrue(knew, "The correct ending must reveal that Elena knew who Nina was.");
+            Assert.IsTrue(father, "The correct ending must reveal Nina's real parentage.");
+        }
+
+        [Test]
+        public void Game_PreFinaleDialogue_HasNoRealNameOrParentage()
+        {
+            for (int c = 0; c < GameContent.Characters.Length; c++)
+            {
+                CharacterDefinition character = GameContent.Characters[c];
+                CharacterTopic[] topics = GameContent.GetTopics(character.Id);
+                for (int t = 0; t < topics.Length; t++)
+                {
+                    CharacterTopic topic = topics[t];
+                    for (int l = 0; l < topic.Lines.Length; l++)
+                    {
+                        string line = topic.Lines[l];
+                        Assert.IsFalse(line.Contains("Андрей"),
+                            "Pre-finale topic line contains the real name: " + character.Id + "/" + topic.Id + " -> " + line);
+                        Assert.IsFalse(line.Contains("внебрач"),
+                            "Pre-finale topic line spoils the parentage: " + character.Id + "/" + topic.Id + " -> " + line);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void Game_Dossier_DoesNotSpoilNina()
+        {
+            var state = new GameState();
+            CharacterDefinition nina = GameContent.GetCharacter("nina");
+            string motive = GameContent.GetDossierMotive(state, nina);
+
+            Assert.AreEqual("Отношения с хозяином — подробности не установлены.", motive);
+            Assert.IsFalse(motive.Contains("дочь"));
+            Assert.IsFalse(motive.Contains("наслед"));
+
+            state.AddFact("nina_mother_known");
+            motive = GameContent.GetDossierMotive(state, nina);
+            Assert.IsFalse(motive.Contains("дочь"), "Late personal grievance must not spoil the parentage.");
+            Assert.IsFalse(motive.Contains("наслед"), "Late personal grievance must not spoil the inheritance angle.");
+        }
+
+        [Test]
+        public void Game_ClueContextNote_AfterTestimony()
+        {
+            var state = new GameState();
+            ClueDefinition cup = GameContent.GetClue("CL_03");
+
+            Assert.IsFalse(GameContent.GetClueDescription(state, cup).Contains("Павел"));
+            state.AddFact("pavel_tea_known");
+            Assert.IsTrue(GameContent.GetClueDescription(state, cup).Contains("Павел сообщил"),
+                "The cup card must gain a sourced context note after Pavel's testimony.");
+        }
+
+        [Test]
+        public void Game_NinaMotherTopic_Gated()
+        {
+            var state = new GameState();
+            state.BodyPhase = BodyState.BodyFound;
+            CharacterTopic mother = GameContent.GetTopic("nina", GameContent.NinaMotherTopicId);
+
+            Assert.IsNotNull(mother, "Nina's late mother topic must exist.");
+            Assert.IsFalse(GameContent.IsTopicAvailable(state, "nina", mother),
+                "The mother topic must be hidden before its conditions.");
+
+            state.MarkTopic("nina", "relationship");
+            state.MarkTopic("nina", "note");
+            state.MarkTopic("nina", "keys");
+            state.RaiseCharacterStage("nina", CharacterStage.Challenged);
+
+            Assert.IsTrue(GameContent.IsTopicAvailable(state, "nina", mother),
+                "The mother topic must open after body, relationship, note, keys and Challenged.");
         }
 
         [Test]

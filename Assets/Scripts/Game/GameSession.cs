@@ -53,7 +53,9 @@ namespace BestJam.Game
 
             tutorialCompleted = true;
             state.IntroCompleted = true;
-            state.BodyFound = true;
+            state.CurrentAct = GameAct.Act3;
+            state.BodyPhase = BodyState.BodyFound;
+            state.ServiceDoorOpened = true;
             state.JournalUnlocked = true;
             state.AddClue("CL_01");
             state.AddClue("CL_02");
@@ -71,7 +73,9 @@ namespace BestJam.Game
 
             tutorialCompleted = true;
             state.IntroCompleted = true;
-            state.BodyFound = false;
+            state.CurrentAct = GameAct.Act1;
+            state.BodyPhase = BodyState.Hidden;
+            state.ServiceDoorOpened = false;
             state.JournalUnlocked = true;
             SetLocation("office");
             screen.SetJournalEnabled(true);
@@ -82,13 +86,33 @@ namespace BestJam.Game
             for (int i = 0; i < GameContent.Characters.Length; i++)
             {
                 CharacterDefinition character = GameContent.Characters[i];
-                for (int j = 0; j < GameContent.MainTopicIds.Length; j++)
+                CharacterTopic[] characterTopics = GameContent.GetTopics(character.Id);
+                for (int t = 0; t < characterTopics.Length; t++)
                 {
-                    state.MarkTopic(character.Id, GameContent.MainTopicIds[j]);
+                    CharacterTopic topic = characterTopics[t];
+                    if (!topic.IsBaseTopic)
+                    {
+                        continue;
+                    }
+
+                    state.MarkTopic(character.Id, topic.Id);
+
+                    if (topic.GrantedFactIds != null)
+                    {
+                        for (int f = 0; f < topic.GrantedFactIds.Length; f++)
+                        {
+                            state.AddFact(topic.GrantedFactIds[f]);
+                        }
+                    }
                 }
 
+                state.RaiseCharacterStage(character.Id, CharacterStage.Challenged);
                 state.SetInterviewed(character.Id, true);
             }
+
+            state.AddFact("nina_note_received");
+            state.AddFact("nina_key_taken");
+            state.AddFact("elena_initials_confirmed");
 
             LocationDefinition location = GameContent.GetLocation(state.CurrentLocationId);
             if (location != null)
@@ -122,6 +146,17 @@ namespace BestJam.Game
                     {
                         state.MarkCluePresented(characterId, GameContent.Clues[i].Id);
                     }
+                }
+
+                state.RaiseCharacterStage(characterId, CharacterStage.Cornered);
+            }
+
+            for (int i = 0; i < GameContent.Contradictions.Length; i++)
+            {
+                ContradictionDefinition contradiction = GameContent.Contradictions[i];
+                if (contradiction.Kind == ContradictionKind.Strict)
+                {
+                    state.EstablishContradiction(contradiction.Id);
                 }
             }
         }
@@ -165,6 +200,22 @@ namespace BestJam.Game
             TalkTo(characterId);
         }
 
+        public void PlayTopicForTests(string characterId, string topicId)
+        {
+            CharacterDefinition character = GameContent.GetCharacter(characterId);
+            CharacterTopic topic = GameContent.GetTopic(characterId, topicId);
+            if (character == null || topic == null ||
+                !GameContent.IsTopicAvailable(state, characterId, topic))
+            {
+                return;
+            }
+
+            currentCharacter = character;
+            state.MarkTalkedTo(characterId);
+            screen.SetInterrogationMode(true);
+            PlayTopic(topic);
+        }
+
         public void ChooseForTests(int index)
         {
             SelectChoice(index);
@@ -181,6 +232,9 @@ namespace BestJam.Game
 
         public string CurrentSpeakerForTests =>
             lines != null && lineIndex >= 0 && lineIndex < lines.Length ? lines[lineIndex].Speaker : null;
+
+        public string CurrentLineTextForTests =>
+            lines != null && lineIndex >= 0 && lineIndex < lines.Length ? lines[lineIndex].Text : null;
 
         public int VisibleTopicCountForTests(string characterId)
         {
@@ -369,6 +423,11 @@ namespace BestJam.Game
                     screen.ShowTutorial(() =>
                     {
                         tutorialCompleted = true;
+                        if (state.CurrentAct < GameAct.Act1)
+                        {
+                            state.CurrentAct = GameAct.Act1;
+                        }
+
                         MaybeShowLocationThought("living");
                     });
                 });
@@ -377,14 +436,17 @@ namespace BestJam.Game
 
         private void DiscoverBody()
         {
-            if (state.BodyFound)
+            if (state.BodyPhase == BodyState.BodyFound)
             {
                 return;
             }
 
-            state.BodyFound = true;
+            state.BodyPhase = BodyState.BodyFound;
+            state.CurrentAct = GameAct.Act3;
+            state.ServiceDoorOpened = true;
             state.JournalUnlocked = true;
             state.AddClue("CL_02");
+            state.AddFact("body_found");
             SetLocation("storage");
             PlayMusic("MUS_03");
             PlaySfx("SFX_34");
@@ -398,7 +460,7 @@ namespace BestJam.Game
                     screen.SetJournalEnabled(true);
                     PlayMusic("MUS_02");
                     screen.ShowNotification("ДЕЛО ЗАФИКСИРОВАНО",
-                        "Тело и место преступления добавлены в журнал.",
+                        "Обнаружено тело. Место и обстоятельства добавлены в журнал.",
                         "journal");
                 });
             });
@@ -407,6 +469,11 @@ namespace BestJam.Game
         private void TravelTo(string locationId)
         {
             if (!running || state.GameEnded || lines != null || choices != null)
+            {
+                return;
+            }
+
+            if (locationId == "storage" && !state.ServiceDoorOpened && !state.BodyFound)
             {
                 return;
             }
@@ -466,6 +533,22 @@ namespace BestJam.Game
 
             state.MarkInspected(state.CurrentLocationId, hotspot.Id);
 
+            if (hotspot.IsServiceDoor)
+            {
+                InspectServiceDoor(hotspot);
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(hotspot.BlocksUntilClueId) && !state.HasClue(hotspot.BlocksUntilClueId))
+            {
+                PlaySfx(hotspot.SfxId);
+                PlayLines(new[]
+                {
+                    new DialogueLine(hotspot.Speaker, hotspot.BlockedLine, "detective", "thoughtful")
+                }, null);
+                return;
+            }
+
             if (hotspot.RevealsBody)
             {
                 PlaySfx(hotspot.SfxId);
@@ -479,8 +562,13 @@ namespace BestJam.Game
                 return;
             }
 
+            if (hotspot.Id == "storage_mannequin" && state.BodyPhase == BodyState.Hidden)
+            {
+                state.BodyPhase = BodyState.MannequinSeen;
+            }
+
             bool addedClue = false;
-            HashSet<string> contradictionsBefore = CollectAvailableContradictions();
+            HashSet<string> contradictionsBefore = CollectEstablishedContradictions();
             HashSet<string> topicsBefore = CollectAvailableTopics();
             if (!string.IsNullOrEmpty(hotspot.ClueId) && !state.HasClue(hotspot.ClueId))
             {
@@ -510,6 +598,33 @@ namespace BestJam.Game
             });
         }
 
+        private void InspectServiceDoor(HotspotDefinition hotspot)
+        {
+            if (state.ServiceDoorOpened)
+            {
+                PlayLines(new[]
+                {
+                    new DialogueLine("Вы", "Служебная дверь открыта. Подсобка доступна.", "detective", "thoughtful")
+                }, () => TravelTo("storage"));
+                return;
+            }
+
+            if (GameContent.CanOpenStorage(state))
+            {
+                state.AddFact("service_door_ready");
+                PlayLines(new[]
+                {
+                    new DialogueLine("Вы", "Замок служебный. Похоже, Елена может открыть его своим мастер-ключом.", "detective", "thoughtful")
+                }, null);
+                return;
+            }
+
+            PlayLines(new[]
+            {
+                new DialogueLine("Вы", "Дверь заперта. Замок служебный — нужен мастер-ключ.", "detective", "thoughtful")
+            }, null);
+        }
+
         private void TalkTo(string characterId)
         {
             if (!running || state.GameEnded || lines != null || choices != null)
@@ -525,17 +640,21 @@ namespace BestJam.Game
             }
 
             state.MarkTalkedTo(characterId);
+            state.RaiseCharacterStage(characterId, CharacterStage.Initial);
             screen.SetInterrogationMode(true);
 
-            int stage = state.InvestigationStage;
+            CharacterStage stage = state.GetCharacterStage(characterId);
             string[] initialLines = currentCharacter.InitialLines;
+            int initialIndex = stage >= CharacterStage.Cornered
+                ? (initialLines != null && initialLines.Length > 0 ? initialLines.Length - 1 : 0)
+                : stage >= CharacterStage.Challenged ? 1 : 0;
             string line = initialLines != null && initialLines.Length > 0
-                ? initialLines[Mathf.Min(stage, initialLines.Length - 1)]
+                ? initialLines[Mathf.Min(initialIndex, initialLines.Length - 1)]
                 : string.Empty;
 
             var intro = new[]
             {
-                new DialogueLine(currentCharacter.Name, line, currentCharacter.Id, ExpressionForInitial(currentCharacter.Id, stage))
+                new DialogueLine(currentCharacter.Name, line, currentCharacter.Id, ExpressionForInitial(currentCharacter.Id, (int)stage))
             };
 
             PlayLines(intro, ShowTopicMenu);
@@ -578,57 +697,77 @@ namespace BestJam.Game
         private void PlayTopic(CharacterTopic topic)
         {
             string expression = ExpressionForTopic(currentCharacter.Id, topic.Id);
+            bool blockedDoor = topic.EffectId == "open_storage" && !GameContent.CanOpenStorage(state);
+            string[] sourceLines = blockedDoor && topic.BlockedLines != null && topic.BlockedLines.Length > 0
+                ? topic.BlockedLines
+                : topic.Lines;
             var topicLines = new List<DialogueLine>();
 
-            for (int i = 0; i < topic.Lines.Length; i++)
+            for (int i = 0; i < sourceLines.Length; i++)
             {
-                topicLines.Add(new DialogueLine(topic.Speaker, topic.Lines[i], currentCharacter.Id, expression));
+                topicLines.Add(new DialogueLine(topic.Speaker, sourceLines[i], currentCharacter.Id, expression));
             }
 
-            int stage = state.InvestigationStage;
-            string coda = stage >= 2 ? topic.CodaStage2 : stage == 1 ? topic.CodaStage1 : null;
-            if (!string.IsNullOrEmpty(coda))
+            if (!blockedDoor)
             {
-                topicLines.Add(new DialogueLine(topic.Speaker, coda, currentCharacter.Id, expression));
+                string coda = GameContent.GetTopicCoda(state, currentCharacter.Id, topic);
+                if (!string.IsNullOrEmpty(coda))
+                {
+                    topicLines.Add(new DialogueLine(topic.Speaker, coda, currentCharacter.Id, expression));
+                }
             }
 
             PlayLines(topicLines.ToArray(), () =>
             {
+                if (blockedDoor)
+                {
+                    ShowTopicMenu();
+                    return;
+                }
+
                 bool alreadyAsked = state.HasTopic(currentCharacter.Id, topic.Id);
-                int stageBefore = state.InvestigationStage;
-                HashSet<string> contradictionsBefore = CollectAvailableContradictions();
+                HashSet<string> contradictionsBefore = CollectEstablishedContradictions();
                 HashSet<string> availableBefore = CollectAvailableTopics();
                 state.MarkTopic(currentCharacter.Id, topic.Id);
+
+                if (topic.GrantedFactIds != null)
+                {
+                    for (int i = 0; i < topic.GrantedFactIds.Length; i++)
+                    {
+                        state.AddFact(topic.GrantedFactIds[i]);
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(topic.ClaimId))
+                {
+                    state.AddClaim(currentCharacter.Id, topic.ClaimId);
+                }
+
+                state.RaiseCharacterStage(currentCharacter.Id,
+                    topic.IsBaseTopic ? CharacterStage.Initial : CharacterStage.Challenged);
 
                 if (GameContent.AreMainTopicsAsked(state, currentCharacter.Id))
                 {
                     state.SetInterviewed(currentCharacter.Id, true);
                 }
 
-                HashSet<string> availableAfter = CollectAvailableTopics();
-                HashSet<string> contradictionsAfter = CollectAvailableContradictions();
+                EstablishContradictionsForTopic(currentCharacter.Id, topic.Id);
+                RefreshSecondTestimonyContradictions();
 
-                if (!alreadyAsked)
+                HashSet<string> availableAfter = CollectAvailableTopics();
+                HashSet<string> contradictionsAfter = CollectEstablishedContradictions();
+
+                if (!alreadyAsked && !string.IsNullOrEmpty(topic.Summary))
                 {
-                    if (!string.IsNullOrEmpty(topic.Summary))
-                    {
-                        screen.ShowNotification("ПОКАЗАНИЕ ЗАПИСАНО",
-                            currentCharacter.Name + ": " + topic.Summary,
-                            "journal");
-                        PlaySfx("SFX_16");
-                    }
+                    screen.ShowNotification("ПОКАЗАНИЕ ЗАПИСАНО",
+                        currentCharacter.Name + ": " + topic.Summary,
+                        "journal");
+                    PlaySfx("SFX_16");
                 }
 
                 if (HasNewlyAvailableTopic(availableBefore, availableAfter))
                 {
                     PlaySfx("SFX_16");
-                }
-
-                if (stageBefore == 1 && state.InvestigationStage >= 2)
-                {
-                    screen.ShowNotification("РАССЛЕДОВАНИЕ ПРОДВИНУЛОСЬ",
-                        "Свидетели больше не будут повторять одно и то же. Вернитесь к тем, кого уже допросили, и задайте новые вопросы.",
-                        "journal");
                 }
 
                 NotifyNewContradictions(contradictionsBefore, contradictionsAfter);
@@ -639,6 +778,12 @@ namespace BestJam.Game
                     screen.ShowNotification("НОВЫЙ ВОПРОС", BuildNewTopicText(newTopics), "people");
                 }
 
+                if (topic.EffectId == "open_storage")
+                {
+                    OpenStorageFromElena();
+                    return;
+                }
+
                 LocationDefinition location = GameContent.GetLocation(state.CurrentLocationId);
                 if (location != null)
                 {
@@ -647,6 +792,25 @@ namespace BestJam.Game
 
                 ShowTopicMenu();
             });
+        }
+
+        private void OpenStorageFromElena()
+        {
+            state.ServiceDoorOpened = true;
+            if (state.CurrentAct < GameAct.Act2)
+            {
+                state.CurrentAct = GameAct.Act2;
+            }
+
+            state.AddFact("storage_access_open");
+            currentCharacter = null;
+            screen.SetInterrogationMode(false);
+            screen.HideDialogue();
+            screen.HideNotification();
+            SetLocation("storage");
+            PlayMusic("MUS_02");
+            screen.SetJournalEnabled(state.JournalUnlocked);
+            screen.ShowThought("Елена открыла служебную дверь и осталась у входа. Внутри темно и тесно.");
         }
 
         private void ShowEvidenceChoices()
@@ -672,19 +836,35 @@ namespace BestJam.Game
 
         private void PresentEvidence(ClueDefinition clue)
         {
-            HashSet<string> contradictionsBefore = CollectAvailableContradictions();
+            HashSet<string> contradictionsBefore = CollectEstablishedContradictions();
 
+            CharacterStage stage = state.GetCharacterStage(currentCharacter.Id);
             EvidenceResponse response = GameContent.GetEvidenceResponse(
                 currentCharacter.Id,
                 clue.Id,
-                state.InvestigationStage);
+                stage);
 
-            string expression = ExpressionForEvidence(currentCharacter.Id, state.InvestigationStage);
+            string expression = ExpressionForEvidence(currentCharacter.Id, (int)stage);
             string reaction = response != null && response.Lines.Length > 0
                 ? response.Lines[0]
                 : GenericEvidenceLine(currentCharacter.Id);
 
             state.MarkCluePresented(currentCharacter.Id, clue.Id, reaction);
+
+            if (response != null)
+            {
+                if (!string.IsNullOrEmpty(response.GrantsFactId))
+                {
+                    state.AddFact(response.GrantsFactId);
+                }
+
+                if (!string.IsNullOrEmpty(response.ClaimId))
+                {
+                    state.AddClaim(currentCharacter.Id, response.ClaimId);
+                }
+
+                state.RaiseCharacterStage(currentCharacter.Id, CharacterStage.Challenged);
+            }
 
             if (response == null)
             {
@@ -694,7 +874,9 @@ namespace BestJam.Game
                 };
                 PlayLines(generic, () =>
                 {
-                    NotifyNewContradictions(contradictionsBefore, CollectAvailableContradictions());
+                    EstablishContradictionsForPresentation(currentCharacter.Id, clue.Id);
+                    RefreshSecondTestimonyContradictions();
+                    NotifyNewContradictions(contradictionsBefore, CollectEstablishedContradictions());
                     ShowTopicMenu();
                 });
                 return;
@@ -709,7 +891,9 @@ namespace BestJam.Game
             PlayLines(responseLines, () =>
             {
                 UnlockTopicFromEvidence(response);
-                NotifyNewContradictions(contradictionsBefore, CollectAvailableContradictions());
+                EstablishContradictionsForPresentation(currentCharacter.Id, clue.Id);
+                RefreshSecondTestimonyContradictions();
+                NotifyNewContradictions(contradictionsBefore, CollectEstablishedContradictions());
                 ShowTopicMenu();
             });
         }
@@ -826,6 +1010,7 @@ namespace BestJam.Game
 
             state.AccusedSuspectId = accusedId;
             state.GameEnded = true;
+            state.CurrentAct = GameAct.Final;
             running = false;
             screen.SetInterrogationMode(false);
             PlaySfx("SFX_18");
@@ -850,8 +1035,8 @@ namespace BestJam.Game
             endingRevealPlayed = false;
 
             DialogueLine[] endingLines = correct
-                ? GameContent.EndingCorrectLines
-                : GameContent.BuildWrongEnding(accused);
+                ? GameContent.BuildCorrectEnding(state)
+                : GameContent.BuildWrongEnding(state, accused);
 
             PlayLines(endingLines, () =>
             {
@@ -1102,10 +1287,10 @@ namespace BestJam.Game
 
                 if (state.HasTalkedTo(hint.CharacterId))
                 {
-                    return "Вернитесь к разговору. " + hint.CharacterName + ": новый вопрос «" + hint.Label + "»." + explanation;
+                    return "Вернитесь к разговору: " + hint.CharacterName + " — новый вопрос «" + hint.Label + "»." + explanation;
                 }
 
-                return "Новый вариант диалога. " + hint.CharacterName + ": «" + hint.Label + "»." + explanation;
+                return "Новый вопрос: " + hint.CharacterName + " — «" + hint.Label + "»." + explanation;
             }
 
             var builder = new System.Text.StringBuilder("Новые вопросы. ");
@@ -1134,25 +1319,135 @@ namespace BestJam.Game
             return builder.ToString();
         }
 
-        private HashSet<string> CollectAvailableContradictions()
+        private HashSet<string> CollectEstablishedContradictions()
         {
-            var available = new HashSet<string>();
+            var established = new HashSet<string>();
 
             for (int i = 0; i < GameContent.Contradictions.Length; i++)
             {
                 ContradictionDefinition contradiction = GameContent.Contradictions[i];
-                if (GameContent.IsContradictionAvailable(state, contradiction))
+                if (contradiction.Kind == ContradictionKind.Strict &&
+                    state.HasEstablishedContradiction(contradiction.Id))
                 {
-                    available.Add(contradiction.Id);
+                    established.Add(contradiction.Id);
                 }
             }
 
-            return available;
+            return established;
+        }
+
+        private void EstablishContradictionsForTopic(string characterId, string topicId)
+        {
+            for (int i = 0; i < GameContent.Contradictions.Length; i++)
+            {
+                ContradictionDefinition contradiction = GameContent.Contradictions[i];
+                if (contradiction.Kind != ContradictionKind.Strict ||
+                    state.HasEstablishedContradiction(contradiction.Id))
+                {
+                    continue;
+                }
+
+                bool secondTestimony = contradiction.EstablishOnSecondTestimony &&
+                                       contradiction.SecondCharacterId == characterId &&
+                                       contradiction.SecondTopicId == topicId;
+                bool topicAsked = contradiction.EstablishOnTopicAsked &&
+                                  contradiction.ClaimCharacterId == characterId &&
+                                  contradiction.ClaimTopicId == topicId;
+
+                if (!secondTestimony && !topicAsked)
+                {
+                    continue;
+                }
+
+                if (GameContent.IsContradictionCandidate(state, contradiction))
+                {
+                    TryEstablishContradiction(contradiction);
+                }
+            }
+        }
+
+        private void RefreshSecondTestimonyContradictions()
+        {
+            for (int i = 0; i < GameContent.Contradictions.Length; i++)
+            {
+                ContradictionDefinition contradiction = GameContent.Contradictions[i];
+                if (contradiction.Kind != ContradictionKind.Strict ||
+                    !contradiction.EstablishOnSecondTestimony ||
+                    state.HasEstablishedContradiction(contradiction.Id))
+                {
+                    continue;
+                }
+
+                if (GameContent.IsContradictionCandidate(state, contradiction))
+                {
+                    TryEstablishContradiction(contradiction);
+                }
+            }
+        }
+
+        private void EstablishContradictionsForPresentation(string characterId, string clueId)
+        {
+            for (int i = 0; i < GameContent.Contradictions.Length; i++)
+            {
+                ContradictionDefinition contradiction = GameContent.Contradictions[i];
+                if (contradiction.Kind != ContradictionKind.Strict ||
+                    state.HasEstablishedContradiction(contradiction.Id))
+                {
+                    continue;
+                }
+
+                if (contradiction.PresentationCharacterId != characterId ||
+                    contradiction.PresentationClueId != clueId)
+                {
+                    continue;
+                }
+
+                bool canEstablish = contradiction.PresentationCreatesClaim
+                    ? HasRequiredFacts(contradiction) && !string.IsNullOrEmpty(contradiction.FactClueId) && state.HasClue(contradiction.FactClueId)
+                    : GameContent.IsContradictionCandidate(state, contradiction);
+
+                if (canEstablish)
+                {
+                    TryEstablishContradiction(contradiction);
+                }
+            }
+        }
+
+        private bool HasRequiredFacts(ContradictionDefinition contradiction)
+        {
+            if (contradiction.RequiredFactIds == null)
+            {
+                return true;
+            }
+
+            for (int i = 0; i < contradiction.RequiredFactIds.Length; i++)
+            {
+                if (!state.HasFact(contradiction.RequiredFactIds[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private void TryEstablishContradiction(ContradictionDefinition contradiction)
+        {
+            state.EstablishContradiction(contradiction.Id);
+
+            if (!string.IsNullOrEmpty(contradiction.ClaimCharacterId))
+            {
+                state.RaiseCharacterStage(contradiction.ClaimCharacterId, CharacterStage.Challenged);
+                if (state.BodyFound)
+                {
+                    state.RaiseCharacterStage(contradiction.ClaimCharacterId, CharacterStage.Cornered);
+                }
+            }
         }
 
         private void NotifyNewContradictions(HashSet<string> before)
         {
-            NotifyNewContradictions(before, CollectAvailableContradictions());
+            NotifyNewContradictions(before, CollectEstablishedContradictions());
         }
 
         private void NotifyNewTopicsFromClue(HashSet<string> before)

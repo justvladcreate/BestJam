@@ -3,6 +3,54 @@ using System.Collections.Generic;
 
 namespace BestJam.Game
 {
+    public enum GameAct
+    {
+        Prologue = 0,
+        Act1 = 1,
+        Act2 = 2,
+        Act3 = 3,
+        Final = 4
+    }
+
+    public enum BodyState
+    {
+        Hidden = 0,
+        MannequinSeen = 1,
+        BodyFound = 2
+    }
+
+    public enum CharacterStage
+    {
+        Unmet = 0,
+        Initial = 1,
+        Challenged = 2,
+        Cornered = 3
+    }
+
+    public enum ContradictionKind
+    {
+        Strict = 0,
+        Hypothesis = 1
+    }
+
+    public enum ContradictionState
+    {
+        Locked = 0,
+        Candidate = 1,
+        Established = 2,
+        Resolved = 3
+    }
+
+    public enum SourceType
+    {
+        Unknown = 0,
+        PhysicalObservation = 1,
+        Document = 2,
+        WitnessTestimony = 3,
+        Admission = 4,
+        Log = 5
+    }
+
     [Serializable]
     public sealed class CharacterDefinition
     {
@@ -23,6 +71,7 @@ namespace BestJam.Game
         public string Label;
         public string Speaker;
         public string[] Lines;
+        public string[] BlockedLines;
         public string CodaStage1;
         public string CodaStage2;
         public string[] UnlockFrom;
@@ -30,6 +79,25 @@ namespace BestJam.Game
         public string Summary;
         public string RequiresClueId;
         public bool HiddenUntilUnlocked;
+
+        // GDD v2.8 knowledge gating.
+        public GameAct MinAct = GameAct.Prologue;
+        public BodyState MinBodyState = BodyState.Hidden;
+        public CharacterStage MinStage = CharacterStage.Unmet;
+        public string[] RequiredFactIds;
+        public string[] RequiredAnyClueIds;
+        public string[] GrantedFactIds;
+        public string ClaimId;
+        public bool IsBaseTopic;
+        public bool IsOptional;
+        public string EffectId;
+
+        // Strong coda lines are local to the character, not global investigation stage.
+        public CharacterStage Coda2MinStage = CharacterStage.Challenged;
+        public string Coda2RequiredContradictionId;
+        public string Coda2RequiredTopicId;
+        public string Coda2RequiredClueId;
+        public string Coda2RequiredFactId;
     }
 
     [Serializable]
@@ -41,6 +109,11 @@ namespace BestJam.Game
         public string[] Lines;
         public int Stage;
         public string UnlocksTopicId;
+
+        // GDD v2.8: a reaction may teach a fact/claim and may be a correction.
+        public string GrantsFactId;
+        public string ClaimId;
+        public bool IsCorrection;
     }
 
     [Serializable]
@@ -51,6 +124,7 @@ namespace BestJam.Game
         public string Description;
         public string LocationId;
         public bool Mandatory;
+        public SourceType SourceType = SourceType.PhysicalObservation;
     }
 
     [Serializable]
@@ -66,6 +140,15 @@ namespace BestJam.Game
         public bool RequiresBodyFound;
         public bool RevealsBody;
         public string RequiresClueId;
+
+        // GDD v2.8 physical world locks.
+        public BodyState RequiredBodyState = BodyState.Hidden;
+        public string BlocksUntilClueId;
+        public string BlockedLine;
+        public bool IsServiceDoor;
+        public bool OpensStorage;
+        public bool RequiresBaseInterviews;
+        public string[] RequiredFactIds;
 
         public HotspotDefinition WithSfx(string sfxId)
         {
@@ -88,6 +171,13 @@ namespace BestJam.Game
         public HotspotDefinition WithClueRequired(string clueId)
         {
             RequiresClueId = clueId;
+            return this;
+        }
+
+        public HotspotDefinition WithBlockedUntil(string clueId, string blockedLine)
+        {
+            BlocksUntilClueId = clueId;
+            BlockedLine = blockedLine;
             return this;
         }
     }
@@ -117,6 +207,26 @@ namespace BestJam.Game
         public string RequiresTopicId;
         public string RequiresSecondCharacterId;
         public string RequiresSecondTopicId;
+
+        // GDD v2.8 strict/hypothesis and evidence-gated establishment.
+        public ContradictionKind Kind = ContradictionKind.Strict;
+        public string DependenceGroupId;
+        public SourceType SourceType = SourceType.WitnessTestimony;
+        public string ClaimCharacterId;
+        public string ClaimTopicId;
+        public string ClaimText;
+        public string FactClueId;
+        public string FactText;
+        public string PresentationCharacterId;
+        public string PresentationClueId;
+        public bool PresentationCreatesClaim;
+        public bool EstablishOnSecondTestimony;
+        public string SecondCharacterId;
+        public string SecondTopicId;
+        public bool EstablishOnTopicAsked;
+        public bool RequiresBodyFound;
+        public string[] RequiredFactIds;
+        public string JournalTitle;
     }
 
     public readonly struct DialogueLine
@@ -186,14 +296,38 @@ namespace BestJam.Game
         private readonly HashSet<string> topics = new HashSet<string>();
         private readonly HashSet<string> interviewed = new HashSet<string>();
         private readonly HashSet<string> contradictions = new HashSet<string>();
+        private readonly HashSet<string> resolvedContradictions = new HashSet<string>();
         private readonly HashSet<string> inspectedHotspots = new HashSet<string>();
         private readonly HashSet<string> talkedTo = new HashSet<string>();
         private readonly HashSet<string> unlockedTopics = new HashSet<string>();
         private readonly HashSet<string> presentedClues = new HashSet<string>();
+        private readonly HashSet<string> facts = new HashSet<string>();
+        private readonly HashSet<string> claims = new HashSet<string>();
         private readonly Dictionary<string, string> presentedTestimony = new Dictionary<string, string>();
         private readonly Dictionary<string, HashSet<string>> suspectClues = new Dictionary<string, HashSet<string>>();
+        private readonly Dictionary<string, CharacterStage> characterStages = new Dictionary<string, CharacterStage>();
 
-        public bool BodyFound { get; set; }
+        public GameAct CurrentAct { get; set; } = GameAct.Prologue;
+        public BodyState BodyPhase { get; set; } = BodyState.Hidden;
+        public bool ServiceDoorOpened { get; set; }
+
+        public bool BodyFound
+        {
+            get { return BodyPhase == BodyState.BodyFound; }
+            set
+            {
+                if (value)
+                {
+                    BodyPhase = BodyState.BodyFound;
+                }
+                else if (BodyPhase == BodyState.BodyFound)
+                {
+                    BodyPhase = BodyState.Hidden;
+                }
+            }
+        }
+
+        public bool MannequinSeen => BodyPhase >= BodyState.MannequinSeen;
         public bool IntroCompleted { get; set; }
         public bool JournalUnlocked { get; set; }
         public bool GameEnded { get; set; }
@@ -202,6 +336,8 @@ namespace BestJam.Game
 
         public IEnumerable<string> FoundClues => clues;
         public IEnumerable<string> MarkedContradictions => contradictions;
+        public IEnumerable<string> KnownFacts => facts;
+        public IEnumerable<string> KnownClaims => claims;
 
         public bool HasClue(string clueId)
         {
@@ -228,6 +364,73 @@ namespace BestJam.Game
             return count;
         }
 
+        public bool HasFact(string factId)
+        {
+            return !string.IsNullOrEmpty(factId) && facts.Contains(factId);
+        }
+
+        public void AddFact(string factId)
+        {
+            if (!string.IsNullOrEmpty(factId))
+            {
+                facts.Add(factId);
+            }
+        }
+
+        public bool HasClaim(string claimKey)
+        {
+            return !string.IsNullOrEmpty(claimKey) && claims.Contains(claimKey);
+        }
+
+        public bool HasClaim(string characterId, string claimId)
+        {
+            return HasClaim(CharacterTopicKey(characterId, claimId));
+        }
+
+        public void AddClaim(string claimKey)
+        {
+            if (!string.IsNullOrEmpty(claimKey))
+            {
+                claims.Add(claimKey);
+            }
+        }
+
+        public void AddClaim(string characterId, string claimId)
+        {
+            AddClaim(CharacterTopicKey(characterId, claimId));
+        }
+
+        public CharacterStage GetCharacterStage(string characterId)
+        {
+            CharacterStage stage;
+            return characterStages.TryGetValue(characterId ?? string.Empty, out stage)
+                ? stage
+                : CharacterStage.Unmet;
+        }
+
+        public void SetCharacterStage(string characterId, CharacterStage stage)
+        {
+            if (string.IsNullOrEmpty(characterId))
+            {
+                return;
+            }
+
+            characterStages[characterId] = stage;
+        }
+
+        public void RaiseCharacterStage(string characterId, CharacterStage stage)
+        {
+            if (string.IsNullOrEmpty(characterId))
+            {
+                return;
+            }
+
+            if (GetCharacterStage(characterId) < stage)
+            {
+                characterStages[characterId] = stage;
+            }
+        }
+
         public bool HasTopic(string characterId, string topicId)
         {
             return topics.Contains(CharacterTopicKey(characterId, topicId));
@@ -241,9 +444,10 @@ namespace BestJam.Game
         public int CountAskedTopics(string characterId)
         {
             int count = 0;
-            for (int i = 0; i < GameContent.GetTopics(characterId).Length; i++)
+            CharacterTopic[] characterTopics = GameContent.GetTopics(characterId);
+            for (int i = 0; i < characterTopics.Length; i++)
             {
-                if (HasTopic(characterId, GameContent.GetTopics(characterId)[i].Id))
+                if (HasTopic(characterId, characterTopics[i].Id))
                 {
                     count++;
                 }
@@ -346,16 +550,51 @@ namespace BestJam.Game
 
         public int InterviewedCount => interviewed.Count;
 
+        public bool HasFullInterview(string characterId)
+        {
+            if (string.IsNullOrEmpty(characterId))
+            {
+                return false;
+            }
+
+            for (int i = 0; i < GameContent.MainTopicIds.Length; i++)
+            {
+                if (!HasTopic(characterId, GameContent.MainTopicIds[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        public int FullInterviewCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < GameContent.Characters.Length; i++)
+                {
+                    if (HasFullInterview(GameContent.Characters[i].Id))
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
+
         public int InvestigationStage
         {
             get
             {
-                if (!BodyFound)
+                if (BodyPhase != BodyState.BodyFound)
                 {
                     return 0;
                 }
 
-                return InterviewedCount >= 3 && FoundMandatoryClues() >= 6 ? 2 : 1;
+                return FullInterviewCount >= 3 ? 2 : 1;
             }
         }
 
@@ -363,6 +602,57 @@ namespace BestJam.Game
         {
             return contradictions.Contains(contradictionId);
         }
+
+        public bool HasEstablishedContradiction(string contradictionId)
+        {
+            return contradictions.Contains(contradictionId);
+        }
+
+        public void EstablishContradiction(string contradictionId)
+        {
+            if (!string.IsNullOrEmpty(contradictionId))
+            {
+                contradictions.Add(contradictionId);
+                resolvedContradictions.Remove(contradictionId);
+            }
+        }
+
+        public void ResolveContradiction(string contradictionId)
+        {
+            if (!string.IsNullOrEmpty(contradictionId))
+            {
+                resolvedContradictions.Add(contradictionId);
+            }
+        }
+
+        public bool IsContradictionResolved(string contradictionId)
+        {
+            return resolvedContradictions.Contains(contradictionId);
+        }
+
+        public ContradictionState GetContradictionState(ContradictionDefinition definition)
+        {
+            if (definition == null)
+            {
+                return ContradictionState.Locked;
+            }
+
+            if (resolvedContradictions.Contains(definition.Id))
+            {
+                return ContradictionState.Resolved;
+            }
+
+            if (contradictions.Contains(definition.Id))
+            {
+                return ContradictionState.Established;
+            }
+
+            return GameContent.IsContradictionCandidate(this, definition)
+                ? ContradictionState.Candidate
+                : ContradictionState.Locked;
+        }
+
+        public int EstablishedContradictionCount => contradictions.Count;
 
         public bool ToggleContradiction(string contradictionId)
         {
@@ -414,13 +704,19 @@ namespace BestJam.Game
             topics.Clear();
             interviewed.Clear();
             contradictions.Clear();
+            resolvedContradictions.Clear();
             inspectedHotspots.Clear();
             talkedTo.Clear();
             unlockedTopics.Clear();
             presentedClues.Clear();
+            facts.Clear();
+            claims.Clear();
             presentedTestimony.Clear();
             suspectClues.Clear();
-            BodyFound = false;
+            characterStages.Clear();
+            CurrentAct = GameAct.Prologue;
+            BodyPhase = BodyState.Hidden;
+            ServiceDoorOpened = false;
             IntroCompleted = false;
             JournalUnlocked = false;
             GameEnded = false;

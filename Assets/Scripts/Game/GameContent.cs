@@ -4,12 +4,15 @@ using System.Collections.Generic;
 namespace BestJam.Game
 {
     /// <summary>
-    /// All game text lives here, separate from the runtime logic.
-    /// IDs match the design document.
+    /// All game text lives here, separate from runtime logic.
+    /// Canon: GDD v2.8, appendix M is the source of truth.
     /// </summary>
     public static class GameContent
     {
         public static readonly string[] MainTopicIds = { "relationship", "alibi", "last" };
+
+        public const string StorageDoorTopicId = "door";
+        public const string NinaMotherTopicId = "mother";
 
         public static readonly CharacterDefinition[] Characters =
         {
@@ -34,8 +37,8 @@ namespace BestJam.Game
                 Id = "elena",
                 Name = "Елена Рудина",
                 Role = "Жена Виктора",
-                Motive = "Развод и деньги",
-                Alibi = "Зимний сад",
+                Motive = "Развод, деньги, наследство",
+                Alibi = "Зимний сад до 21:10",
                 Testimony = "Говорит, что была в зимнем саду до 21:10. Отрицает, что брала мастер-ключ.",
                 InitialLines = new[]
                 {
@@ -50,9 +53,9 @@ namespace BestJam.Game
                 Id = "pavel",
                 Name = "Павел Серов",
                 Role = "Деловой партнёр",
-                Motive = "Долг и связь с Еленой",
-                Alibi = "Ушёл в 20:10",
-                Testimony = "Говорит, что ушёл в 20:10. Признаёт долг. Елена просила подтвердить её алиби.",
+                Motive = "Долг",
+                Alibi = "Ушёл около 20:10",
+                Testimony = "Говорит, что ушёл около 20:10. Признаёт долг. Елена просила подтвердить её алиби.",
                 InitialLines = new[]
                 {
                     "Я был у него, да. Но это было задолго до того, как всё произошло. Мы обсуждали деньги.",
@@ -66,14 +69,14 @@ namespace BestJam.Game
                 Id = "nina",
                 Name = "Нина Белова",
                 Role = "Домработница",
-                Motive = "Незаконная дочь, которую он не признал",
+                // Public dossier text must not spoil the late parentage reveal.
+                Motive = "Отношения с хозяином — подробности не установлены",
                 Alibi = "Кухня",
                 Testimony = "Говорит, что была на кухне. Ключ от кабинета брала, вернула в 21:08. Скрыла, что поднималась наверх.",
                 InitialLines = new[]
                 {
                     "Господин Виктор был очень занят в последние дни. Я старалась не беспокоить его.",
-                    "В доме был ещё один ключ. Я не хотела в это лезть. Но вы уже всё равно копаете.",
-                    "Он знал, кто я. И всё равно заставлял меня называть его «господин». Теперь вы понимаете, почему я молчала?"
+                    "В доме был ещё один ключ. Я не хотела в это лезть. Но вы уже всё равно копаете."
                 },
                 RelatedClueIds = new[] { "CL_05", "CL_08", "CL_09" }
             }
@@ -86,6 +89,7 @@ namespace BestJam.Game
                 Id = "relationship",
                 Label = "Отношения с Виктором",
                 Speaker = "Глеб",
+                IsBaseTopic = true,
                 Summary = "Глеб ждал, что Виктор перепишет завещание. Говорит, что ненавидел брата, но не убивал.",
                 Lines = new[]
                 {
@@ -96,13 +100,18 @@ namespace BestJam.Game
                     "Павел крутился вокруг Виктора. Спросите его, кто кому должен."
                 },
                 CodaStage1 = "Не смотрите на меня так. Я не вру.",
-                CodaStage2 = "В тот вечер я слышал, как Елена сказала Виктору: «Ты сам меня довёл». Потом была тишина."
+                CodaStage2 = "В тот вечер я слышал, как Елена сказала Виктору: «Ты сам меня довёл». Потом была тишина.",
+                Coda2MinStage = CharacterStage.Cornered,
+                Coda2RequiredContradictionId = "gleb_corridor",
+                Coda2RequiredClueId = "CL_02",
+                GrantedFactIds = new[] { "gleb_relationship_known" }
             },
             new CharacterTopic
             {
                 Id = "alibi",
                 Label = "Где вы были вечером?",
                 Speaker = "Глеб",
+                IsBaseTopic = true,
                 Summary = "Говорит, что весь вечер был в библиотеке и не выходил из неё.",
                 Lines = new[]
                 {
@@ -111,20 +120,27 @@ namespace BestJam.Game
                     "Никто не заходил. И я никуда не выходил."
                 },
                 CodaStage1 = "Я был в библиотеке. Но я слышал не только ссору.",
-                CodaStage2 = "Я видел, как Елена выходила из подсобки. Я не подошёл."
+                CodaStage2 = "Я видел, как Елена выходила из подсобки. Я не подошёл.",
+                Coda2MinStage = CharacterStage.Cornered,
+                Coda2RequiredContradictionId = "gleb_corridor",
+                Coda2RequiredTopicId = "nina:note",
+                Coda2RequiredClueId = "CL_02",
+                GrantedFactIds = new[] { "gleb_alibi_library" }
             },
             new CharacterTopic
             {
                 Id = "last",
                 Label = "Последняя встреча с Виктором",
                 Speaker = "Глеб",
+                IsBaseTopic = true,
                 Summary = "Последний раз говорил с Виктором в кабинете. Тот сказал, что он ничего не получит.",
                 Lines = new[]
                 {
                     "Последний раз — в кабинете. Мы поругались из-за наследства.",
                     "Он сказал, что я ничего не получу. Что я не заслужил.",
                     "Я хлопнул дверью и ушёл. Это всё. Живым я его больше не видел."
-                }
+                },
+                GrantedFactIds = new[] { "gleb_last_saw_victim" }
             },
             new CharacterTopic
             {
@@ -140,7 +156,8 @@ namespace BestJam.Game
                     "В детстве мы с Виктором прятались там от отца. Смешно, да? Взрослые возвращаются в те же углы.",
                     "Я слышал шаги наверху. Один раз. Потом всё стихло.",
                     "В коридоре мигнула камера. Я подумал, что дом следит за мной."
-                }
+                },
+                GrantedFactIds = new[] { "gleb_heard_steps", "gleb_saw_camera" }
             },
             new CharacterTopic
             {
@@ -156,7 +173,8 @@ namespace BestJam.Game
                     "Виктор обещал пересмотреть завещание. Каждый год обещал.",
                     "Я не убил бы его из-за денег. Я бы просто ждал, пока он умрёт сам.",
                     "Павел должен Виктору. Больше, чем может вернуть."
-                }
+                },
+                GrantedFactIds = new[] { "gleb_inheritance_known", "pavel_debt_hint" }
             },
             new CharacterTopic
             {
@@ -171,7 +189,8 @@ namespace BestJam.Game
                     "Я заходил туда днём. Искал коробки со старыми бумагами.",
                     "Запонка? Значит, потерял там. Вечером я не возвращался.",
                     "Не смотрите на меня так. Я не прятал там ничего."
-                }
+                },
+                GrantedFactIds = new[] { "gleb_storage_day" }
             }
         };
 
@@ -182,6 +201,7 @@ namespace BestJam.Game
                 Id = "relationship",
                 Label = "Отношения с Виктором",
                 Speaker = "Елена",
+                IsBaseTopic = true,
                 Summary = "Говорит, что брак давно стал привычкой. Виктор был занят бумагами и собой.",
                 Lines = new[]
                 {
@@ -190,35 +210,47 @@ namespace BestJam.Game
                     "Наверное, со стороны это выглядит холодно. Но брак давно стал привычкой."
                 },
                 CodaStage1 = "Не нужно меня жалеть. Я не вдова из его истории.",
-                CodaStage2 = "Он хотел меня стереть. Я просто оказалась быстрее."
+                CodaStage2 = "Он хотел меня стереть. Я просто оказалась быстрее.",
+                Coda2MinStage = CharacterStage.Cornered,
+                Coda2RequiredTopicId = "finance",
+                Coda2RequiredContradictionId = "elena_key",
+                Coda2RequiredClueId = "CL_02",
+                GrantedFactIds = new[] { "elena_relationship_known" }
             },
             new CharacterTopic
             {
                 Id = "alibi",
                 Label = "Где вы были вечером?",
                 Speaker = "Елена",
-                Summary = "Утверждает, что была в зимнем саду до 21:10 и ничего не знала.",
+                IsBaseTopic = true,
+                Summary = "Утверждает, что была в зимнем саду до 21:10; не знала, что именно обнаружит детектив.",
                 Lines = new[]
                 {
                     "После разговора я ушла в зимний сад. Мне нужно было побыть одной.",
                     "Там прохладно и тихо. Я стояла у окна и думала, стоит ли мне вообще оставаться в этом доме.",
-                    "Я вернулась в десять минут десятого. До этого ничего не знала."
+                    "Я вернулась в десять минут десятого. До того, как вы вошли, я не знала, что именно вы обнаружили."
                 },
                 CodaStage1 = "Я была в зимнем саду до десяти минут десятого. Или вы хотите, чтобы я была где-то ещё?",
-                CodaStage2 = "Камера? Я не трогала камеру. Это всё Нина."
+                CodaStage2 = "Камера? Я не трогала камеру. Это всё Нина.",
+                Coda2MinStage = CharacterStage.Challenged,
+                Coda2RequiredClueId = "CL_07",
+                Coda2RequiredFactId = "elena_initials_confirmed",
+                GrantedFactIds = new[] { "elena_garden_alibi" }
             },
             new CharacterTopic
             {
                 Id = "last",
                 Label = "Последняя встреча с Виктором",
                 Speaker = "Елена",
+                IsBaseTopic = true,
                 Summary = "Последний раз говорила с Виктором перед ужином. Они поссорились.",
                 Lines = new[]
                 {
                     "Перед ужином. Мы сказали друг другу пару слов — и всё.",
                     "Он спросил, где я была. Я ответила, что это его не касается.",
                     "Возможно, я была слишком резка. Но он давно перестал быть мне близким."
-                }
+                },
+                GrantedFactIds = new[] { "elena_last_quarrel" }
             },
             new CharacterTopic
             {
@@ -235,7 +267,8 @@ namespace BestJam.Game
                     "Я не ревновала. Я просто устала быть частью его дома.",
                     "Глеб ждал, что Виктор перепишет завещание. Он говорил об этом слишком часто.",
                     "Нина прожила в этом доме дольше меня. Спросите, что она видела."
-                }
+                },
+                GrantedFactIds = new[] { "elena_marriage_known" }
             },
             new CharacterTopic
             {
@@ -244,13 +277,16 @@ namespace BestJam.Game
                 Speaker = "Елена",
                 UnlockFrom = new[] { "pavel:tea" },
                 UnlockHint = "Павел упомянул, что Елена всё время смотрела в телефон.",
+                RequiresClueId = "CL_10",
+                RequiredFactIds = new[] { "elena_initials_confirmed" },
                 Summary = "Телефон всегда при ней. Писала адвокату о разводе.",
                 Lines = new[]
                 {
                     "Мой телефон? Он всё время был со мной. Я не люблю, когда его трогают.",
                     "Там личные сообщения. Если вы читали — вы уже знаете больше, чем следует.",
                     "Я писала не любовнику. Я писала адвокату. Хотела развод."
-                }
+                },
+                GrantedFactIds = new[] { "elena_phone_known" }
             },
             new CharacterTopic
             {
@@ -258,13 +294,73 @@ namespace BestJam.Game
                 Label = "Записка Нине",
                 Speaker = "Елена",
                 RequiresClueId = "CL_05",
-                UnlockHint = "Записка Нине написана не Виктором.",
+                RequiredFactIds = new[] { "nina_note_received" },
+                UnlockHint = "Нина подтвердила, что получила записку и поднялась в кабинет.",
                 Summary = "Отрицает, что писала записку Нине.",
                 Lines = new[]
                 {
                     "Записку Нине? Я не писала ей записку.",
                     "Почерк? Вы не эксперт. И это не моя бумага.",
                     "В этом доме полно бумаг. Не приписывайте мне чужие слова."
+                },
+                GrantedFactIds = new[] { "elena_note_denied" }
+            },
+            new CharacterTopic
+            {
+                Id = "initials",
+                Label = "Инициалы Е.Р.",
+                Speaker = "Елена",
+                UnlockFrom = new[] { "elena:relationship" },
+                RequiredAnyClueIds = new[] { "CL_06", "CL_07", "CL_08", "CL_13" },
+                UnlockHint = "В документах и журналах встречаются инициалы Е.Р.",
+                IsOptional = true,
+                Summary = "Подтверждает, что Е.Р. — её инициалы, но отрицает физическое использование ключа или камеры.",
+                Lines = new[]
+                {
+                    "В записях указаны инициалы Е.Р. Это ваши инициалы?",
+                    "Да. Е.Р. — это я.",
+                    "Но инициалы в журнале не означают, что именно я физически брала ключ или нажимала кнопку в тот момент."
+                },
+                GrantedFactIds = new[] { "elena_initials_confirmed" }
+            },
+            new CharacterTopic
+            {
+                Id = "finance",
+                Label = "Переводы Е.Р.",
+                Speaker = "Елена",
+                UnlockFrom = new[] { "elena:relationship" },
+                RequiresClueId = "CL_06",
+                RequiredFactIds = new[] { "elena_initials_confirmed" },
+                UnlockHint = "В финансовых документах есть регулярные переводы на счёт Е.Р.",
+                IsOptional = true,
+                Summary = "Подтверждает переводы, объясняет их семейными и бракоразводными договорённостями.",
+                Lines = new[]
+                {
+                    "В документах есть регулярные переводы на счёт Е.Р. Вы можете объяснить, что это за деньги?",
+                    "Е.Р. — это я. Эти переводы не были тайными. Мой муж переводил деньги на мой счёт как часть семейных расходов.",
+                    "Когда мы заговорили о разводе, мы обсуждали, что останется мне и что будет с домом. Это были наши договорённости, а не кража.",
+                    "Теперь он собирался всё изменить — в том числе распределение имущества. Но наличие денег на моём счёте не делает меня убийцей."
+                },
+                GrantedFactIds = new[] { "elena_finance_known" }
+            },
+            new CharacterTopic
+            {
+                Id = StorageDoorTopicId,
+                Label = "Откройте служебную дверь",
+                Speaker = "Елена",
+                HiddenUntilUnlocked = true,
+                IsOptional = true,
+                EffectId = "open_storage",
+                UnlockHint = "След у служебной двери и показания жильцов дают основание попросить Елену открыть подсобку.",
+                Summary = "Елена нехотя открывает служебную дверь своим мастер-ключом и не передаёт ключ детективу.",
+                Lines = new[]
+                {
+                    "Хорошо. Я открою. Но там обычная подсобка, больше ничего.",
+                    "Ключ останется у меня. Я не отдаю его посторонним."
+                },
+                BlockedLines = new[]
+                {
+                    "Там хозяйственная часть. Сейчас нет причины туда заходить."
                 }
             }
         };
@@ -276,6 +372,7 @@ namespace BestJam.Game
                 Id = "relationship",
                 Label = "Отношения с Виктором",
                 Speaker = "Павел",
+                IsBaseTopic = true,
                 Summary = "Работал с Виктором. В тот вечер они говорили о деньгах.",
                 Lines = new[]
                 {
@@ -284,14 +381,18 @@ namespace BestJam.Game
                     "В тот вечер мы говорили о деньгах. Это был не первый такой разговор."
                 },
                 CodaStage1 = "Давайте закончим. Я не хочу участвовать в этом.",
-                CodaStage2 = "Елена сказала, что это ненадолго. Что я должен просто подтвердить, что она была в саду. Я согласился."
+                CodaStage2 = "Елена сказала, что это ненадолго. Что я должен просто подтвердить, что она была в саду. Я согласился.",
+                Coda2MinStage = CharacterStage.Challenged,
+                Coda2RequiredTopicId = "call",
+                GrantedFactIds = new[] { "pavel_relationship_known" }
             },
             new CharacterTopic
             {
                 Id = "alibi",
                 Label = "Где вы были вечером?",
                 Speaker = "Павел",
-                Summary = "Ушёл в 20:10. Елена позже просила подтвердить, что она была в саду.",
+                IsBaseTopic = true,
+                Summary = "Ушёл около 20:10. Елена позже просила подтвердить, что она была в саду.",
                 Lines = new[]
                 {
                     "Я ушёл до половины девятого. После этого в кабинет не возвращался.",
@@ -301,20 +402,25 @@ namespace BestJam.Game
                     "Когда я уходил, Нина шла к кабинету с ключом. Я не придал этому значения."
                 },
                 CodaStage1 = "Я ушёл в 20:10. Я не хочу в это лезть.",
-                CodaStage2 = "Потом я был с Еленой. Она просила соврать."
+                CodaStage2 = "Потом я был с Еленой. Она просила соврать.",
+                Coda2MinStage = CharacterStage.Challenged,
+                Coda2RequiredTopicId = "elena",
+                GrantedFactIds = new[] { "pavel_alibi_left_2010" }
             },
             new CharacterTopic
             {
                 Id = "last",
                 Label = "Последняя встреча с Виктором",
                 Speaker = "Павел",
+                IsBaseTopic = true,
                 Summary = "Был у Виктора около 20:00. Тот требовал вернуть долг.",
                 Lines = new[]
                 {
                     "Я был у него около восьми. Мы обсуждали деньги. Потом я ушёл.",
                     "Он был недоволен. Сказал, что я тяну слишком долго.",
                     "Я обещал вернуть. Он не поверил. Наверное, правильно не поверил."
-                }
+                },
+                GrantedFactIds = new[] { "pavel_last_visit_2000" }
             },
             new CharacterTopic
             {
@@ -330,7 +436,8 @@ namespace BestJam.Game
                     "Виктор знал. Он любил напоминать об этом при людях.",
                     "Я приносил деньги. Он брал. Но не говорил, сколько осталось.",
                     "Глеб ждал, что Виктор умрёт. Спросите, где он был в тот вечер."
-                }
+                },
+                GrantedFactIds = new[] { "pavel_debt_known" }
             },
             new CharacterTopic
             {
@@ -346,7 +453,8 @@ namespace BestJam.Game
                     "Чашка стояла на столе, когда я уходил. Я не пил до дна.",
                     "Если чашка моя — это ничего не значит. Я был там до убийства.",
                     "Елена всё время смотрела в телефон, пока мы говорили."
-                }
+                },
+                GrantedFactIds = new[] { "pavel_tea_known" }
             },
             new CharacterTopic
             {
@@ -360,7 +468,8 @@ namespace BestJam.Game
                     "Мы не любовники, если вы об этом.",
                     "Она просила подтвердить, что была в саду. Я согласился. Не знаю зачем.",
                     "Она казалась спокойной. Слишком спокойной."
-                }
+                },
+                GrantedFactIds = new[] { "pavel_elena_asked_alibi" }
             },
             new CharacterTopic
             {
@@ -374,7 +483,8 @@ namespace BestJam.Game
                     "Звонок? Я не помню такого.",
                     "Может, это была ошибка. Или не мой номер.",
                     "Я не обязан отвечать за чужие звонки."
-                }
+                },
+                GrantedFactIds = new[] { "pavel_call_known" }
             }
         };
 
@@ -385,24 +495,27 @@ namespace BestJam.Game
                 Id = "relationship",
                 Label = "Отношения с Виктором",
                 Speaker = "Нина",
-                Summary = "Нина — незаконная дочь Виктора. Он обещал признать её и не сдержал слово.",
+                IsBaseTopic = true,
+                Summary = "Работает в доме много лет. О прошлом говорит уклончиво.",
                 Lines = new[]
                 {
-                    "Я работала в доме не первый год. Старалась не мешать хозяину.",
-                    "Моя мать работала здесь до меня. Виктор был не только её хозяином.",
-                    "Я его дочь. Он обещал матери, что признает меня. Потом вычеркнул.",
-                    "Я носила его чай и называла «господин». А он делал вид, что мы чужие.",
+                    "Я работаю в этом доме много лет. Моя мать тоже здесь работала.",
+                    "Для всех я здесь просто домработница. Так было всегда.",
+                    "Он был не только хозяином. Но я не хочу об этом говорить.",
                     "Госпожа Елена в последнее время ночевала в зимнем саду.",
-                    "Она хотела развод. Спросите, зачем ей было оставаться здесь."
+                    "Она хотела развода. Спросите, зачем ей было оставаться здесь."
                 },
                 CodaStage1 = "Я не хочу в этом участвовать.",
-                CodaStage2 = "Он знал, кто я. И всё равно заставлял меня называть его «господин»."
+                CodaStage2 = "Он всегда напоминал мне, где моё место.",
+                Coda2MinStage = CharacterStage.Challenged,
+                GrantedFactIds = new[] { "nina_relationship_known" }
             },
             new CharacterTopic
             {
                 Id = "alibi",
                 Label = "Где вы были вечером?",
                 Speaker = "Нина",
+                IsBaseTopic = true,
                 Summary = "Говорит, что была на кухне и не поднималась наверх.",
                 Lines = new[]
                 {
@@ -410,13 +523,15 @@ namespace BestJam.Game
                     "Готовила чай, разбирала полотенца. Обычные дела.",
                     "Наверх я не поднималась. По крайней мере, в тот вечер.",
                     "Но наверху кто-то ходил. Я решила, что это хозяин."
-                }
+                },
+                GrantedFactIds = new[] { "nina_kitchen_alibi" }
             },
             new CharacterTopic
             {
                 Id = "last",
                 Label = "Последняя встреча с Виктором",
                 Speaker = "Нина",
+                IsBaseTopic = true,
                 Summary = "Принесла чай Виктору и Павлу. Больше Виктора живым не видела.",
                 Lines = new[]
                 {
@@ -424,7 +539,8 @@ namespace BestJam.Game
                     "Попросила разрешения войти, но он сказал, что позже.",
                     "Больше я его живым не видела.",
                     "Я принесла чай хозяину и Павлу. Чашка Павла осталась на столе."
-                }
+                },
+                GrantedFactIds = new[] { "nina_last_saw_victim" }
             },
             new CharacterTopic
             {
@@ -441,7 +557,12 @@ namespace BestJam.Game
                     "Я хотела поговорить с ним. Вернула в 21:08."
                 },
                 CodaStage1 = "Я не убивала.",
-                CodaStage2 = "Он уже был мёртв. Она была там."
+                CodaStage2 = "Он уже был мёртв. Она была там.",
+                Coda2MinStage = CharacterStage.Cornered,
+                Coda2RequiredContradictionId = "nina_key",
+                Coda2RequiredTopicId = "nina:note",
+                Coda2RequiredClueId = "CL_02",
+                GrantedFactIds = new[] { "nina_key_taken" }
             },
             new CharacterTopic
             {
@@ -456,7 +577,8 @@ namespace BestJam.Game
                     "В доме иногда бывают перебои с электричеством.",
                     "Возможно, поэтому запись прервалась.",
                     "Я не разбираюсь в камерах. Это не моя работа."
-                }
+                },
+                GrantedFactIds = new[] { "nina_camera_deflection" }
             },
             new CharacterTopic
             {
@@ -473,7 +595,27 @@ namespace BestJam.Game
                     "Я поднялась. Дверь была приоткрыта, внутри никого.",
                     "Я оставила записку на столе и ушла. Не хотела, чтобы её нашли у меня.",
                     "Навстречу мне шёл Глеб. Из служебного коридора."
-                }
+                },
+                GrantedFactIds = new[] { "nina_note_received" }
+            },
+            new CharacterTopic
+            {
+                Id = NinaMotherTopicId,
+                Label = "Ваша мать и хозяин",
+                Speaker = "Нина",
+                HiddenUntilUnlocked = true,
+                IsOptional = true,
+                UnlockHint = "Нина уже рассказала о матери, ключе и записке. Можно спросить, что связывало её с хозяином.",
+                Summary = "Говорит о многолетней личной обиде и обязательствах хозяина перед её матерью. Точное родство не подтверждает.",
+                Lines = new[]
+                {
+                    "Моя мать тоже работала в этом доме. Я осталась здесь после неё.",
+                    "У хозяина были перед моей матерью обязательства. Он обещал, что однажды всё исправит. Но ничего не изменилось.",
+                    "Для всех я здесь просто домработница. Он всегда напоминал мне об этом.",
+                    "Я злилась на него. Иногда ненавидела. Но это не значит, что я его убила.",
+                    "Госпожа Елена знает. Она никогда не говорила об этом прямо, но я вижу, как она смотрит на меня."
+                },
+                GrantedFactIds = new[] { "nina_mother_known" }
             }
         };
 
@@ -491,7 +633,7 @@ namespace BestJam.Game
             Response("gleb", "CL_09", "Глеб", "Это его лошадь. Он никому не давал её трогать."),
             Response("gleb", "CL_10", "Глеб", "Телефон Елены? Я не читаю чужие сообщения."),
             Response("gleb", "CL_11", "Глеб", "Долг Павла. Он вечно путался в деньгах."),
-            Response("gleb", "CL_12", "Глеб", "Запонка? Я потерял её днём. Я был в подсобке."),
+            UnlockResponse("gleb", "CL_12", "Глеб", "storage", "Запонка? Я потерял её днём. Я был в подсобке."),
             Response("gleb", "CL_13", "Глеб", "Домовая книга. Елена ведёт её с тех пор, как пришла в дом."),
             Response("gleb", "CL_14", "Глеб", "Звонки? Я не звонил. Я вообще не знал, что он мёртв."),
 
@@ -515,7 +657,7 @@ namespace BestJam.Game
 
             Response("pavel", "CL_01", "Павел", "Кровь? Я не видел."),
             Response("pavel", "CL_02", "Павел", "Я не могу... Это же человек."),
-            Response("pavel", "CL_03", "Павел", "Да, чашка моя. Я пил чай в кабинете. Я уже говорил."),
+            UnlockResponse("pavel", "CL_03", "Павел", "tea", "Да, чашка моя. Я пил чай в кабинете. Я уже говорил."),
             Response("pavel", "CL_04", "Павел", "Пустое место? Не знаю, что там было."),
             Response("pavel", "CL_05", "Павел", "Записка? Виктор всегда писал коротко."),
             Response("pavel", "CL_06", "Павел", "Это не мои счета."),
@@ -548,20 +690,20 @@ namespace BestJam.Game
 
         public static readonly ClueDefinition[] Clues =
         {
-            Clue("CL_01", "След крови у служебной двери", "Тонкий тёмно-красный след у порога. Ведёт от стола к служебной двери. Кровь свежая.", "office", true),
-            Clue("CL_02", "Тело в подсобке", "Мужчина за вешалами. Пульса нет. Травма в затылочной области.", "storage", true),
-            Clue("CL_03", "Чашка чая", "На краю чашки — след от губ, чай остыл. Кто-то пил здесь недавно.", "office", true),
-            Clue("CL_04", "Пустое место на столе", "На пыльной столешнице — чистый прямоугольник. Здесь стояла бронзовая статуэтка.", "office", true),
-            Clue("CL_05", "Записка с счетами", "«Нина. К 21:00 принеси оригиналы счетов. Я проверил суммы. Нам нужно поговорить». Почерк не Виктора.", "office", true),
-            Clue("CL_06", "Финансовые документы", "Крупные переводы со счёта Виктора на счёт «Е. Р.». Регулярно, последние полгода.", "office", true),
-            Clue("CL_07", "Журнал видеонаблюдения", "Камера коридора отключена вручную. В системе указан аккаунт «Е. Р.». С 20:49 до 21:06.", "hallway", true),
-            Clue("CL_08", "Журнал ключей", "Мастер-ключ выдан Е. Р. в 20:39 и не возвращён. Ключ Нины — 20:47–21:08. Это разные ключи.", "hallway", true),
-            Clue("CL_09", "Бронзовая статуэтка", "Бронзовая лошадь. На основании стёрта пыль, в углублении — тёмное пятно, похожее на кровь.", "kitchen", true),
-            Clue("CL_10", "Телефон на скамье", "Телефон. На экране — сообщения адвокату: «После вечера я всё получу». Последний звонок — 20:58.", "garden", false),
-            Clue("CL_11", "Долговая расписка", "Крупная сумма, которую кто-то должен вернуть Виктору. Срок — этот месяц. Подпись — «П. С.».", "library", false),
-            Clue("CL_12", "Манекен в костюме Виктора", "Манекен в чехле, в глубине подсобки. На него надели дорогой костюм Виктора. На манжете — запонка с монограммой «Г. Р.».", "storage", true),
-            Clue("CL_13", "Страница домовой книги", "Хозяйственные записи за неделю. Внизу каждой страницы — подпись «Е. Р.»: ровный почерк с сильным наклоном.", "living", true),
-            Clue("CL_14", "Журнал вызовов", "20:58 — звонок адвокату. 21:02 — звонок на номер «П. С.».", "hallway", false)
+            Clue("CL_01", "След у служебной двери", "У порога служебной двери небольшой тёмно-красный след. Источник следа не установлен.", "office", true, SourceType.PhysicalObservation),
+            Clue("CL_02", "Тело в подсобке", "За передвижными вешалами лежит мужчина; пульс отсутствует, видна травма затылка.", "storage", true, SourceType.PhysicalObservation),
+            Clue("CL_03", "Чашка чая", "Чашка с остывшим чаем на столе; на краю след от губ.", "office", true, SourceType.PhysicalObservation),
+            Clue("CL_04", "Пустое место на столе", "На пыльной столешнице чистый участок с широким основанием; предмет недавно переместили.", "office", true, SourceType.PhysicalObservation),
+            Clue("CL_05", "Записка с счетами", "«Нина. К 21:00 принеси оригиналы счетов. Я проверил суммы. Нам нужно поговорить». Подписи нет; почерк не идентифицирован.", "office", true, SourceType.Document),
+            Clue("CL_06", "Финансовые документы", "Регулярные переводы со счёта Виктора на счёт с инициалами Е.Р. за последние полгода.", "office", true, SourceType.Document),
+            Clue("CL_07", "Журнал видеонаблюдения", "Камера коридора отключена вручную 20:49–21:06; использована учётная запись Е.Р.", "hallway", true, SourceType.Log),
+            Clue("CL_08", "Журнал ключей", "Мастер-ключ служебной подсобки — Е.Р., 20:39; отметки о возврате нет. Отдельный ключ кабинета — Н.Б., 20:47–21:08.", "hallway", true, SourceType.Log),
+            Clue("CL_09", "Бронзовая статуэтка", "Бронзовая лошадь в хозяйственном шкафу; на основании стёрта пыль, в углублении тёмное пятно.", "kitchen", true, SourceType.PhysicalObservation),
+            Clue("CL_10", "Телефон на скамье", "Телефон на скамье; на экране сообщение: «После вечера я всё получу». Видны недавние контакты с адвокатом.", "garden", false, SourceType.PhysicalObservation),
+            Clue("CL_11", "Долговая расписка", "Непогашенный остаток на дату составления: 240 000 рублей. Срок возврата — текущий месяц. Подпись — «П. С.».", "library", false, SourceType.Document),
+            Clue("CL_12", "Манекен в костюме Виктора", "Манекен в костюме Виктора; на манжете запонка с монограммой «Г. Р.».", "storage", true, SourceType.PhysicalObservation),
+            Clue("CL_13", "Домовая книга", "Хозяйственные записи, внизу страниц подписи «Е. Р.».", "living", true, SourceType.Document),
+            Clue("CL_14", "Журнал вызовов", "20:58 — звонок адвокату. 21:02 — исходящий вызов на номер «П. С.»; соединение установлено; длительность 0:48.", "hallway", false, SourceType.Log)
         };
 
         public static readonly LocationDefinition[] Locations =
@@ -586,7 +728,7 @@ namespace BestJam.Game
                 {
                     Hotspot("hall_keys", "Журнал ключей", "CL_08", null, "Вы", "Мастер-ключ выдан Е. Р. в 20:39 и не возвращён. Ключ Нины — 20:47–21:08.").WithSfx("SFX_12"),
                     Hotspot("hall_camera", "Журнал видеонаблюдения", "CL_07", null, "Вы", "Камера коридора отключена вручную. В системе — аккаунт «Е. Р.». С 20:49 до 21:06.").WithSfx("SFX_27"),
-                    Hotspot("hall_calls", "Журнал вызовов", "CL_14", null, "Вы", "20:58 — адвокату. 21:02 — на номер «П. С.».").WithSfx("SFX_14")
+                    Hotspot("hall_calls", "Журнал вызовов", "CL_14", null, "Вы", "20:58 — адвокату. 21:02 — на номер «П. С.», соединение установлено.").WithSfx("SFX_14")
                 }
             },
             new LocationDefinition
@@ -600,10 +742,18 @@ namespace BestJam.Game
                 {
                     Hotspot("office_cup", "Чашка на столе", "CL_03", null, "Вы", "На краю чашки — след от губ. Чай давно остыл.").WithSfx("SFX_10"),
                     Hotspot("office_desk", "Пустое место на столе", "CL_04", null, "Вы", "На пыльной поверхности — чистый прямоугольник. Здесь стоял тяжёлый предмет.").WithSfx("SFX_08"),
-                    Hotspot("office_note", "Бумаги на столе", "CL_05", null, "Вы", "Под бумагами — записка с счетами. Почерк не Виктора.").WithSfx("SFX_08"),
+                    Hotspot("office_note", "Бумаги на столе", "CL_05", null, "Вы", "Под бумагами — записка с счетами. Подписи нет.").WithSfx("SFX_08"),
                     Hotspot("office_finances", "Шкаф с документами", "CL_06", null, "Вы", "Крупные переводы со счёта Виктора на счёт «Е. Р.». Последние полгода.").WithSfx("SFX_11"),
-                    Hotspot("office_blood", "След крови у двери", "CL_01", null, "Вы", "Тонкий след крови тянется к служебной двери.").WithSfx("SFX_17"),
-                    Hotspot("office_door", "Служебная дверь", null, "storage", "Вы", "Вы открываете дверь в подсобку.").WithSfx("SFX_31").WithClueRequired("CL_01")
+                    Hotspot("office_blood", "След у двери", "CL_01", null, "Вы", "Тонкий тёмно-красный след тянется к служебной двери.").WithSfx("SFX_17"),
+                    new HotspotDefinition
+                    {
+                        Id = "office_door",
+                        Title = "Служебная дверь",
+                        Speaker = "Вы",
+                        Lines = new[] { "Дверь заперта. Замок служебный — нужен мастер-ключ." },
+                        IsServiceDoor = true,
+                        SfxId = "SFX_31"
+                    }
                 }
             },
             new LocationDefinition
@@ -641,7 +791,7 @@ namespace BestJam.Game
                 Hotspots = new[]
                 {
                     Hotspot("library_glass", "Стакан на столике", null, null, "Вы", "На дне стакана — виски. Пахнет дымом и старой бумагой.").WithSfx("SFX_30"),
-                    Hotspot("library_debt", "Книга с закладкой", "CL_11", null, "Вы", "Между страницами — долговая расписка. Подпись — «П. С.».").WithSfx("SFX_08")
+                    Hotspot("library_debt", "Книга с закладкой", "CL_11", null, "Вы", "Между страницами — долговая расписка. Подпись — «П. С.». Непогашенный остаток указан на дату.").WithSfx("SFX_08")
                 }
             },
             new LocationDefinition
@@ -654,7 +804,7 @@ namespace BestJam.Game
                 Hotspots = new[]
                 {
                     Hotspot("garden_butt", "Окурок на полу", null, null, "Вы", "Свежий окурок. Кто-то был здесь совсем недавно.").WithSfx("SFX_08"),
-                    Hotspot("garden_phone", "Телефон на скамье", "CL_10", null, "Вы", "Телефон. На экране — сообщения адвокату.").WithSfx("SFX_32")
+                    Hotspot("garden_phone", "Телефон на скамье", "CL_10", null, "Вы", "Телефон. На экране — сообщение адвокату.").WithSfx("SFX_32")
                 }
             },
             new LocationDefinition
@@ -668,8 +818,26 @@ namespace BestJam.Game
                 Hotspots = new[]
                 {
                     Hotspot("storage_mannequin", "Чехол в глубине", "CL_12", null, "Вы", "В чехле — манекен в костюме Виктора. На манжете — запонка с монограммой «Г. Р.».").WithSfx("SFX_08"),
-                    Hotspot("storage_hangers", "Передвижные вешала", null, null, "Вы", "Вы отодвигаете чехлы. За ними, на полу, лежит человек.").WithBodyReveal().WithSfx("SFX_06").WithClueRequired("CL_12"),
-                    Hotspot("storage_body", "Тело за вешалами", "CL_02", null, "Вы", "Мужчина лежит на полу. Пульса нет. Травма в затылочной области.").WithBodyRequired().WithSfx("SFX_07")
+                    new HotspotDefinition
+                    {
+                        Id = "storage_hangers",
+                        Title = "Передвижные вешала",
+                        Speaker = "Вы",
+                        Lines = new[] { "Вы отодвигаете чехлы. За ними, на полу, лежит человек." },
+                        RevealsBody = true,
+                        BlocksUntilClueId = "CL_12",
+                        BlockedLine = "Проход перекрыт крупной фигурой под чехлом. Сначала нужно убрать её с пути.",
+                        SfxId = "SFX_06"
+                    },
+                    new HotspotDefinition
+                    {
+                        Id = "storage_body",
+                        Title = "Тело за вешалами",
+                        Speaker = "Вы",
+                        Lines = new[] { "Мужчина лежит на полу. Пульса нет. Травма в затылочной области." },
+                        RequiresBodyFound = true,
+                        SfxId = "SFX_07"
+                    }
                 }
             },
             new LocationDefinition
@@ -687,107 +855,153 @@ namespace BestJam.Game
         {
             new ContradictionDefinition
             {
-                Id = "gleb_alibi",
-                Title = "Алиби Глеба",
-                Claim = "Глеб: «Я не выходил из библиотеки».",
-                Fact = "На манекене в подсобке — запонка с его монограммой «Г. Р.».",
-                RequiresClueId = "CL_12",
-                RequiresCharacterId = "gleb",
-                RequiresTopicId = "alibi"
-            },
-            new ContradictionDefinition
-            {
                 Id = "gleb_corridor",
                 Title = "Глеб у служебного коридора",
-                Claim = "Глеб: «Я не выходил из библиотеки».",
-                Fact = "Нина: «В 21:00 я встретила его у служебного коридора».",
-                RequiresCharacterId = "gleb",
-                RequiresTopicId = "alibi",
-                RequiresSecondCharacterId = "nina",
-                RequiresSecondTopicId = "note"
+                JournalTitle = "Глеб у служебного коридора",
+                Kind = ContradictionKind.Strict,
+                DependenceGroupId = "gleb_corridor",
+                SourceType = SourceType.WitnessTestimony,
+                ClaimCharacterId = "gleb",
+                ClaimTopicId = "alibi",
+                Claim = "Глеб: «Я не выходил из библиотеки вечером».",
+                ClaimText = "Глеб: «Я не выходил из библиотеки вечером».",
+                Fact = "Нина: «Около 21:00 я встретила его у служебного коридора».",
+                FactText = "Нина: «Около 21:00 я встретила его у служебного коридора».",
+                EstablishOnSecondTestimony = true,
+                SecondCharacterId = "nina",
+                SecondTopicId = "note"
             },
             new ContradictionDefinition
             {
                 Id = "nina_key",
                 Title = "Ключ Нины",
+                JournalTitle = "Ключ Нины",
+                Kind = ContradictionKind.Strict,
+                DependenceGroupId = "nina_visit_2100",
+                SourceType = SourceType.Document,
+                ClaimCharacterId = "nina",
+                ClaimTopicId = "keys",
                 Claim = "Нина: «Ключ от кабинета весь вечер был у хозяина».",
-                Fact = "Журнал ключей: ключ выдан Нине в 20:47 и возвращён в 21:08.",
-                RequiresClueId = "CL_08",
-                RequiresCharacterId = "nina",
-                RequiresTopicId = "keys"
-            },
-            new ContradictionDefinition
-            {
-                Id = "nina_statue",
-                Title = "Статуэтка в кухне",
-                Claim = "Нина: «Я не поднималась наверх».",
-                Fact = "Статуэтка со следами крови — в её хозяйственном шкафу.",
-                RequiresClueId = "CL_09",
-                RequiresCharacterId = "nina",
-                RequiresTopicId = "alibi"
+                ClaimText = "Нина: «Ключ от кабинета весь вечер был у хозяина».",
+                FactClueId = "CL_08",
+                Fact = "Журнал ключей: ключ кабинета выдан Н.Б. в 20:47 и возвращён в 21:08.",
+                FactText = "Журнал ключей: ключ кабинета выдан Н.Б. в 20:47 и возвращён в 21:08.",
+                PresentationCharacterId = "nina",
+                PresentationClueId = "CL_08",
+                PresentationCreatesClaim = false,
+                EstablishOnTopicAsked = true
             },
             new ContradictionDefinition
             {
                 Id = "nina_note",
                 Title = "Нина поднималась наверх",
+                JournalTitle = "Нина поднималась наверх",
+                Kind = ContradictionKind.Strict,
+                DependenceGroupId = "nina_visit_2100",
+                SourceType = SourceType.WitnessTestimony,
+                ClaimCharacterId = "nina",
+                ClaimTopicId = "alibi",
                 Claim = "Нина: «Я не поднималась наверх».",
-                Fact = "Нина сама сказала, что поднялась в кабинет в 21:00.",
-                RequiresCharacterId = "nina",
-                RequiresTopicId = "alibi",
-                RequiresSecondCharacterId = "nina",
-                RequiresSecondTopicId = "note"
+                ClaimText = "Нина: «Я не поднималась наверх».",
+                Fact = "Нина: «Я поднялась в кабинет около 21:00 по записке».",
+                FactText = "Нина: «Я поднялась в кабинет около 21:00 по записке».",
+                EstablishOnSecondTestimony = true,
+                SecondCharacterId = "nina",
+                SecondTopicId = "note",
+                PresentationCharacterId = "nina",
+                PresentationClueId = "CL_05"
             },
             new ContradictionDefinition
             {
                 Id = "pavel_debt",
                 Title = "Долг Павла",
+                JournalTitle = "Долг Павла",
+                Kind = ContradictionKind.Strict,
+                DependenceGroupId = "pavel_debt",
+                SourceType = SourceType.Document,
+                ClaimCharacterId = "pavel",
+                ClaimTopicId = "debt",
                 Claim = "Павел: «Почти всё вернул. Осталась мелочь».",
-                Fact = "Расписка на крупную сумму. Срок — этот месяц.",
-                RequiresClueId = "CL_11",
-                RequiresCharacterId = "pavel",
-                RequiresTopicId = "debt"
+                ClaimText = "Павел: «Почти всё вернул. Осталась мелочь».",
+                FactClueId = "CL_11",
+                Fact = "Расписка: непогашенный остаток на дату — 240 000 рублей.",
+                FactText = "Расписка: непогашенный остаток на дату — 240 000 рублей.",
+                PresentationCharacterId = "pavel",
+                PresentationClueId = "CL_11"
             },
             new ContradictionDefinition
             {
                 Id = "pavel_call",
                 Title = "Звонок Павлу",
+                JournalTitle = "Звонок Павлу",
+                Kind = ContradictionKind.Strict,
+                DependenceGroupId = "pavel_call",
+                SourceType = SourceType.Log,
+                ClaimCharacterId = "pavel",
+                ClaimTopicId = "alibi",
                 Claim = "Павел: «Елена мне не звонила».",
-                Fact = "Журнал вызовов: 21:02 — звонок Павлу.",
-                RequiresClueId = "CL_14",
-                RequiresCharacterId = "pavel",
-                RequiresTopicId = "alibi"
+                ClaimText = "Павел: «Елена мне не звонила».",
+                FactClueId = "CL_14",
+                Fact = "Журнал вызовов: 21:02 — соединение с номером П.С., длительность 0:48.",
+                FactText = "Журнал вызовов: 21:02 — соединение с номером П.С., длительность 0:48.",
+                PresentationCharacterId = "pavel",
+                PresentationClueId = "CL_14"
             },
             new ContradictionDefinition
             {
-                Id = "alibi",
-                Title = "Алиби Елены",
-                Claim = "Елена: «Я была в зимнем саду до 21:10».",
-                Fact = "Мастер-ключ выдан ей в 20:39. Камера отключена с её аккаунта в 20:49.",
-                RequiresClueId = "CL_08",
-                RequiresSecondClueId = "CL_07",
-                RequiresCharacterId = "elena",
-                RequiresTopicId = "alibi"
+                Id = "elena_key",
+                Title = "Мастер-ключ Елены",
+                JournalTitle = "Мастер-ключ Елены",
+                Kind = ContradictionKind.Strict,
+                DependenceGroupId = "elena_access",
+                SourceType = SourceType.Document,
+                ClaimCharacterId = "elena",
+                Claim = "Елена: «Я не брала мастер-ключ».",
+                ClaimText = "Елена: «Я не брала мастер-ключ».",
+                FactClueId = "CL_08",
+                Fact = "Журнал ключей: мастер-ключ служебной подсобки выдан Е.Р. в 20:39, отметки о возврате нет; Елена подтвердила, что Е.Р. — её инициалы.",
+                FactText = "Журнал ключей: мастер-ключ служебной подсобки выдан Е.Р. в 20:39, отметки о возврате нет; Елена подтвердила, что Е.Р. — её инициалы.",
+                PresentationCharacterId = "elena",
+                PresentationClueId = "CL_08",
+                PresentationCreatesClaim = true,
+                RequiredFactIds = new[] { "elena_initials_confirmed" }
             },
             new ContradictionDefinition
             {
-                Id = "calls",
-                Title = "Звонки до обнаружения",
-                Claim = "Елена: «Я ничего не знала до 21:10».",
-                Fact = "20:58 — адвокату. 21:02 — Павлу. Оба звонка раньше, чем нашли тело.",
-                RequiresClueId = "CL_14",
-                RequiresCharacterId = "elena",
-                RequiresTopicId = "alibi"
+                Id = "elena_camera",
+                Title = "Камера и аккаунт Е.Р.",
+                JournalTitle = "Камера и аккаунт Е.Р.",
+                Kind = ContradictionKind.Hypothesis,
+                DependenceGroupId = "elena_access",
+                SourceType = SourceType.Log,
+                ClaimCharacterId = "elena",
+                Claim = "Елена: «Я не входила в систему».",
+                ClaimText = "Елена: «Я не входила в систему».",
+                FactClueId = "CL_07",
+                Fact = "Журнал камер: отключение прошло через аккаунт Е.Р.; физический пользователь не установлен.",
+                FactText = "Журнал камер: отключение прошло через аккаунт Е.Р.; физический пользователь не установлен.",
+                PresentationCharacterId = "elena",
+                PresentationClueId = "CL_07",
+                RequiredFactIds = new[] { "elena_initials_confirmed" }
             },
             new ContradictionDefinition
             {
-                Id = "note",
-                Title = "Кто написал записку",
-                Claim = "Записка Нине написана не Виктором.",
-                Fact = "Почерк совпадает с записями Елены в домовой книге.",
-                RequiresClueId = "CL_05",
+                Id = "elena_note",
+                Title = "Автор записки",
+                JournalTitle = "Автор записки",
+                Kind = ContradictionKind.Hypothesis,
+                DependenceGroupId = "elena_note",
+                SourceType = SourceType.Document,
+                ClaimCharacterId = "elena",
+                ClaimTopicId = "note",
+                Claim = "Елена: «Я не писала записку Нине».",
+                ClaimText = "Елена: «Я не писала записку Нине».",
+                FactClueId = "CL_05",
                 RequiresSecondClueId = "CL_13",
-                RequiresCharacterId = "elena",
-                RequiresTopicId = "note"
+                Fact = "Почерк записки визуально похож на подписи Е.Р. в домовой книге; экспертизы нет.",
+                FactText = "Почерк записки визуально похож на подписи Е.Р. в домовой книге; экспертизы нет.",
+                PresentationCharacterId = "elena",
+                PresentationClueId = "CL_13"
             }
         };
 
@@ -829,8 +1043,13 @@ namespace BestJam.Game
             new DialogueLine("Глеб", "Он же... он же не должен был...", "gleb", "scared"),
             new DialogueLine("Елена", "Глеб. Молчи.", "elena", "cold"),
             new DialogueLine("Павел", "Я не смотрел. Я ничего не трогал.", "pavel", "panic"),
-            new DialogueLine("Нина", "Я не заходила сюда. Клянусь.", "nina", "tearful"),
+            new DialogueLine("Нина", "Нет... Нет, пожалуйста...", "nina", "tearful"),
+            new DialogueLine("Вы", "Нина не смотрит на меня. Она смотрит на лицо мужчины. На секунду в её лице нет ни страха, ни злости — только боль, которую она пытается скрыть.", "detective", "thoughtful"),
             new DialogueLine("Вы", "Никто не подошёл. Никто не спросил, жив ли он.", "detective", "thoughtful"),
+            new DialogueLine("Вы", "Я достаю рацию. Руки немного дрожат.", "detective", "thoughtful"),
+            new DialogueLine("РАЦИЯ", "Единица, вызов был с Заречной, 71. У вас записан 17."),
+            new DialogueLine("Детектив", "Я на Заречной, 17. В доме тело. Нужна группа.", "detective", "neutral"),
+            new DialogueLine("РАЦИЯ", "Понял. Наряд направлен на 17."),
             new DialogueLine("Вы", "Они все так напугались. Слишком сильно — или слишком вовремя.", "detective", "thoughtful")
         };
 
@@ -848,52 +1067,6 @@ namespace BestJam.Game
                 default: return null;
             }
         }
-
-        public static readonly DialogueLine[] EndingCorrectLines =
-        {
-            new DialogueLine("Детектив", "Елена. Вы сказали, что были в зимнем саду до 21:10.", "detective", "thoughtful"),
-            new DialogueLine("Детектив", "Мастер-ключ выдали вам в 20:39. Вы не вернули его.", "detective", "thoughtful"),
-            new DialogueLine("Детектив", "В 20:49 камера в коридоре отключена с вашего планшета. В 20:50 вы были у подсобки.", "detective", "thoughtful"),
-            new DialogueLine("Детектив", "В 20:58 вы позвонили адвокату. В 21:02 — Павлу. Это раньше, чем я нашёл тело.", "detective", "thoughtful"),
-            new DialogueLine("Елена", "Я звонила адвокату. Это не преступление.", "elena", "cold"),
-            new DialogueLine("Детектив", "Записка Нине написана вашей рукой. Вы вызвали её в кабинет на девять.", "detective", "thoughtful"),
-            new DialogueLine("Детектив", "Статуэтку вы положили в её шкаф. На основании — кровь Виктора.", "detective", "thoughtful"),
-            new DialogueLine("Елена", "Это её шкаф. Её ключ. Вы ничего не докажете.", "elena", "cold"),
-            new DialogueLine("Детектив", "У Нины был ключ от кабинета. Но служебная дверь открывается только мастер-ключом. Он был у вас.", "detective", "thoughtful"),
-            new DialogueLine("Елена", "Он хотел меня стереть. Развод, деньги, другой дом. Я должна была просто исчезнуть.", "elena", "shaken"),
-            new DialogueLine("Детектив", "Поэтому вы решили, что он исчезнет первым.", "detective", "neutral"),
-            new DialogueLine("Марк", "СТОП! СНЯТО! Всем оставаться на местах!", "director", "serious"),
-            new DialogueLine("Детектив", "Не двигайтесь. Что здесь происходит?", "detective", "surprised"),
-            new DialogueLine("Марк", "Андрей! Андрей, вставай! Это уже не смешно!", "director", "scared"),
-            new DialogueLine("Детектив", "Он не встанет.", "detective", "thoughtful"),
-            new DialogueLine("Марк", "Там должен был быть манекен! Кто положил его сюда?!", "director", "angry"),
-            new DialogueLine("Елена", "Манекен остался в чехле. В подсобке лежал Андрей.", "elena", "cold"),
-            new DialogueLine("Детектив", "Значит, тело в подсобке должно было быть манекеном. А оказалось настоящим.", "detective", "surprised"),
-            new DialogueLine("Елена", "Его зовут Андрей Князев. Виктор — это роль. А я играла его жену.", "elena", "cold"),
-            new DialogueLine("Детектив", "Камеры. Свет. Люди за кадром. Весь дом — площадка.", "detective", "surprised"),
-            new DialogueLine("Елена", "Вы всё ещё играете, детектив. А я — нет. Кто-то должен был доиграть до конца.", "elena", "triumphant"),
-            new DialogueLine("Марк", "Свет! Не снимайте это. Выключите камеру!", "director", "angry"),
-            new DialogueLine("Детектив", "Слишком поздно. Это уже не сценарий.", "detective", "neutral"),
-            new DialogueLine("Детектив", "Андрей Князев мёртв. По-настоящему.", "detective", "neutral"),
-            new DialogueLine("РАЦИЯ", "Единица, вызов был с Заречной, 71. Повторяю: 71."),
-            new DialogueLine("Детектив", "Я на Заречной, 17. Я приехал не в тот дом.", "detective", "thoughtful"),
-            new DialogueLine("Марк", "Вы не консультант?", "director", "scared"),
-            new DialogueLine("Детектив", "Я детектив. И у вас труп.", "detective", "neutral"),
-            new DialogueLine("", "Свет на площадке гаснет. В тишине слышно, как подъезжает полиция.")
-        };
-
-        public static readonly string CorrectEndingPostscript =
-            "Елена Князева задержана. Следствие установило: мастер-ключ, отключение камеры, " +
-            "звонок адвокату в 20:58 и орудие со следами крови. Смерть Андрея Князева признана убийством. " +
-            "Фильм «Последний гость» закрыт. " +
-            "Нина Белова забрала документы и уехала. Глеб остался в доме, который так и не стал его. " +
-            "Детектив приехал не в тот дом: вызов был с Заречной, 71. Но убийство в доме 17 было настоящим. " +
-            "Дело раскрыто.";
-
-        public static readonly string WrongEndingPostscript =
-            "Вы арестовали не того. Вызов был с Заречной, 71, а вы приехали в дом 17. " +
-            "Но тело в этом доме было настоящим. Настоящий убийца остался в доме. " +
-            "Дело закрыли формально. Ошибка осталась ошибкой.";
 
         public static readonly string[] AllBackgroundIds =
         {
@@ -1008,16 +1181,37 @@ namespace BestJam.Game
             return null;
         }
 
+        public static bool CanOpenStorage(GameState state)
+        {
+            return state != null &&
+                   !state.ServiceDoorOpened &&
+                   state.HasClue("CL_01") &&
+                   state.HasInspected("office", "office_door") &&
+                   state.FullInterviewCount >= 3;
+        }
+
         public static bool IsTopicAvailable(GameState state, string characterId, CharacterTopic topic)
         {
-            if (topic == null)
+            if (topic == null || state == null)
             {
                 return false;
             }
 
-            if (state == null)
+            // GDD M5: the player may ask Elena about the door from Act I;
+            // she refuses until the three Act I conditions are met.
+            if (characterId == "elena" && topic.Id == StorageDoorTopicId)
             {
-                return false;
+                return state.CurrentAct >= GameAct.Act1 && !state.ServiceDoorOpened;
+            }
+
+            // GDD M9: late Nina topic, after body, relationship, note, keys and Challenged.
+            if (topic.Id == NinaMotherTopicId)
+            {
+                return state.BodyPhase == BodyState.BodyFound &&
+                       state.HasTopic("nina", "relationship") &&
+                       state.HasTopic("nina", "note") &&
+                       state.HasTopic("nina", "keys") &&
+                       state.GetCharacterStage("nina") >= CharacterStage.Challenged;
             }
 
             if (state.HasUnlockedTopic(characterId, topic.Id))
@@ -1030,9 +1224,53 @@ namespace BestJam.Game
                 return false;
             }
 
+            if (state.CurrentAct < topic.MinAct)
+            {
+                return false;
+            }
+
+            if (state.BodyPhase < topic.MinBodyState)
+            {
+                return false;
+            }
+
+            if (state.GetCharacterStage(characterId) < topic.MinStage)
+            {
+                return false;
+            }
+
             if (!string.IsNullOrEmpty(topic.RequiresClueId) && !state.HasClue(topic.RequiresClueId))
             {
                 return false;
+            }
+
+            if (topic.RequiredAnyClueIds != null && topic.RequiredAnyClueIds.Length > 0)
+            {
+                bool anyClue = false;
+                for (int i = 0; i < topic.RequiredAnyClueIds.Length; i++)
+                {
+                    if (state.HasClue(topic.RequiredAnyClueIds[i]))
+                    {
+                        anyClue = true;
+                        break;
+                    }
+                }
+
+                if (!anyClue)
+                {
+                    return false;
+                }
+            }
+
+            if (topic.RequiredFactIds != null)
+            {
+                for (int i = 0; i < topic.RequiredFactIds.Length; i++)
+                {
+                    if (!state.HasFact(topic.RequiredFactIds[i]))
+                    {
+                        return false;
+                    }
+                }
             }
 
             if (topic.UnlockFrom == null || topic.UnlockFrom.Length == 0)
@@ -1042,21 +1280,7 @@ namespace BestJam.Game
 
             for (int i = 0; i < topic.UnlockFrom.Length; i++)
             {
-                string source = topic.UnlockFrom[i];
-                if (string.IsNullOrEmpty(source))
-                {
-                    continue;
-                }
-
-                int separator = source.IndexOf(':');
-                if (separator <= 0 || separator >= source.Length - 1)
-                {
-                    continue;
-                }
-
-                string sourceCharacterId = source.Substring(0, separator);
-                string topicId = source.Substring(separator + 1);
-                if (state.HasTopic(sourceCharacterId, topicId))
+                if (HasTopicRef(state, topic.UnlockFrom[i]))
                 {
                     return true;
                 }
@@ -1065,12 +1289,48 @@ namespace BestJam.Game
             return false;
         }
 
+        public static bool HasTopicRef(GameState state, string reference)
+        {
+            return HasTopicRef(state, null, reference);
+        }
+
+        public static bool HasTopicRef(GameState state, string ownerCharacterId, string reference)
+        {
+            if (state == null || string.IsNullOrEmpty(reference))
+            {
+                return false;
+            }
+
+            if (reference.StartsWith("fact:", StringComparison.Ordinal))
+            {
+                return state.HasFact(reference.Substring(5));
+            }
+
+            if (reference.StartsWith("clue:", StringComparison.Ordinal))
+            {
+                return state.HasClue(reference.Substring(5));
+            }
+
+            int separator = reference.IndexOf(':');
+            if (separator <= 0 || separator >= reference.Length - 1)
+            {
+                return !string.IsNullOrEmpty(ownerCharacterId) && state.HasTopic(ownerCharacterId, reference);
+            }
+
+            return state.HasTopic(reference.Substring(0, separator), reference.Substring(separator + 1));
+        }
+
         public static EvidenceResponse GetEvidenceResponse(string characterId, string clueId)
         {
-            return GetEvidenceResponse(characterId, clueId, 0);
+            return GetEvidenceResponse(characterId, clueId, CharacterStage.Initial);
         }
 
         public static EvidenceResponse GetEvidenceResponse(string characterId, string clueId, int stage)
+        {
+            return GetEvidenceResponse(characterId, clueId, (CharacterStage)stage);
+        }
+
+        public static EvidenceResponse GetEvidenceResponse(string characterId, string clueId, CharacterStage stage)
         {
             EvidenceResponse best = null;
             EvidenceResponse fallback = null;
@@ -1088,7 +1348,7 @@ namespace BestJam.Game
                     fallback = response;
                 }
 
-                if (response.Stage <= stage && (best == null || response.Stage > best.Stage))
+                if (response.Stage <= (int)stage && (best == null || response.Stage > best.Stage))
                 {
                     best = response;
                 }
@@ -1099,6 +1359,11 @@ namespace BestJam.Game
 
         public static bool AreMainTopicsAsked(GameState state, string characterId)
         {
+            if (state == null)
+            {
+                return false;
+            }
+
             for (int i = 0; i < MainTopicIds.Length; i++)
             {
                 if (!state.HasTopic(characterId, MainTopicIds[i]))
@@ -1110,28 +1375,53 @@ namespace BestJam.Game
             return true;
         }
 
-        public static bool IsContradictionAvailable(GameState state, ContradictionDefinition contradiction)
+        public static CharacterTopic[] GetTopicsForDossier(string characterId)
+        {
+            return GetTopics(characterId);
+        }
+
+        public static bool IsContradictionCandidate(GameState state, ContradictionDefinition contradiction)
         {
             if (state == null || contradiction == null)
             {
                 return false;
             }
 
-            if (!string.IsNullOrEmpty(contradiction.RequiresClueId) &&
-                !state.HasClue(contradiction.RequiresClueId))
+            if (contradiction.RequiresBodyFound && state.BodyPhase != BodyState.BodyFound)
             {
                 return false;
             }
 
-            if (!string.IsNullOrEmpty(contradiction.RequiresSecondClueId) &&
-                !state.HasClue(contradiction.RequiresSecondClueId))
+            if (!string.IsNullOrEmpty(contradiction.RequiresClueId) && !state.HasClue(contradiction.RequiresClueId))
             {
                 return false;
             }
 
-            if (!string.IsNullOrEmpty(contradiction.RequiresCharacterId) &&
-                !string.IsNullOrEmpty(contradiction.RequiresTopicId) &&
-                !state.HasTopic(contradiction.RequiresCharacterId, contradiction.RequiresTopicId))
+            if (!string.IsNullOrEmpty(contradiction.RequiresSecondClueId) && !state.HasClue(contradiction.RequiresSecondClueId))
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(contradiction.FactClueId) && !state.HasClue(contradiction.FactClueId))
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(contradiction.PresentationClueId) && !state.HasClue(contradiction.PresentationClueId))
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(contradiction.ClaimCharacterId) &&
+                !string.IsNullOrEmpty(contradiction.ClaimTopicId) &&
+                !state.HasTopic(contradiction.ClaimCharacterId, contradiction.ClaimTopicId))
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(contradiction.SecondCharacterId) &&
+                !string.IsNullOrEmpty(contradiction.SecondTopicId) &&
+                !state.HasTopic(contradiction.SecondCharacterId, contradiction.SecondTopicId))
             {
                 return false;
             }
@@ -1143,15 +1433,43 @@ namespace BestJam.Game
                 return false;
             }
 
+            if (contradiction.RequiredFactIds != null)
+            {
+                for (int i = 0; i < contradiction.RequiredFactIds.Length; i++)
+                {
+                    if (!state.HasFact(contradiction.RequiredFactIds[i]))
+                    {
+                        return false;
+                    }
+                }
+            }
+
             return true;
+        }
+
+        public static bool IsContradictionAvailable(GameState state, ContradictionDefinition contradiction)
+        {
+            return state != null && contradiction != null && state.HasEstablishedContradiction(contradiction.Id);
         }
 
         public static int CountAvailableContradictions(GameState state)
         {
+            return CountEstablishedContradictions(state);
+        }
+
+        public static int CountEstablishedContradictions(GameState state)
+        {
+            if (state == null)
+            {
+                return 0;
+            }
+
             int count = 0;
             for (int i = 0; i < Contradictions.Length; i++)
             {
-                if (IsContradictionAvailable(state, Contradictions[i]))
+                ContradictionDefinition contradiction = Contradictions[i];
+                if (contradiction.Kind == ContradictionKind.Strict &&
+                    state.HasEstablishedContradiction(contradiction.Id))
                 {
                     count++;
                 }
@@ -1160,7 +1478,420 @@ namespace BestJam.Game
             return count;
         }
 
-        public static DialogueLine[] BuildWrongEnding(CharacterDefinition accused)
+        public static int CountEstablishedGroups(GameState state)
+        {
+            if (state == null)
+            {
+                return 0;
+            }
+
+            var groups = new HashSet<string>();
+            for (int i = 0; i < Contradictions.Length; i++)
+            {
+                ContradictionDefinition contradiction = Contradictions[i];
+                if (contradiction.Kind != ContradictionKind.Strict ||
+                    !state.HasEstablishedContradiction(contradiction.Id))
+                {
+                    continue;
+                }
+
+                groups.Add(string.IsNullOrEmpty(contradiction.DependenceGroupId)
+                    ? contradiction.Id
+                    : contradiction.DependenceGroupId);
+            }
+
+            return groups.Count;
+        }
+
+        public static bool HasTwoSourceTypes(GameState state)
+        {
+            if (state == null)
+            {
+                return false;
+            }
+
+            var types = new HashSet<SourceType>();
+            for (int i = 0; i < Contradictions.Length; i++)
+            {
+                ContradictionDefinition contradiction = Contradictions[i];
+                if (contradiction.Kind == ContradictionKind.Strict &&
+                    state.HasEstablishedContradiction(contradiction.Id))
+                {
+                    types.Add(contradiction.SourceType);
+                }
+            }
+
+            return types.Count >= 2;
+        }
+
+        public static bool CanAccuse(GameState state)
+        {
+            return state != null &&
+                   state.BodyFound &&
+                   state.FullInterviewCount >= 3 &&
+                   state.HasFullInterview("elena") &&
+                   CountEstablishedContradictions(state) >= 2 &&
+                   CountEstablishedGroups(state) >= 2 &&
+                   HasTwoSourceTypes(state);
+        }
+
+        public static bool CanPlayCoda2(GameState state, string characterId, CharacterTopic topic)
+        {
+            if (state == null || topic == null || string.IsNullOrEmpty(topic.CodaStage2))
+            {
+                return false;
+            }
+
+            if (state.GetCharacterStage(characterId) < topic.Coda2MinStage)
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(topic.Coda2RequiredContradictionId) &&
+                !state.HasEstablishedContradiction(topic.Coda2RequiredContradictionId))
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(topic.Coda2RequiredTopicId) &&
+                !HasTopicRef(state, characterId, topic.Coda2RequiredTopicId))
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(topic.Coda2RequiredClueId) &&
+                !state.HasClue(topic.Coda2RequiredClueId))
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(topic.Coda2RequiredFactId) &&
+                !state.HasFact(topic.Coda2RequiredFactId))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        public static string GetTopicCoda(GameState state, string characterId, CharacterTopic topic)
+        {
+            if (state == null || topic == null)
+            {
+                return null;
+            }
+
+            CharacterStage stage = state.GetCharacterStage(characterId);
+            if (CanPlayCoda2(state, characterId, topic))
+            {
+                return topic.CodaStage2;
+            }
+
+            if (stage >= CharacterStage.Initial)
+            {
+                return topic.CodaStage1;
+            }
+
+            return null;
+        }
+
+        public static string GetClueDescription(GameState state, ClueDefinition clue)
+        {
+            if (clue == null)
+            {
+                return string.Empty;
+            }
+
+            if (state == null)
+            {
+                return clue.Description;
+            }
+
+            string note = null;
+            switch (clue.Id)
+            {
+                case "CL_03":
+                    if (state.HasFact("pavel_tea_known"))
+                    {
+                        note = "Павел сообщил: он пил из этой чашки около 20:00 и ушёл примерно в 20:10.";
+                    }
+                    break;
+                case "CL_05":
+                    if (state.HasFact("nina_note_received"))
+                    {
+                        note = "Нина подтвердила: она получила записку и поднялась в кабинет около 21:00.";
+                    }
+                    break;
+                case "CL_06":
+                    if (state.HasFact("elena_finance_known"))
+                    {
+                        note = "Елена подтвердила: счёт Е.Р. принадлежит ей; переводы объяснены семейными и бракоразводными договорённостями.";
+                    }
+                    break;
+                case "CL_07":
+                    if (state.HasFact("elena_initials_confirmed"))
+                    {
+                        note = "Е.Р. — инициалы Елены. Запись фиксирует аккаунт, но не физическое лицо у панели.";
+                    }
+                    break;
+                case "CL_08":
+                    if (state.HasFact("elena_initials_confirmed"))
+                    {
+                        note = "Е.Р. — Елена. Отдельный ключ кабинета записан за Н.Б. — Ниной.";
+                    }
+                    if (state.HasFact("nina_key_taken"))
+                    {
+                        note = (note == null ? string.Empty : note + "\n") +
+                               "Нина подтвердила: она брала ключ кабинета и вернула его в 21:08.";
+                    }
+                    break;
+                case "CL_09":
+                    if (state.HasFact("nina_relationship_known"))
+                    {
+                        note = "Нина отрицает, что брала статуэтку. Шкаф хозяйственный, не личное хранилище.";
+                    }
+                    break;
+                case "CL_10":
+                    if (state.HasFact("elena_phone_known"))
+                    {
+                        note = "Елена подтвердила, что телефон её; сообщение связано с разводом и имуществом.";
+                    }
+                    break;
+                case "CL_12":
+                    if (state.HasFact("gleb_storage_day"))
+                    {
+                        note = "Глеб признал: днём он был в подсобке и потерял запонку.";
+                    }
+                    break;
+                case "CL_13":
+                    if (state.HasFact("elena_initials_confirmed"))
+                    {
+                        note = "Подписи Е.Р. принадлежат Елене; визуальное сходство с запиской не является экспертизой.";
+                    }
+                    break;
+                case "CL_14":
+                    if (state.HasFact("pavel_call_known"))
+                    {
+                        note = "Павел признал звонок в 21:02 и просьбу подтвердить алиби Елены.";
+                    }
+                    break;
+            }
+
+            return string.IsNullOrEmpty(note) ? clue.Description : clue.Description + "\n\n" + note;
+        }
+
+        public static string GetDossierMotive(GameState state, CharacterDefinition character)
+        {
+            if (state == null || character == null)
+            {
+                return "Пока не установлено.";
+            }
+
+            switch (character.Id)
+            {
+                case "gleb":
+                    if (state.HasFact("gleb_inheritance_known") || state.HasTopic("gleb", "relationship"))
+                    {
+                        return "Наследство: ждал пересмотра завещания — со слов Глеба.";
+                    }
+                    break;
+                case "elena":
+                    if (state.HasFact("elena_finance_known"))
+                    {
+                        return "Развод, деньги и наследство. Переводы на счёт Е.Р. — по документам и словам Елены.";
+                    }
+                    if (state.HasFact("elena_phone_known") || state.HasTopic("elena", "phone"))
+                    {
+                        return "Развод — со слов Елены; финансовые мотивы проверяются по документам.";
+                    }
+                    break;
+                case "pavel":
+                    if (state.HasClue("CL_11") || state.HasTopic("pavel", "debt"))
+                    {
+                        return "Крупный долг Виктору — по расписке и словам Павла.";
+                    }
+                    break;
+                case "nina":
+                    if (state.HasFact("nina_mother_known"))
+                    {
+                        return "Многолетняя личная обида на хозяина; подробности не установлены.";
+                    }
+                    return "Отношения с хозяином — подробности не установлены.";
+            }
+
+            return "Пока не установлено.";
+        }
+
+        public static string GetDossierAlibi(GameState state, CharacterDefinition character)
+        {
+            if (state == null || character == null)
+            {
+                return "Пока не установлено.";
+            }
+
+            if (!state.HasTopic(character.Id, "alibi"))
+            {
+                return "Пока не установлено.";
+            }
+
+            switch (character.Id)
+            {
+                case "gleb": return "Утверждает, что был в библиотеке и не выходил.";
+                case "elena": return "Утверждает, что была в зимнем саду до 21:10.";
+                case "pavel": return "Утверждает, что ушёл около 20:10.";
+                case "nina": return "Утверждает, что была на кухне и не поднималась наверх.";
+                default: return character.Alibi;
+            }
+        }
+
+        public static string GetDossierStatus(GameState state, CharacterDefinition character)
+        {
+            if (state == null || character == null)
+            {
+                return "НЕ ДОПРОШЕН";
+            }
+
+            if (state.HasFullInterview(character.Id))
+            {
+                return "ДОПРОШЕН";
+            }
+
+            return state.HasTalkedTo(character.Id) ? "ДОПРОС НАЧАТ" : "НЕ ДОПРОШЕН";
+        }
+
+        public static DialogueLine[] BuildCorrectEnding(GameState state)
+        {
+            var lines = new List<DialogueLine>();
+            lines.Add(new DialogueLine("Детектив",
+                "Елена. Ваша версия не объясняет всё, что я обнаружил. Я не буду выдавать один предмет за доказательство. Я покажу, как сходятся доступ, время, ваши слова и чужие показания.",
+                "detective", "thoughtful"));
+
+            if (state == null || state.HasClue("CL_08"))
+            {
+                lines.Add(new DialogueLine("Детектив",
+                    "В журнале мастер-ключ служебной подсобки записан за Е.Р. в 20:39, отметки о возврате нет. Это отдельный ключ от ключа Нины, который открывает кабинет.",
+                    "detective", "thoughtful"));
+            }
+
+            if (state == null || (state.HasClue("CL_07") && state.HasFact("elena_initials_confirmed")))
+            {
+                lines.Add(new DialogueLine("Детектив",
+                    "В 20:49 камера коридора отключилась через аккаунт Е.Р. и оставалась выключенной до 21:06. Это не доказывает, кто нажал кнопку, но совпадает с периодом, когда кто-то мог пройти незамеченным.",
+                    "detective", "thoughtful"));
+            }
+
+            if (state == null || state.HasClue("CL_14"))
+            {
+                lines.Add(new DialogueLine("Детектив",
+                    "В 20:58 вы позвонили адвокату. В 21:02 — Павлу. Это раньше, чем я нашёл тело.",
+                    "detective", "thoughtful"));
+            }
+
+            if (state == null || (state.HasClue("CL_10") && state.HasFact("elena_phone_known")))
+            {
+                lines.Add(new DialogueLine("Детектив",
+                    "На телефоне было сообщение адвокату: «После вечера я всё получу». Это не признание, но это ваш финансовый мотив.",
+                    "detective", "thoughtful"));
+            }
+
+            if (state == null || (state.HasClue("CL_06") && state.HasFact("elena_finance_known")))
+            {
+                lines.Add(new DialogueLine("Детектив",
+                    "Переводы на счёт Е.Р. существовали регулярно. Вы объяснили их семейными и бракоразводными договорённостями; сумма и время совпадают с конфликтом вокруг развода и наследства.",
+                    "detective", "thoughtful"));
+            }
+
+            if (state == null || (state.HasClue("CL_05") && state.HasFact("nina_note_received")))
+            {
+                string noteLine = "Нина получила записку и поднялась к кабинету около девяти.";
+                if (state == null || state.HasClue("CL_13"))
+                {
+                    noteLine += " Подпись в домовой книге визуально похожа на почерк записки; это повод спросить, кто её отправил.";
+                }
+
+                lines.Add(new DialogueLine("Детектив", noteLine, "detective", "thoughtful"));
+            }
+
+            if (state == null || state.HasClue("CL_09"))
+            {
+                lines.Add(new DialogueLine("Детектив",
+                    "Статуэтку нашли в хозяйственном шкафу Нины. На основании тёмное пятно, но я не буду называть его кровью без экспертизы. Расположение шкафа не доказывает, кто положил предмет.",
+                    "detective", "thoughtful"));
+            }
+
+            if (state == null || (state.HasTopic("nina", "note") && state.HasEstablishedContradiction("gleb_corridor")))
+            {
+                lines.Add(new DialogueLine("Детектив",
+                    "Глеб сказал, что видел, как вы выходили из подсобки. Нина встретила его у служебного коридора около девяти. Оба скрывали свой маршрут, но их слова сходятся на вашем.",
+                    "detective", "thoughtful"));
+            }
+
+            if (state == null || state.HasFact("nina_note_received"))
+            {
+                lines.Add(new DialogueLine("Детектив",
+                    "Нина получила записку, поднялась в кабинет и вернула ключ в 21:08. Её ключ открывал кабинет, а не подсобку.",
+                    "detective", "thoughtful"));
+            }
+
+            if (state == null || state.HasClue("CL_09"))
+            {
+                lines.Add(new DialogueLine("Елена", "Это её шкаф. Её ключ. Вы ничего не докажете.", "elena", "cold"));
+            }
+
+            string keyLine;
+            if (state != null && state.HasClue("CL_08") && state.HasFact("elena_initials_confirmed"))
+            {
+                keyLine = "У Нины был ключ от кабинета. Но служебная дверь открывается только мастер-ключом. В журнале он записан за вами.";
+            }
+            else if (state != null && (state.HasTopic("nina", "keys") || state.HasClue("CL_08")))
+            {
+                keyLine = "У Нины был ключ от кабинета. Но служебная дверь открывается только мастер-ключом.";
+            }
+            else
+            {
+                keyLine = "Служебная дверь открывается только мастер-ключом.";
+            }
+
+            lines.Add(new DialogueLine("Детектив", keyLine, "detective", "thoughtful"));
+            lines.Add(new DialogueLine("Елена",
+                "Виктор хотел изменить всё — наш брак, деньги, наследство. Вы можете назвать это мотивом. Но мотив не доказывает, что я убила его.",
+                "elena", "cold"));
+            lines.Add(new DialogueLine("Детектив", "Поэтому вы решили, что он исчезнет первым.", "detective", "neutral"));
+
+            lines.Add(new DialogueLine("Марк", "СТОП! СНЯТО! Всем оставаться на местах!", "director", "serious"));
+            lines.Add(new DialogueLine("Детектив", "Не двигайтесь. Что здесь происходит?", "detective", "surprised"));
+            lines.Add(new DialogueLine("Марк", "Андрей! Андрей, вставай! Это уже не смешно!", "director", "scared"));
+            lines.Add(new DialogueLine("Детектив", "Он не встанет.", "detective", "thoughtful"));
+            lines.Add(new DialogueLine("Марк", "Там должен был быть манекен! Кто положил его сюда?!", "director", "angry"));
+            lines.Add(new DialogueLine("Елена", "Манекен остался в чехле. В подсобке лежал Андрей.", "elena", "cold"));
+            lines.Add(new DialogueLine("Детектив",
+                "Значит, тело в подсобке должно было быть манекеном. А оказалось настоящим.",
+                "detective", "surprised"));
+            lines.Add(new DialogueLine("Елена", "Его настоящее имя — Андрей Князев. Виктор — имя его персонажа в фильме.", "elena", "cold"));
+            lines.Add(new DialogueLine("Елена", "Андрей был моим мужем. И я играла его жену.", "elena", "cold"));
+            lines.Add(new DialogueLine("Нина",
+                "В фильме я была только домработницей. Но на самом деле я была его дочерью. Андрей был моим отцом. Я думала, что никто этого не знал. Он никогда не признавал меня перед другими.",
+                "nina", "tearful"));
+            lines.Add(new DialogueLine("Елена", "Я знала. Я всегда знала, кто ты.", "elena", "cold"));
+            lines.Add(new DialogueLine("Детектив",
+                "Значит, часть происходившего была фильмом. Но родство Нины с Андреем — не сценарий. Это правда.",
+                "detective", "thoughtful"));
+            lines.Add(new DialogueLine("Детектив", "Камеры. Свет. Люди за кадром. Весь дом — площадка.", "detective", "surprised"));
+            lines.Add(new DialogueLine("Елена",
+                "Вы всё ещё играете, детектив. А я — нет. Кто-то должен был доиграть до конца.",
+                "elena", "triumphant"));
+            lines.Add(new DialogueLine("Марк", "Свет! Не снимайте это. Выключите камеру!", "director", "angry"));
+            lines.Add(new DialogueLine("Детектив", "Слишком поздно. Это уже не сценарий.", "detective", "neutral"));
+            lines.Add(new DialogueLine("Детектив", "Андрей Князев мёртв. По-настоящему.", "detective", "neutral"));
+            lines.Add(new DialogueLine("РАЦИЯ", "Единица, уточнение по вашему выезду: вызов поступил с Заречной, 71. У вас записан 17."));
+            lines.Add(new DialogueLine("Детектив", "Я на Заречной, 17. Я приехал не в тот дом.", "detective", "thoughtful"));
+            lines.Add(new DialogueLine("Марк", "Вы не консультант?", "director", "scared"));
+            lines.Add(new DialogueLine("Детектив", "Я детектив. И у вас труп.", "detective", "neutral"));
+            lines.Add(new DialogueLine("", "Свет на площадке гаснет. В тишине слышно, как подъезжает полиция."));
+            return lines.ToArray();
+        }
+
+        public static DialogueLine[] BuildWrongEnding(GameState state, CharacterDefinition accused)
         {
             string id = accused != null ? accused.Id : string.Empty;
             string name = accused != null ? accused.Name : "подозреваемый";
@@ -1183,25 +1914,74 @@ namespace BestJam.Game
             switch (id)
             {
                 case "gleb":
-                    lines.Add(new DialogueLine("Детектив", "Вы ждали наследство. Вы поссорились с братом. Ваша запонка осталась на манекене.", "detective", "neutral"));
+                    if (state == null || state.HasTopic("gleb", "inheritance") || state.HasTopic("gleb", "relationship"))
+                    {
+                        lines.Add(new DialogueLine("Детектив",
+                            "Вы ждали наследство. Вы поссорились с братом.",
+                            "detective", "neutral"));
+                    }
+                    if (state == null || state.HasClue("CL_12"))
+                    {
+                        lines.Add(new DialogueLine("Детектив",
+                            "Ваша запонка осталась на манекене в подсобке.",
+                            "detective", "neutral"));
+                    }
                     lines.Add(new DialogueLine("Глеб", "Запонку я потерял днём. Я был в подсобке, но не вечером.", "gleb", "angry"));
-                    lines.Add(new DialogueLine("Детектив", "Вы сказали, что не выходили из библиотеки. Нина видела вас у служебного коридора.", "detective", "neutral"));
+                    if (state == null || state.HasTopic("nina", "note"))
+                    {
+                        lines.Add(new DialogueLine("Детектив",
+                            "Вы сказали, что не выходили из библиотеки. Нина видела вас у служебного коридора.",
+                            "detective", "neutral"));
+                    }
                     lines.Add(new DialogueLine("Глеб", "Нина могла ошибиться. Я не убивал.", "gleb", "angry"));
-                    lines.Add(new DialogueLine("", "Вы не проверили, когда именно он потерял запонку. Наследство и ложь сложились в удобную версию."));
+                    lines.Add(new DialogueLine("",
+                        "Версия объясняла наследство и ложь об алиби, но не связывала Глеба с телом в момент смерти."));
                     break;
                 case "pavel":
-                    lines.Add(new DialogueLine("Детектив", "Вы должны Виктору. Вы были в кабинете. Вы солгали про звонок Елены.", "detective", "neutral"));
+                    if (state == null || state.HasClue("CL_11") || state.HasTopic("pavel", "debt"))
+                    {
+                        lines.Add(new DialogueLine("Детектив",
+                            "Вы должны Виктору. Документ показывает крупный непогашенный остаток.",
+                            "detective", "neutral"));
+                    }
+                    if (state == null || state.HasClue("CL_03") || state.HasTopic("pavel", "tea"))
+                    {
+                        lines.Add(new DialogueLine("Детектив",
+                            "Вы были в кабинете и пили чай. Но это было до предполагаемого времени смерти.",
+                            "detective", "neutral"));
+                    }
+                    if (state == null || state.HasClue("CL_14"))
+                    {
+                        lines.Add(new DialogueLine("Детектив",
+                            "Вы скрыли звонок Елены в 21:02.",
+                            "detective", "neutral"));
+                    }
                     lines.Add(new DialogueLine("Павел", "Долг — не приговор. Звонок был её, не мой.", "pavel", "panic"));
-                    lines.Add(new DialogueLine("Детектив", "Вы ушли в 20:10. Но никто не видел, как вы сели в машину.", "detective", "neutral"));
-                    lines.Add(new DialogueLine("Павел", "Нина видела меня в прихожей. Я не возвращался.", "pavel", "panic"));
-                    lines.Add(new DialogueLine("", "Вы не проверили, где Павел был после 20:10. Долг и ложь сложились в удобную версию."));
+                    lines.Add(new DialogueLine("",
+                        "Долг и скрытый разговор делали версию возможной, но найденные материалы не ставили Павла в подсобку в нужное время."));
                     break;
                 case "nina":
-                    lines.Add(new DialogueLine("Детектив", "Вы взяли ключ от кабинета. Статуэтка со следами крови — в вашем шкафу. Вы скрыли, что поднимались наверх.", "detective", "neutral"));
+                    if (state == null || state.HasTopic("nina", "relationship") || state.HasTopic("nina", "mother"))
+                    {
+                        lines.Add(new DialogueLine("Детектив",
+                            "У вас был личный мотив. Вы годами оставались в положении домработницы.",
+                            "detective", "neutral"));
+                    }
+                    if (state == null || state.HasClue("CL_08") || state.HasTopic("nina", "keys"))
+                    {
+                        lines.Add(new DialogueLine("Детектив",
+                            "Вы взяли ключ от кабинета и скрыли, что поднимались наверх.",
+                            "detective", "neutral"));
+                    }
+                    if (state == null || state.HasClue("CL_09"))
+                    {
+                        lines.Add(new DialogueLine("Детектив",
+                            "Статуэтка с тёмным пятном найдена в хозяйственном шкафу.",
+                            "detective", "neutral"));
+                    }
                     lines.Add(new DialogueLine("Нина", "Ключ я вернула. Статуэтку мне подбросили. Я поднялась, но не входила.", "nina", "tearful"));
-                    lines.Add(new DialogueLine("Детектив", "Вы — дочь, которую он не признал. У вас был мотив.", "detective", "neutral"));
-                    lines.Add(new DialogueLine("Нина", "Да. Но я не убивала.", "nina", "tearful"));
-                    lines.Add(new DialogueLine("", "Вы не спросили, кто ещё мог войти в подсобку. Ключ, статуэтка и обида сложились в удобную версию."));
+                    lines.Add(new DialogueLine("",
+                        "Найденные факты складывались в удобную версию, но не объясняли, кто ещё мог войти в подсобку."));
                     break;
                 default:
                     lines.Add(new DialogueLine("Детектив", "Улики указывают на вас. Я не вижу другой версии.", "detective", "neutral"));
@@ -1217,7 +1997,29 @@ namespace BestJam.Game
             return lines.ToArray();
         }
 
-        private static ClueDefinition Clue(string id, string title, string description, string locationId, bool mandatory)
+        public static string BuildCorrectPostscript(GameState state)
+        {
+            return "Елена Князева задержана. Смерть Андрея Князева признана убийством. " +
+                   "Производство фильма «Последний гость» остановлено. " +
+                   "Нина Белова дала показания. Выяснилось, что она действительно работала домработницей в доме Андрея и была его внебрачной дочерью. " +
+                   "В фильме она появлялась только как домработница; сценарий не содержал линии о её родстве с Виктором. " +
+                   "О биологическом родстве знали Андрей, Нина и Елена. Елена знала о родстве и намеренно направила подозрение на Нину. " +
+                   "Елена была женой Андрея и играла жену Виктора. " +
+                   "Исполнители ролей Глеба и Павла были допрошены и отпущены после дачи показаний; их реальные имена и биографии не раскрываются. " +
+                   "Марк передал материалы производства следствию. " +
+                   "Нина сама решает, оставаться ли ей в доме. " +
+                   "Вызов поступил с Заречной, 71; детектив записал 17. Дело об убийстве в доме 17 раскрыто.";
+        }
+
+        public static string BuildWrongPostscript(GameState state)
+        {
+            return "Обвинение против выбранного подозреваемого не подтвердилось. " +
+                   "Следствие не смогло установить, кто убил Виктора Рудина. " +
+                   "Ваше решение закрыло эту линию расследования, но не ответило на главный вопрос. " +
+                   "Дело осталось нераскрытым. Настоящий убийца не найден.";
+        }
+
+        private static ClueDefinition Clue(string id, string title, string description, string locationId, bool mandatory, SourceType sourceType)
         {
             return new ClueDefinition
             {
@@ -1225,7 +2027,8 @@ namespace BestJam.Game
                 Title = title,
                 Description = description,
                 LocationId = locationId,
-                Mandatory = mandatory
+                Mandatory = mandatory,
+                SourceType = sourceType
             };
         }
 

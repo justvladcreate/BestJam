@@ -510,8 +510,8 @@ namespace BestJam.Game
                     }
                 }
 
-                int contradictionCount = GameContent.CountAvailableContradictions(state);
-                int interviewed = state != null ? state.InterviewedCount : 0;
+                int contradictionCount = GameContent.CountEstablishedContradictions(state);
+                int interviewed = state != null ? state.FullInterviewCount : 0;
                 string stateText = ready ? "ДОСТАТОЧНО ДЛЯ ОБВИНЕНИЯ" : "ДЕЛО ПРОДОЛЖАЕТСЯ";
                 journalStatus.text = stateText + "   УЛИКИ: " + clueCount +
                     " · ПРОТИВОРЕЧИЯ: " + contradictionCount +
@@ -672,8 +672,8 @@ namespace BestJam.Game
             if (endingPostscript != null)
             {
                 endingPostscript.text = correct
-                    ? GameContent.CorrectEndingPostscript
-                    : GameContent.WrongEndingPostscript;
+                    ? GameContent.BuildCorrectPostscript(state)
+                    : GameContent.BuildWrongPostscript(state);
             }
 
             if (endingClose != null) endingClose.Focus();
@@ -812,7 +812,7 @@ namespace BestJam.Game
             AddLocationTab("library", "БИБЛИОТЕКА", current.Id);
             AddLocationTab("garden", "САД", current.Id);
 
-            if (state != null && state.BodyFound)
+            if (state != null && (state.ServiceDoorOpened || state.BodyFound))
             {
                 AddLocationTab("storage", "ПОДСОБКА", current.Id);
             }
@@ -1024,7 +1024,7 @@ namespace BestJam.Game
             title.AddToClassList("journal-card-title");
             text.Add(title);
 
-            var description = new Label(clue.Description);
+            var description = new Label(GameContent.GetClueDescription(state, clue));
             description.AddToClassList("journal-card-description");
             text.Add(description);
 
@@ -1123,9 +1123,9 @@ namespace BestJam.Game
                     none.AddToClassList("journal-card-description");
                     text.Add(none);
                 }
-                else
+                else if (state.HasTopic(character.Id, "alibi"))
                 {
-                    var alibi = new Label("Заявленное алиби: " + character.Alibi);
+                    var alibi = new Label("Заявленное алиби: " + GameContent.GetDossierAlibi(state, character));
                     alibi.AddToClassList("journal-card-place");
                     text.Add(alibi);
                 }
@@ -1141,7 +1141,8 @@ namespace BestJam.Game
             for (int i = 0; i < GameContent.Contradictions.Length; i++)
             {
                 ContradictionDefinition contradiction = GameContent.Contradictions[i];
-                if (!GameContent.IsContradictionAvailable(state, contradiction))
+                if (contradiction.Kind != ContradictionKind.Strict ||
+                    !GameContent.IsContradictionAvailable(state, contradiction))
                 {
                     continue;
                 }
@@ -1155,7 +1156,9 @@ namespace BestJam.Game
                 text.AddToClassList("journal-card-text");
                 card.Add(text);
 
-                var title = new Label(contradiction.Title);
+                var title = new Label(string.IsNullOrEmpty(contradiction.JournalTitle)
+                    ? contradiction.Title
+                    : contradiction.JournalTitle);
                 title.AddToClassList("journal-card-title");
                 text.Add(title);
 
@@ -1206,17 +1209,18 @@ namespace BestJam.Game
                 role.AddToClassList("journal-card-place");
                 text.Add(role);
 
-                bool interviewed = state.IsInterviewed(character.Id);
-                var status = new Label(interviewed ? "ДОПРОШЕН" : "НЕ ДОПРОШЕН");
+                string dossierStatus = GameContent.GetDossierStatus(state, character);
+                bool interviewed = state.HasFullInterview(character.Id);
+                var status = new Label(dossierStatus);
                 status.AddToClassList("journal-card-status");
                 status.EnableInClassList("journal-card-status--done", interviewed);
                 text.Add(status);
 
-                var motive = new Label("Мотив: " + character.Motive);
+                var motive = new Label("Мотив: " + GameContent.GetDossierMotive(state, character));
                 motive.AddToClassList("journal-card-description");
                 text.Add(motive);
 
-                var alibi = new Label("Алиби по словам: " + character.Alibi);
+                var alibi = new Label("Алиби по словам: " + GameContent.GetDossierAlibi(state, character));
                 alibi.AddToClassList("journal-card-place");
                 text.Add(alibi);
 
@@ -1233,11 +1237,7 @@ namespace BestJam.Game
 
         public static bool CanAccuse(GameState state)
         {
-            return state != null &&
-                   state.BodyFound &&
-                   state.InterviewedCount >= 3 &&
-                   state.FoundMandatoryClues() >= 6 &&
-                   GameContent.CountAvailableContradictions(state) >= 2;
+            return GameContent.CanAccuse(state);
         }
 
 
@@ -1572,7 +1572,7 @@ namespace BestJam.Game
             }
 
             if (clueRevealTitle != null) clueRevealTitle.text = clue.Title;
-            if (clueRevealDescription != null) clueRevealDescription.text = clue.Description;
+            if (clueRevealDescription != null) clueRevealDescription.text = GameContent.GetClueDescription(state, clue);
 
             LocationDefinition location = GameContent.GetLocation(clue.LocationId);
             if (clueRevealPlace != null)
